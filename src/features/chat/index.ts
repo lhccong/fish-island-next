@@ -10,6 +10,8 @@ export { ChatOnlineUsers } from './ChatOnlineUsers';
 export { MobileOnlineUsers } from './MobileOnlineUsers';
 export { createChatRealtimeController } from './realtime-controller';
 export { ChatRealtimeProvider } from './ChatRealtimeProvider';
+export { ChatTitleCatalogProvider } from './ChatTitleCatalogProvider';
+export { ConfiguredTitlePreview } from './ConfiguredTitlePreview';
 export { RemarksProvider } from './RemarksProvider';
 export { UserCardProvider } from './UserCardProvider';
 export { useUserCard } from './user-card-context';

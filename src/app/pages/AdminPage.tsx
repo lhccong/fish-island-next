@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router';
 import type { AdminFilter, AdminSection } from '@/domain/admin';
+import { titleArtworkUrl } from '@/domain/chat';
 import {
   AdminAnalytics,
   BigFishSettings,
@@ -13,6 +14,7 @@ import {
   ReportList,
 } from '@/features/admin';
 import { useAuth } from '@/features/auth';
+import { ConfiguredTitlePreview } from '@/features/chat';
 import { WorkspaceLayout } from '@/app/components/WorkspaceLayout';
 import { AdminNavigation } from '@/app/components/AdminNavigation';
 import { adminSections } from '@/app/components/admin-sections';
@@ -53,7 +55,15 @@ export function AdminPage({ section }: { section: AdminSection | 'overview' }) {
             ) : section === 'user' ? (
               <UserList key={type} port={adminPort} initial={initial} />
             ) : section === 'title' ? (
-              <TitleList port={adminPort} />
+              <TitleList
+                port={adminPort}
+                renderPreview={({ id, name, imageUrl }) => {
+                  const artwork = titleArtworkUrl(imageUrl, id);
+                  return artwork ? (
+                    <ConfiguredTitlePreview title={{ id, name: name.trim(), artwork }} />
+                  ) : null;
+                }}
+              />
             ) : section === 'tags' ? (
               <TagList port={adminPort} />
             ) : section === 'word' ? (

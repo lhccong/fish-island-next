@@ -41,6 +41,7 @@ export function title(v: unknown): AdminTitle {
   return {
     id: id(r.titleId),
     name: text(r.name),
+    ...(typeof r.titleImg === 'string' && r.titleImg ? { imageUrl: r.titleImg } : {}),
     createdAt: text(r.createTime),
     updatedAt: text(r.updateTime),
   };

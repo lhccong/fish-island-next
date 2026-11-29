@@ -11,7 +11,32 @@
 
 .badge img {
   display: block;
+  max-width: 100%;
   object-fit: contain;
+}
+
+.loadingArtwork {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.badge [data-loading-indicator='compact'] {
+  flex-wrap: nowrap;
+  gap: 4px;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.badge [data-loading-indicator='compact'] > svg {
+  width: 12px;
+  height: 12px;
+}
+
+.badge [data-loading-indicator='compact'] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {

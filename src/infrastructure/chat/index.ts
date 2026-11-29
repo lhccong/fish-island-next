@@ -1,4 +1,5 @@
 export { createChatClient } from './client';
+export { createChatTitleCatalog } from './title-catalog';
 export { createChatReport } from './report';
 export { createChatImageUpload } from './image-upload';
 export { createLocalChatPreferences } from './preferences';

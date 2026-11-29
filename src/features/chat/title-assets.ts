@@ -1,9 +1,14 @@
-// Trusted legacy catalogue; never use a URL supplied by a chat message.
-interface TitleAsset {
+import type { ChatTitle } from '@/domain/chat';
+
+const imageTitleHeight = 14;
+
+// Legacy artwork also provides exact dimensions for migrated badges.
+export interface TitleAsset {
   src: string;
   name: string;
   remote: boolean;
   personal?: boolean;
+  showLoading?: boolean;
   width: number;
   height: number;
 }
@@ -83,10 +88,7 @@ const levelNames = [
   '摸鱼祖师',
   '摸鱼皇帝',
 ];
-export function titleAsset(
-  id: string | undefined,
-  level: number | undefined,
-): TitleAsset | undefined {
+function legacyAsset(id: string | undefined, level: number | undefined): TitleAsset | undefined {
   if (id && id !== '0') {
     if (Object.hasOwn(svgTitles, id)) {
       const [name, width, height] = svgTitles[id]!;
@@ -97,7 +99,7 @@ export function titleAsset(
       return {
         name,
         width,
-        height: 14,
+        height: imageTitleHeight,
         remote: true,
         personal: id !== '16' && id !== '17' && id !== '18',
         src: `https://oss.cqbo.com/moyu/title/${file}`,
@@ -113,5 +115,37 @@ export function titleAsset(
     name: levelNames[index]!,
     remote: false,
     ...levelSizes[index]!,
+  };
+}
+
+export function titleAsset(
+  id: string | undefined,
+  level: number | undefined,
+  catalog?: ReadonlyMap<string, ChatTitle>,
+): TitleAsset | undefined {
+  if (!catalog || !id || id === '0' || id === '-1') return legacyAsset(id, level);
+  const entry = catalog.get(id);
+  return entry && configuredTitleAsset(entry);
+}
+
+export function configuredTitleAsset(entry: ChatTitle): TitleAsset | undefined {
+  if (!entry.artwork) return undefined;
+  const legacy = legacyAsset(entry.id, undefined);
+  if (legacy?.remote) {
+    return {
+      ...legacy,
+      src: entry.artwork,
+      name: entry.name,
+      showLoading: legacy.src !== entry.artwork,
+    };
+  }
+  if (legacy?.src === entry.artwork) return legacy.name === entry.name ? legacy : undefined;
+  return {
+    src: entry.artwork,
+    name: entry.name,
+    width: 112,
+    height: imageTitleHeight,
+    remote: true,
+    showLoading: true,
   };
 }

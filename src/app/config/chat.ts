@@ -2,6 +2,7 @@ import {
   createChatReport,
   createChatRemarks,
   createChatClient,
+  createChatTitleCatalog,
   createLocalChatPreferences,
   createChatListPreferences,
   createChatRealtime,
@@ -24,6 +25,7 @@ import { undercoverChannel } from '@/app/config/undercover';
 import { broadcastChannel } from '@/app/config/broadcast';
 
 const vault = createBrowserSessionVault(apiBaseUrl);
+export const chatTitleCatalog = createChatTitleCatalog(apiBaseUrl);
 export const chatReport = createChatReport(
   apiBaseUrl,
   () => vault.read(),

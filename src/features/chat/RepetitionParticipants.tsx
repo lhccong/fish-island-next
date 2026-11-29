@@ -1,6 +1,7 @@
 import { useStore } from 'zustand';
 import { senderTitle } from '@/domain/chat';
 import { MemberAvatar } from './MemberAvatar';
+import { useChatTitleCatalog } from './title-catalog-context';
 import { useChatRealtime } from './realtime-context';
 import styles from './Repetition.module.css';
 function Participant({
@@ -14,9 +15,10 @@ function Participant({
 }) {
   const { controller } = useChatRealtime();
   const message = useStore(controller.store, (state) => state.messages[id]);
+  const catalog = useChatTitleCatalog();
   if (!message) return null;
   const label = showTitle
-    ? `${message.senderName}：${senderTitle(message.senderTitleId, message.senderLevel)}`
+    ? `${message.senderName}：${senderTitle(message.senderTitleId, message.senderLevel, catalog)}`
     : message.senderName;
   return (
     <li className={styles.participant} aria-label={label} title={label}>

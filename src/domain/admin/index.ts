@@ -35,6 +35,7 @@ export interface AdminUser {
 export interface AdminTitle {
   id: string;
   name: string;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -142,7 +143,10 @@ export interface AdminPort {
     signal: AbortSignal,
   ): Promise<AdminPage<AdminEntities[K]>>;
   saveUser(value: Omit<AdminUser, 'createdAt' | 'updatedAt'>, signal: AbortSignal): Promise<void>;
-  saveTitle(value: Pick<AdminTitle, 'id' | 'name'>, signal: AbortSignal): Promise<void>;
+  saveTitle(
+    value: Pick<AdminTitle, 'id' | 'name' | 'imageUrl'>,
+    signal: AbortSignal,
+  ): Promise<void>;
   saveTag(value: AdminTag, signal: AbortSignal): Promise<void>;
   saveWord(value: Omit<AdminWord, 'createdAt' | 'updatedAt'>, signal: AbortSignal): Promise<void>;
   saveEquipment(value: AdminEquipment, signal: AbortSignal): Promise<void>;

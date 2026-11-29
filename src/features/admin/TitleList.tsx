@@ -1,14 +1,32 @@
-import type { AdminPort } from '@/domain/admin';
+import type { ReactNode } from 'react';
+import type { AdminPort, AdminTitle } from '@/domain/admin';
 import { TitleEditor } from './TitleEditor';
 import { AdminList } from './AdminList';
-export function TitleList({ port }: { port: AdminPort }) {
+import styles from './Admin.module.css';
+export function TitleList({
+  port,
+  renderPreview,
+}: {
+  port: AdminPort;
+  renderPreview: (title: AdminTitle) => ReactNode;
+}) {
   return (
     <AdminList
       port={port}
       section="title"
       columns={[
         { key: 'id', label: 'ID', render: (v) => v.id },
-        { key: 'name', label: '称号名称', render: (v) => v.name, primary: true },
+        {
+          key: 'name',
+          label: '称号名称',
+          render: (v) => (
+            <div className={styles.titleName}>
+              <span>{v.name}</span>
+              {renderPreview(v)}
+            </div>
+          ),
+          primary: true,
+        },
         {
           key: 'createdAt',
           label: '创建时间',

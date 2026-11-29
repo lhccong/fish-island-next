@@ -122,7 +122,11 @@ export function createAdminClient(
       mutate(
         `user/title/${v.id ? 'update' : 'add'}`,
         s,
-        { ...(v.id ? { titleId: v.id } : {}), name: v.name },
+        {
+          ...(v.id ? { titleId: v.id } : {}),
+          name: v.name,
+          ...(v.imageUrl === undefined ? {} : { titleImg: v.imageUrl }),
+        },
         v.id ? 'boolean' : 'create',
       ),
     saveTag: (v, s) =>

@@ -19,7 +19,14 @@ export { parseEmojiText } from './emoji';
 export { parseInvitationText } from './game-invitation';
 export type { InvitationGame } from './game-invitation';
 export type { ChatImageUploadPort } from './image-upload';
-export { decodeTitleId, decodeTitleIds, senderTitle, memberLevelEmoji } from './sender-title';
+export {
+  decodeTitleId,
+  decodeTitleIds,
+  senderTitle,
+  memberLevelEmoji,
+  titleArtworkUrl,
+} from './sender-title';
+export type { ChatTitle, ChatTitleCatalogPort } from './sender-title';
 export { sortMembersByLevel } from './member-order';
 export type { ChatEmoticon, ChatEmoticonPort } from './emoticons';
 export { parseBigFishEmoticonKeyword } from './big-fish-emoticon';

@@ -41,3 +41,20 @@ it('uses only trusted HTTPS image entries and never accepts message URLs or prot
   for (const level of [undefined, -1, 13, 18, 0.5, NaN])
     expect(titleAsset('0', level)).toBeUndefined();
 });
+
+it('preserves legacy dimensions for catalogue image replacements and caps new image height', () => {
+  const legacy = titleAsset('31', undefined)!;
+  const artwork = new URL(legacy.src).href + '?version=2';
+  const catalog = new Map([
+    ['31', { id: '31', name: legacy.name, artwork }],
+    ['92', { id: '92', name: '新称号', artwork: 'https://artwork.test/new.png' }],
+  ]);
+  expect(titleAsset('31', undefined, catalog)).toMatchObject({
+    src: artwork,
+    width: 81.6,
+    height: 14,
+    personal: true,
+  });
+  expect(titleAsset('92', undefined, catalog)).toMatchObject({ height: 14, showLoading: true });
+  expect(titleAsset('0', 3, catalog)).toEqual(titleAsset('0', 3));
+});

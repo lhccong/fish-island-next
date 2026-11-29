@@ -25,10 +25,12 @@ export function EditorFrame({
   children: ReactNode;
   onSubmit: (signal: AbortSignal) => Promise<void>;
   submitLabel?: string;
-  size?: 'default' | 'report';
+  size?: 'default' | 'report' | 'compact';
   bodyClassName?: string;
 }) {
   const mutation = useAdminMutation();
+  const sizeClass =
+    size === 'report' ? styles.reportDialog : size === 'compact' ? styles.compactDialog : '';
   return (
     <Dialog
       open
@@ -37,7 +39,7 @@ export function EditorFrame({
       hideDescription
       dismissLabel={`关闭${title}`}
       showCloseAction={false}
-      className={`${styles.dialog} ${size === 'report' ? styles.reportDialog : ''}`}
+      className={`${styles.dialog} ${sizeClass}`}
       {...(returnFocusRef ? { returnFocusRef } : {})}
       onOpenChange={(v) => {
         if (!v) onClose();

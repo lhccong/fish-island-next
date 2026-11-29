@@ -24,6 +24,8 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
     total: 1,
     batch: 1,
     duplicate: false,
+    title: { titleId: '30', name: '合成称号', titleImg: '' },
+    titleSaveGate: undefined as Promise<void> | undefined,
   };
   await page.routeWebSocket('**', () => {});
   await page.addInitScript(
@@ -48,8 +50,7 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
     if (path === 'user/get/login')
       return reply({ id: '900', userName: '合成管理员', userRole: state.role, userAvatar: null });
     if (path === 'hot/list') return reply([]);
-    if (path === 'user/title/list/byUserId')
-      return reply(state.owned ? [{ titleId: '30', name: '合成称号' }] : []);
+    if (path === 'user/title/list/byUserId') return reply(state.owned ? [state.title] : []);
     const list = path.includes('/list/page') || path === 'report/admin/list';
     const stats = path === 'user/get/UserDataWebVO' || path === 'user/get/NewUserDataWebVO';
     if (list || stats) {
@@ -70,7 +71,7 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
       const current = Number(body.current ?? url.searchParams.get('current') ?? 1);
       const id = String(state.duplicate ? 1 : current);
       const records = path.startsWith('user/title/')
-        ? [{ titleId: '30', name: '合成称号' }]
+        ? [state.title]
         : path.startsWith('user/')
           ? [
               {
@@ -134,8 +135,15 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
     if (/\/(add|update|delete|edit|handle|mark|toUser|fromUser)$/.test(path)) {
       expect(route.request().headers()['test-session']).toBe('synthetic-value');
       state.requests.push({ path, body, query: Object.fromEntries(url.searchParams) });
+      if (path === 'user/title/update') await state.titleSaveGate;
       if (state.mutationFail)
         return route.fulfill({ json: { code: 40000, message: '合成操作失败，请重试' } });
+      if (path === 'user/title/update')
+        state.title = {
+          ...state.title,
+          name: String(body.name),
+          titleImg: typeof body.titleImg === 'string' ? body.titleImg : state.title.titleImg,
+        };
       if (path === 'user/update' && body.id === '900') state.role = String(body.userRole);
       if (path.endsWith('toUser')) state.owned = true;
       if (path.endsWith('fromUser')) state.owned = false;

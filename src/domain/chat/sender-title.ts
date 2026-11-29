@@ -1,5 +1,28 @@
-// Public ID/name compatibility data from the legacy client's config/titles.json.
-// Unknown/custom IDs remain explicit until the server publishes a public catalogue.
+export interface ChatTitle {
+  id: string;
+  name: string;
+  artwork?: string;
+}
+
+export interface ChatTitleCatalogPort {
+  load(signal: AbortSignal): Promise<ReadonlyMap<string, ChatTitle>>;
+}
+
+export function titleArtworkUrl(value: unknown, id: string): string | undefined {
+  if (typeof value !== 'string' || value.length > 256) return undefined;
+  if (/^(?:[1-9]|1[0-2]|25)$/.test(id) && value === `/assets/chat-titles/title-${id}.svg`)
+    return value;
+  if (!/^https:\/\//i.test(value) || /[\s\\]/.test(value)) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.hostname && !url.username && !url.password) return value;
+  } catch {
+    // The title remains readable without artwork.
+  }
+  return undefined;
+}
+
+// Compatibility data for older or temporarily unavailable servers.
 const titleNames: Readonly<Record<string, string>> = {
   '-1': '摸鱼监督员',
   '1': '天使投资人',
@@ -85,9 +108,15 @@ export function memberLevelEmoji(level: number | undefined): string | null {
     ['💦', '💦', '🐣', '⭐', '🎣', '🏖', '💫', '👑', '🏮', '🌈', '🌟', '✨', '🔱'][level] ?? '💦'
   );
 }
-export function senderTitle(titleId: string | undefined, level: number | undefined): string {
-  if (titleId && titleId !== '0')
+export function senderTitle(
+  titleId: string | undefined,
+  level: number | undefined,
+  catalog?: ReadonlyMap<string, ChatTitle>,
+): string {
+  if (titleId && titleId !== '0') {
+    if (catalog && titleId !== '-1') return catalog.get(titleId)?.name ?? '称号未收录';
     return Object.hasOwn(titleNames, titleId) ? titleNames[titleId]! : '称号未收录';
+  }
   if (level === undefined) return '称号未提供';
   if ([14, 15, 16, 17].includes(level)) return '摸鱼皇帝';
   return levelNames[level] ?? `等级 ${level}`;

@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth';
 import { blacklist } from '@/app/config/account-tools';
 import {
   ChatRealtimeProvider,
+  ChatTitleCatalogProvider,
   RemarksProvider,
   ChatWindowProvider,
   ChatReportProvider,
@@ -20,6 +21,7 @@ import {
   chatEmoticons,
   chatImageUpload,
   chatReport,
+  chatTitleCatalog,
 } from '@/app/config/chat';
 
 export function ChatConnectionProvider({ children }: { children: ReactNode }) {
@@ -53,16 +55,18 @@ export function ChatConnectionProvider({ children }: { children: ReactNode }) {
       <ChatReportProvider key={userId} port={chatReport}>
         <ChatBlacklistProvider>
           <RemarksProvider key={userId} port={chatRemarks} userId={userId}>
-            <ChatUserCards user={session.status === 'authenticated' ? session.user : undefined}>
-              <ChatWindowProvider
-                key={userId}
-                suspended={location.pathname === '/user/login'}
-                onOpen={() => void navigate('/')}
-                onRestore={() => void navigate('/chat')}
-              >
-                <MusicSession>{children}</MusicSession>
-              </ChatWindowProvider>
-            </ChatUserCards>
+            <ChatTitleCatalogProvider port={chatTitleCatalog} userId={userId}>
+              <ChatUserCards user={session.status === 'authenticated' ? session.user : undefined}>
+                <ChatWindowProvider
+                  key={userId}
+                  suspended={location.pathname === '/user/login'}
+                  onOpen={() => void navigate('/')}
+                  onRestore={() => void navigate('/chat')}
+                >
+                  <MusicSession>{children}</MusicSession>
+                </ChatWindowProvider>
+              </ChatUserCards>
+            </ChatTitleCatalogProvider>
           </RemarksProvider>
         </ChatBlacklistProvider>
       </ChatReportProvider>

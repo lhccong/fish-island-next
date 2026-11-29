@@ -96,14 +96,14 @@ for (const skin of builtinSkins)
       await adminMenu(page, '用户管理');
       await page.getByRole('button', { name: '查看称号' }).click();
       const titles = page.getByRole('dialog', { name: '用户称号' });
-      await expect(titles.getByRole('button', { name: '分配 合成称号' })).toBeVisible();
+      await expect(titles.getByRole('button', { name: '分配 合成编辑称号' })).toBeVisible();
       await expect(titles.getByRole('table')).toHaveCount(2);
       const bounds = (await titles.boundingBox())!;
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-      await titles.getByRole('button', { name: '分配 合成称号' }).click();
-      await expect(titles.getByRole('button', { name: '移除 合成称号' })).toBeVisible();
-      await titles.getByRole('button', { name: '移除 合成称号' }).click();
+      await titles.getByRole('button', { name: '分配 合成编辑称号' }).click();
+      await expect(titles.getByRole('button', { name: '移除 合成编辑称号' })).toBeVisible();
+      await titles.getByRole('button', { name: '移除 合成编辑称号' }).click();
       await expect(titles.getByText('该用户暂无称号')).toBeVisible();
       await page.screenshot({ path: info.outputPath('user-titles-legacy-layout.png') });
       await titles.getByRole('button', { name: '关闭用户称号', exact: true }).click();
