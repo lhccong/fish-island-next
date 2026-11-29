@@ -1,7 +1,12 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
-import type { Comment, FishCirclePort, Media } from '@/domain/fish-circle';
+import {
+  circleImageAccept,
+  type Comment,
+  type FishCirclePort,
+  type Media,
+} from '@/domain/fish-circle';
 import { Button } from '@/shared/ui/Button';
 import { CommentEmoticons } from './CommentEmoticons';
 import { useOperation } from './use-operation';
@@ -121,7 +126,7 @@ export function CommentComposer({ service, momentId, reply, onCancelReply, onSen
           type="file"
           multiple
           hidden
-          accept="image/jpeg,image/png,image/gif,image/webp"
+          accept={circleImageAccept}
           disabled={busy || images.length >= 3}
           onChange={(e) => {
             const files = Array.from(e.target.files || []);

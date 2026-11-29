@@ -26,6 +26,7 @@
     "@radix-ui/react-select": "2.4.1",
     "dexie": "4.4.7",
     "dompurify": "3.4.17",
+    "heic-to": "1.6.7",
     "lucide-react": "1.72.0",
     "marked": "18.2.0",
     "qrcode.react": "4.2.0",

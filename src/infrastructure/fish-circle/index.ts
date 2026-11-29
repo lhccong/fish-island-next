@@ -1,6 +1,7 @@
 import { CircleError, type FishCirclePort } from '@/domain/fish-circle';
 import type { SessionToken } from '@/domain/auth';
 import { record, moment, comment, page, id, safeUrl, text, reminder } from './decode';
+import { prepareCircleImage } from './upload-image';
 export function createFishCircleClient(
   baseUrl: string,
   token: () => SessionToken | null,
@@ -187,13 +188,9 @@ export function createFishCircleClient(
       );
     },
     async upload(file, signal) {
-      if (
-        !['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type) ||
-        file.size > 10 * 1024 * 1024
-      )
-        throw new CircleError('请选择不超过 10MB 的 JPG、PNG、GIF 或 WebP 图片');
+      const image = await prepareCircleImage(file, signal);
       const body = new FormData();
-      body.append('file', file);
+      body.append('file', image);
       const url = safeUrl(await request('file/minio/upload?biz=user_post', body, signal));
       if (!url) throw new CircleError('上传服务未返回有效图片地址');
       return { type: 'image', url };

@@ -112,7 +112,10 @@ test('image upload, preview, image comment, reward and follow', async ({ page },
   await dialog.getByLabel('添加图片', { exact: true }).setInputFiles({
     name: 'synthetic.png',
     mimeType: 'image/png',
-    buffer: Buffer.from('synthetic-upload'),
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+iB3sAAAAASUVORK5CYII=',
+      'base64',
+    ),
   });
   await expect(dialog.getByAltText('待发布图片 1')).toBeVisible();
   await dialog.getByRole('textbox', { name: '动态内容' }).fill('合成图片动态');
@@ -127,7 +130,10 @@ test('image upload, preview, image comment, reward and follow', async ({ page },
   await page.getByLabel('评论图片', { exact: true }).setInputFiles({
     name: 'synthetic.png',
     mimeType: 'image/png',
-    buffer: Buffer.from('synthetic-upload'),
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+iB3sAAAAASUVORK5CYII=',
+      'base64',
+    ),
   });
   await expect(page.getByAltText('评论附件 1')).toBeVisible();
   await page.getByRole('button', { name: '发送评论' }).click();

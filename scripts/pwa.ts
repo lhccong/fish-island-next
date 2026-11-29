@@ -29,12 +29,14 @@ export function pwa(): Plugin {
       for (const url of publicUrls) {
         hash.update(url).update(readFileSync(new URL(`../public/${url}`, import.meta.url)));
       }
+      // Uploads require a connection. Fetch the HEIC decoder only for HEIC files.
+      const precacheFiles = builtFiles.filter((name) => !/^assets\/heic\.worker-/.test(name));
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
         source: template
           .replace('__VERSION__', hash.digest('hex').slice(0, 20))
-          .replace('__PRECACHE__', JSON.stringify([...builtFiles, ...publicUrls])),
+          .replace('__PRECACHE__', JSON.stringify([...precacheFiles, ...publicUrls])),
       });
     },
   };

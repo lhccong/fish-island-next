@@ -1,7 +1,12 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useRef, useState, type RefObject } from 'react';
 import { MapPin, Plus, X } from 'lucide-react';
-import type { Draft, FishCirclePort, Moment } from '@/domain/fish-circle';
+import {
+  circleImageAccept,
+  type Draft,
+  type FishCirclePort,
+  type Moment,
+} from '@/domain/fish-circle';
 import { Dialog } from '@/shared/ui/Dialog';
 import { Button } from '@/shared/ui/Button';
 import { useOperation } from './use-operation';
@@ -122,7 +127,7 @@ export function MomentEditor({ service, original, onSaved, onClose, returnFocusR
             ref={picker}
             type="file"
             aria-label="添加图片"
-            accept="image/jpeg,image/png,image/gif,image/webp"
+            accept={circleImageAccept}
             multiple
             hidden
             disabled={busy || draft.media.length >= 9}
