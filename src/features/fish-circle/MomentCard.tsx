@@ -106,7 +106,7 @@ export function MomentCard({
             compact={variant === 'island'}
             className={styles.text ?? ''}
           />
-          <MediaGrid media={moment.media} />
+          <MediaGrid media={moment.media} compact={variant === 'island'} />
           {moment.location && (
             <p className={styles.location}>
               <MapPin size={14} aria-hidden="true" /> {moment.location}

@@ -5,6 +5,15 @@
   min-height: 44px;
   border-radius: inherit;
 }
+.slot[data-compact] {
+  aspect-ratio: var(--circle-image-ratio, 1);
+  max-height: var(--circle-image-max-height, none);
+}
+.slot[data-compact] img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
 .state {
   position: absolute;
   inset: 0;

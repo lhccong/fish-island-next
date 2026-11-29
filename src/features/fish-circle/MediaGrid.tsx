@@ -4,13 +4,13 @@ import { ImageViewer } from '@/shared/ui/ImageViewer';
 import styles from './Circle.module.css';
 import { MomentImage } from './MomentImage';
 
-export function MediaGrid({ media }: { media: Media[] }) {
+export function MediaGrid({ media, compact = false }: { media: Media[]; compact?: boolean }) {
   const [preview, setPreview] = useState<number | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const images = media.filter((item) => item.type === 'image');
   return (
     <>
-      <div className={styles.media} data-count={media.length} data-circle-media>
+      <div className={styles.media} data-count={media.length} data-compact={compact || undefined}>
         {media.map((m, i) =>
           m.type === 'image' ? (
             <button
@@ -22,7 +22,7 @@ export function MediaGrid({ media }: { media: Media[] }) {
                 setPreview(images.indexOf(m));
               }}
             >
-              <MomentImage src={m.url} alt={`动态图片 ${i + 1}`} />
+              <MomentImage src={m.url} alt={`动态图片 ${i + 1}`} compact={compact} />
             </button>
           ) : (
             <video key={`${m.url}-${i}`} src={m.url} controls preload="metadata" />

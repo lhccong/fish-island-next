@@ -397,23 +397,6 @@
 .card[data-variant='island'] .commentsPane {
   margin-left: 0;
 }
-.card[data-variant='island'] :global([data-circle-media]) {
-  gap: 4px;
-  margin: 6px 0;
-  max-width: 100%;
-}
-.card[data-variant='island'] :global([data-circle-media][data-count='2']) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.card[data-variant='island'] :global([data-circle-media][data-count='1']) img {
-  aspect-ratio: 2.25;
-  max-height: 160px;
-  object-fit: cover;
-}
-.card[data-variant='island'] :global([data-circle-media][data-count='2']) img {
-  aspect-ratio: 1.4;
-  object-fit: cover;
-}
 @media (max-width: 760px) {
   .card[data-variant='island'] .actions > button {
     min-height: 44px;
