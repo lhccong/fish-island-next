@@ -31,7 +31,7 @@ export const achievements = [
   {
     id: 'island-sponsor',
     name: '海岛同行',
-    label: '单笔赞助满 1',
+    label: '累计赞助满 1',
     icon: 'sponsor',
     unit: '次',
     interval: 1,

@@ -59,6 +59,11 @@
 .mbtiField {
   inline-size: min(100%, 18rem);
 }
+.privacyField {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  inline-size: min(100%, 18rem);
+}
 .mbtiControls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;

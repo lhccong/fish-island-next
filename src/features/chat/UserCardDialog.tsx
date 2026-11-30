@@ -263,12 +263,14 @@ export function UserCardDialog({
               </dt>
               <dd>{level ?? '未提供'}</dd>
             </div>
-            <div data-wrap-value>
+            <div data-wrap-value className={card.hideRegion ? styles.hiddenRegion : undefined}>
               <dt>
                 <MapPin size={14} aria-hidden="true" />
                 地区
               </dt>
-              <dd>{card.region || target.region || '未提供'}</dd>
+              <dd>
+                {card.hideRegion ? '该用户已隐藏地区' : card.region || target.region || '未提供'}
+              </dd>
             </div>
             {card.mbti && (
               <div>

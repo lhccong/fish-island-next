@@ -140,7 +140,7 @@ for (const width of [1440, 375, 390]) {
           await expect(invitation).toContainText('好友成功注册 · 每人奖 100 积分');
           await expect(invitation.getByRole('listitem')).toContainText('已邀请 0 人');
           await expect(invitation.getByRole('listitem')).toContainText('暂无可领取奖励');
-          await expect(sponsor).toContainText('单笔赞助满 1 · 奖励 1,000 积分（每个账号限领一次）');
+          await expect(sponsor).toContainText('累计赞助满 1 · 奖励 1,000 积分（每个账号限领一次）');
           await expect(majorSponsor).toContainText(
             '累计赞助满 100 · 奖励 2,000 积分（每个账号限领一次）',
           );

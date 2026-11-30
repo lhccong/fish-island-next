@@ -12,6 +12,7 @@ export interface UserCard {
   followers: number | undefined;
   following: number | undefined;
   region: string;
+  hideRegion: boolean;
   vip: boolean;
   admin: boolean;
   titleId: string | undefined;

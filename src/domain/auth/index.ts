@@ -32,6 +32,7 @@ export interface AuthUser {
   role: string;
   profile?: string;
   mbti?: Mbti | '';
+  hideRegion?: boolean;
   pokeSuffix?: string;
   coverUrl?: string;
   email?: string;
@@ -61,6 +62,7 @@ export interface Membership {
 export interface ProfileUpdate {
   pokeSuffix?: string;
   mbti?: Mbti | '';
+  hideRegion?: boolean;
   name: string;
   avatarUrl: string;
   coverUrl: string;

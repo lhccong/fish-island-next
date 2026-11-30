@@ -143,6 +143,10 @@ export function AccountDialog({
                 <dd>{user.mbti || '未填写'}</dd>
               </div>
               <div>
+                <dt>地区不分享</dt>
+                <dd>{user.hideRegion ? '已开启' : '已关闭'}</dd>
+              </div>
+              <div>
                 <dt>绑定邮箱</dt>
                 <dd>{user.email || '暂未绑定'}</dd>
               </div>

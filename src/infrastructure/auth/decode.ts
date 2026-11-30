@@ -52,6 +52,7 @@ export function decodeUser(value: unknown): AuthUser {
     role: typeof user.userRole === 'string' ? user.userRole : 'user',
     profile: typeof user.userProfile === 'string' ? user.userProfile : '',
     mbti: readMbti(user.mbti),
+    hideRegion: user.hideRegion === true,
     pokeSuffix: typeof user.pokeSuffix === 'string' ? user.pokeSuffix.slice(0, 30) : '',
     coverUrl: safeImageUrl(user.momentsBgUrl),
     email: typeof user.email === 'string' ? user.email : '',

@@ -1,7 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { AuthUser } from '@/domain/auth';
-import { IslandCircleProvider, CommentEmoticonsProvider } from '@/features/fish-circle';
+import {
+  CircleUserCardProvider,
+  CommentEmoticonsProvider,
+  IslandCircleProvider,
+} from '@/features/fish-circle';
+import { useUserCard } from '@/features/chat';
 import { fishCircleService } from '@/app/config/fish-circle';
 import { chatEmoticons } from '@/app/config/chat';
 import { IslandSidebarContext } from './island-sidebar-context';
@@ -17,6 +22,7 @@ export function IslandSidebarProvider({ user, children }: { user: AuthUser; chil
   );
   const [editing, setEditing] = useState(false);
   const navigate = useNavigate();
+  const openUserCard = useUserCard();
   useEffect(() => {
     const media = window.matchMedia('(min-width: 761px)');
     const activateVisibleSidebar = () => {
@@ -47,18 +53,20 @@ export function IslandSidebarProvider({ user, children }: { user: AuthUser; chil
         activate: () => setVisited(true),
       }}
     >
-      <CircleMusicBridge>
-        <CommentEmoticonsProvider value={chatEmoticons}>
-          <IslandCircleProvider
-            user={user}
-            service={fishCircleService}
-            active={visited}
-            onViewUser={(id) => navigate(`/moments/fish-circle?userId=${encodeURIComponent(id)}`)}
-          >
-            {children}
-          </IslandCircleProvider>
-        </CommentEmoticonsProvider>
-      </CircleMusicBridge>
+      <CircleUserCardProvider value={openUserCard}>
+        <CircleMusicBridge>
+          <CommentEmoticonsProvider value={chatEmoticons}>
+            <IslandCircleProvider
+              user={user}
+              service={fishCircleService}
+              active={visited}
+              onViewUser={(id) => navigate(`/moments/fish-circle?userId=${encodeURIComponent(id)}`)}
+            >
+              {children}
+            </IslandCircleProvider>
+          </CommentEmoticonsProvider>
+        </CircleMusicBridge>
+      </CircleUserCardProvider>
     </IslandSidebarContext.Provider>
   );
 }

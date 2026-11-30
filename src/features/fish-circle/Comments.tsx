@@ -8,6 +8,7 @@ import { usePage } from './use-page';
 import { useOperation } from './use-operation';
 import { CommentComposer } from './CommentComposer';
 import { CommentLikeButton } from './CommentLikeButton';
+import { CommentAuthor } from './CommentAuthor';
 import { MediaGrid } from './MediaGrid';
 import { CircleAvatar } from './CircleAvatar';
 import { formatMomentTime } from './format-time';
@@ -122,10 +123,7 @@ export function Comments({
         <CircleAvatar name={c.userName} src={c.avatar} size="small" />
         <div className={styles.content}>
           {highlighted && <span className={styles.targetLabel}>通知中的评论</span>}
-          <p className={styles.author}>
-            <strong>{c.userName}</strong>
-            {c.replyName && ` 回复 ${c.replyName}`} {c.top && ' · 置顶'}
-          </p>
+          <CommentAuthor comment={c} />
           <p className={styles.text}>{c.content}</p>
           <MediaGrid media={c.media} />
           <div className={styles.actions}>

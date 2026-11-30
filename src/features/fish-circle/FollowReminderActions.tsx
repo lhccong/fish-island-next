@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { FollowRelationship } from '@/domain/account-tools';
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
+import { CircleUserCardContext } from './circle-user-card-context';
 import type { ReminderActions } from './reminder-actions';
 import { useOperation } from './use-operation';
 import styles from './ReminderDetail.module.css';
@@ -20,7 +21,8 @@ export function FollowReminderActions({
   name: string;
   actions: ReminderActions;
 }) {
-  const { followPort, openUserCard } = actions;
+  const { followPort } = actions;
+  const openUserCard = useContext(CircleUserCardContext);
   const trigger = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>({ status: 'loading' });
   const [revision, setRevision] = useState(0);

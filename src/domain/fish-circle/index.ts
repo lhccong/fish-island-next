@@ -37,6 +37,7 @@ export interface Comment {
   userName: string;
   content: string;
   replyName: string;
+  replyUserId?: string;
   createdAt: string;
   top: boolean;
   reaction: { liked: boolean; likes: number } | null;

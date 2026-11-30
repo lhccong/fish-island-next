@@ -117,6 +117,7 @@ export function createAuthClient(baseUrl: string): AuthPort {
         momentsBgUrl: values.coverUrl,
         userProfile: values.profile,
         mbti: values.mbti,
+        hideRegion: values.hideRegion,
         pokeSuffix: values.pokeSuffix,
       });
       if (result !== true) throw new AuthError('rejected', '服务器未确认资料保存成功');

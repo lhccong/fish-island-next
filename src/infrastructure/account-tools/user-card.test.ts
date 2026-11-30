@@ -39,6 +39,17 @@ it('reads a public MBTI type and treats unknown values as unfilled', () => {
   expect(decodeUserCard({ id: '1', mbti: 'ESTP-T' })?.mbti).toBe('');
   expect(decodeUserCard({ id: '1' })?.mbti).toBe('');
 });
+it('ignores profile location when region privacy is enabled', () => {
+  const profile = { id: '1', country: '合成国家', region: '合成地区' };
+  expect(decodeUserCard({ ...profile, hideRegion: true })).toMatchObject({
+    hideRegion: true,
+    region: '',
+  });
+  expect(decodeUserCard(profile)).toMatchObject({
+    hideRegion: false,
+    region: '合成国家 · 合成地区',
+  });
+});
 it('reads ordered title IDs from legacy lists and distinguishes an empty list from a missing one', () => {
   expect(
     decodeUserCard({

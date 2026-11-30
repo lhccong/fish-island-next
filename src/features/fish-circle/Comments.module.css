@@ -98,8 +98,13 @@
   line-height: 1.7;
   margin: 0 0 var(--space-1);
 }
-.author strong {
+.author > button.authorName {
+  display: inline-block;
+  max-width: 100%;
   font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 .text {
   white-space: pre-wrap;
@@ -227,6 +232,11 @@
   }
 }
 @media (max-width: 760px) {
+  .author > button.authorName {
+    min-width: 44px;
+    min-height: 44px;
+    vertical-align: middle;
+  }
   .scroller {
     --scroll-area-reserved-gutter: 20px;
     max-height: min(420px, 55dvh);

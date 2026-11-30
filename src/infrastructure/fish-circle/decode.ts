@@ -13,9 +13,13 @@ export function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 export const text = (v: unknown): string => (typeof v === 'string' ? v : '');
-export function id(v: unknown): string {
+function optionalId(v: unknown): string | undefined {
   if ((typeof v === 'string' && v.trim()) || (typeof v === 'number' && Number.isSafeInteger(v)))
     return String(v);
+}
+export function id(v: unknown): string {
+  const value = optionalId(v);
+  if (value !== undefined) return value;
   throw new CircleError('鱼小圈数据缺少有效编号');
 }
 export function safeUrl(v: unknown): string {
@@ -81,6 +85,7 @@ export function comment(v: unknown): Comment {
 }
 function decodeComment(v: unknown): Comment {
   const c = record(v);
+  const replyUserId = optionalId(c.replyUserId);
   const images: Media[] = [];
   const content = text(c.content).replace(
     /\[img:(https?:\/\/[^\]\s]+)\]/g,
@@ -99,6 +104,7 @@ function decodeComment(v: unknown): Comment {
     userName: text(c.userName) || '岛友',
     content,
     replyName: text(c.replyUserName),
+    ...(replyUserId !== undefined ? { replyUserId } : {}),
     createdAt: text(c.createTime),
     top: c.isTop === 1,
     reaction:

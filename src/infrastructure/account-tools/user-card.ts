@@ -13,6 +13,7 @@ export function decodeUserCard(value: unknown): UserCard | null {
     throw new Error('用户资料格式不正确');
   const v = value as Record<string, unknown>;
   if (typeof v.id !== 'string' && typeof v.id !== 'number') throw new Error('用户资料缺少编号');
+  const hideRegion = v.hideRegion === true;
   const text = (key: string) => (typeof v[key] === 'string' ? (v[key] as string) : '');
   const image = (key: string) => {
     const url = text(key);
@@ -29,7 +30,10 @@ export function decodeUserCard(value: unknown): UserCard | null {
     level: readNonNegativeInteger(v.level),
     followers: readNonNegativeInteger(v.followerCount),
     following: readNonNegativeInteger(v.followingCount),
-    region: [text('country').trim(), text('region').trim()].filter(Boolean).join(' · '),
+    region: hideRegion
+      ? ''
+      : [text('country').trim(), text('region').trim()].filter(Boolean).join(' · '),
+    hideRegion,
     vip: v.vip === true || v.isVip === true,
     admin: v.userRole === 'admin' || v.isAdmin === true,
     titleId: decodeTitleId(v.titleId),

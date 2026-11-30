@@ -16,6 +16,18 @@
 .titles [data-title-source] > :is(img, svg) {
   max-width: 100%;
 }
+dl:has(> .hiddenRegion) {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+dl > .hiddenRegion[data-wrap-value] {
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  order: 1;
+  padding-inline: 0;
+  border-inline-start: 0;
+}
 dd.mbti[data-mbti] {
   padding: 2px var(--space-2);
   border-radius: var(--radius-control);

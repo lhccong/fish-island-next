@@ -5,6 +5,7 @@ import { mbtiTypes, readMbti, type AuthUser } from '@/domain/auth';
 import { Button } from '@/shared/ui/Button';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { Select } from '@/shared/ui/Select';
+import { Switch } from '@/shared/ui/Switch';
 import { ProfileImageField } from './ProfileImageField';
 import { EmailBinding } from './EmailBinding';
 import { ProfileTitles } from './ProfileTitles';
@@ -29,12 +30,14 @@ export function ProfileEditor({ user, onCancel, onSaved }: ProfileEditorProps) {
   const [name, setName] = useState(user.name);
   const [profile, setProfile] = useState(user.profile ?? '');
   const [mbti, setMbti] = useState(user.mbti ?? '');
+  const [hideRegionDraft, setHideRegionDraft] = useState<boolean>();
   const [pokeSuffix, setPokeSuffix] = useState(user.pokeSuffix ?? '');
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? '');
   const [coverUrl, setCoverUrl] = useState(user.coverUrl ?? '');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const busy = pending !== null || uploading;
+  const hideRegion = hideRegionDraft ?? user.hideRegion ?? false;
   return (
     <form
       className={styles.form}
@@ -68,7 +71,17 @@ export function ProfileEditor({ user, onCancel, onSaved }: ProfileEditorProps) {
         }
         setError('');
         try {
-          if (await updateProfile({ name, profile, avatarUrl, coverUrl, pokeSuffix, mbti }))
+          if (
+            await updateProfile({
+              name,
+              profile,
+              avatarUrl,
+              coverUrl,
+              pokeSuffix,
+              mbti,
+              ...(hideRegion === (user.hideRegion ?? false) ? {} : { hideRegion }),
+            })
+          )
             onSaved();
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : '保存失败，请重试');
@@ -161,6 +174,15 @@ export function ProfileEditor({ user, onCancel, onSaved }: ProfileEditorProps) {
                 <ExternalLink size={18} aria-hidden="true" />
               </a>
             </div>
+          </div>
+          <div className={`${styles.label} ${styles.privacyField}`}>
+            <span>地区不分享</span>
+            <Switch
+              label="地区不分享"
+              checked={hideRegion}
+              disabled={busy}
+              onCheckedChange={setHideRegionDraft}
+            />
           </div>
           <ProfileMilestones user={user} />
           <label className={styles.label}>
