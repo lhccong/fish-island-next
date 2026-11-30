@@ -6,6 +6,7 @@ import {
   type Page,
   type Media,
 } from '@/domain/fish-circle';
+import { decodeCircleMusic } from './music';
 export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new CircleError('鱼小圈数据格式异常');
@@ -26,11 +27,13 @@ export function safeUrl(v: unknown): string {
   }
 }
 const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
-export function media(v: unknown): Media[] {
+function mediaItems(v: unknown): Record<string, unknown>[] {
   if (v == null) return [];
   if (!Array.isArray(v)) throw new CircleError('媒体数据格式异常');
-  return v.flatMap((item: unknown) => {
-    const m = record(item);
+  return v.map(record);
+}
+function media(attachments: Record<string, unknown>[]): Media[] {
+  return attachments.flatMap((m) => {
     const url = safeUrl(m.url);
     return url && (m.type === 'image' || m.type === 'video')
       ? [{ type: m.type, url } as Media]
@@ -39,6 +42,11 @@ export function media(v: unknown): Media[] {
 }
 export function moment(v: unknown): Moment {
   const m = record(v);
+  const attachments = mediaItems(m.mediaJson);
+  const music = attachments
+    .filter((item) => item.type === 'music')
+    .map((item) => decodeCircleMusic(item.url))
+    .find((song) => song !== undefined);
   return {
     id: id(m.id),
     userId: id(m.userId),
@@ -47,7 +55,8 @@ export function moment(v: unknown): Moment {
     content: text(m.content),
     createdAt: text(m.createTime),
     location: text(m.location),
-    media: media(m.mediaJson),
+    media: media(attachments),
+    ...(music ? { music } : {}),
     liked: m.liked === true,
     likes: count(m.likeNum),
     likeNames: text(m.likeUserNames),

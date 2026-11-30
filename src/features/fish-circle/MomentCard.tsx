@@ -13,6 +13,7 @@ import { CircleAvatar } from './CircleAvatar';
 import { formatMomentTime } from './format-time';
 import styles from './MomentCard.module.css';
 import { MomentText } from './MomentText';
+import { MomentMusic } from './MomentMusic';
 interface Props {
   moment: Moment;
   user: AuthUser;
@@ -59,6 +60,7 @@ export function MomentCard({
         : names.filter((name) => name !== user.name).join(',');
   const owner = user.id === moment.userId;
   const admin = user.role === 'admin';
+  const hasSongLink = Boolean(moment.music && moment.media.some((item) => item.type === 'image'));
   return (
     <article
       id={`${variant === 'detail' ? 'circle-detail' : 'circle'}-moment-${moment.id}`}
@@ -101,12 +103,21 @@ export function MomentCard({
           )}
         </div>
         <div className={styles.body}>
-          <MomentText
-            content={moment.content}
-            compact={variant === 'island'}
-            className={styles.text ?? ''}
-          />
-          <MediaGrid media={moment.media} compact={variant === 'island'} />
+          {(moment.content || !moment.music) && (
+            <MomentText
+              content={moment.content}
+              compact={variant === 'island'}
+              className={styles.text ?? ''}
+            />
+          )}
+          {moment.music && (
+            <MomentMusic
+              song={moment.music}
+              withImages={hasSongLink}
+              compact={variant === 'island'}
+            />
+          )}
+          <MediaGrid media={moment.media} compact={variant === 'island'} afterSong={hasSongLink} />
           {moment.location && (
             <p className={styles.location}>
               <MapPin size={14} aria-hidden="true" /> {moment.location}

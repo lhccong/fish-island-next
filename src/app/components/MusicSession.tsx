@@ -1,25 +1,10 @@
 import { useCallback, type ReactNode } from 'react';
-import {
-  createMusicClient,
-  MusicProvider,
-  MusicLauncher,
-  useMusicActions,
-  type Song,
-} from '@/third-party/music';
+import { MusicProvider, MusicLauncher, useMusicActions, type Song } from '@/third-party/music';
 import { encodeMusicMessage } from '@/domain/chat';
 import { ChatMusicProvider } from '@/features/chat';
 import { chatRealtime } from '@/app/config/chat';
-import { createBrowserSessionVault } from '@/infrastructure/auth';
+import { musicPort } from '@/app/config/music';
 import { useAuth } from '@/features/auth';
-import { apiBaseUrl } from '@/app/config/api';
-import { authController } from '@/app/config/auth';
-
-const vault = createBrowserSessionVault(apiBaseUrl);
-const port = createMusicClient(
-  apiBaseUrl,
-  () => vault.read(),
-  () => void authController.restore(true),
-);
 
 export function MusicSession({ children }: { children: ReactNode }) {
   const { session } = useAuth();
@@ -33,7 +18,7 @@ export function MusicSession({ children }: { children: ReactNode }) {
     [session],
   );
   return (
-    <MusicProvider key={account} port={port} onShare={share}>
+    <MusicProvider key={account} port={musicPort} onShare={share}>
       <ChatMusicBridge>{children}</ChatMusicBridge>
     </MusicProvider>
   );

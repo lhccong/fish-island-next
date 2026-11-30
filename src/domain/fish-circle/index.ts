@@ -2,6 +2,12 @@ export interface Media {
   type: 'image' | 'video';
   url: string;
 }
+export interface CircleSong {
+  source: 'netease' | 'tencent';
+  id: string;
+  name: string;
+  artist: string;
+}
 export interface CircleProfile {
   name: string;
   avatar: string;
@@ -16,6 +22,7 @@ export interface Moment {
   createdAt: string;
   location: string;
   media: Media[];
+  music?: CircleSong;
   liked: boolean;
   likes: number;
   likeNames: string;
@@ -44,6 +51,7 @@ export interface Draft {
   content: string;
   location: string;
   media: Media[];
+  music?: CircleSong;
 }
 export type MomentAction = 'delete' | 'top' | 'reward' | 'lottery/start';
 export interface CircleReminder {

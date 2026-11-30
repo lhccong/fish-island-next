@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
-import { ListMusic, Search, Sparkles, X } from 'lucide-react';
+import { ListMusic, Sparkles, X } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
-import { Select } from '@/shared/ui/Select';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
-import { InfiniteScroll } from '@/shared/ui/InfiniteScroll';
-import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { DailyMusicList } from './DailyMusicList';
 import { MusicSongRows } from './MusicSongRows';
 import { songKey, type MusicPort, type MusicSource, type Song } from './domain';
 import { createMusicSearch } from './search-controller';
 import type { MusicPlayer } from './player-controller';
 import { MusicShareButton } from './MusicShareButton';
+import { MusicSearchForm } from './MusicSearchForm';
+import { MusicSearchResults } from './MusicSearchResults';
 import styles from './Music.module.css';
 
 export function MusicSearch({
@@ -26,8 +25,6 @@ export function MusicSearch({
   onShare: (song: Song) => void;
 }) {
   const [controller] = useState(() => createMusicSearch(port));
-  const state = useStore(controller.store);
-  const [keyword, setKeyword] = useState('');
   const [source, setSource] = useState<MusicSource>('netease');
   const [tab, setTab] = useState<'search' | 'queue' | 'daily'>('search');
   const queue = useStore(player.store, (state) => state.queue);
@@ -41,39 +38,18 @@ export function MusicSearch({
   }, [open, controller]);
   return (
     <>
-      <form
-        className={styles.search}
-        onSubmit={(event) => {
-          event.preventDefault();
+      <MusicSearchForm
+        source={source}
+        onSearch={(keyword) => {
           setTab('search');
           controller.search(source, keyword);
         }}
-      >
-        <Select
-          label="音乐来源"
-          value={source}
-          onValueChange={(value) => {
-            setSource(value as MusicSource);
-            player.changeRecommendationSource(value as MusicSource);
-            controller.search(value as MusicSource, keyword);
-          }}
-          options={[
-            { value: 'netease', label: '网易云' },
-            { value: 'tencent', label: 'QQ 音乐' },
-          ]}
-        />
-        <input
-          aria-label="搜索歌曲或歌手"
-          placeholder="歌曲或歌手"
-          maxLength={80}
-          value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
-        />
-        <Button type="submit" disabled={!keyword.trim()}>
-          <Search size={16} aria-hidden="true" />
-          搜索
-        </Button>
-      </form>
+        onSourceChange={(next, keyword) => {
+          setSource(next);
+          player.changeRecommendationSource(next);
+          controller.search(next, keyword);
+        }}
+      />
       <div className={styles.toolbar}>
         <div className={styles.tabs} role="group" aria-label="音乐列表切换">
           <Button
@@ -141,31 +117,15 @@ export function MusicSearch({
               </div>
             ))}
           </div>
-        ) : state.status === 'loading' && !state.items.length ? (
-          <LoadingIndicator>正在搜索歌曲…</LoadingIndicator>
         ) : (
-          <div className={styles.list}>
-            {state.status === 'idle' && (
-              <p className={styles.empty}>搜索喜欢的歌曲，或直接听今日推荐</p>
+          <MusicSearchResults
+            controller={controller}
+            enabled={open}
+            idleMessage="搜索喜欢的歌曲，或直接听今日推荐"
+            renderSongs={(songs) => (
+              <MusicSongRows songs={songs} onAdd={player.add} onShare={onShare} />
             )}
-            {state.status === 'ready' && !state.items.length && (
-              <p className={styles.empty}>没有找到歌曲，试试其他关键词或来源</p>
-            )}
-            <MusicSongRows songs={state.items} onAdd={player.add} onShare={onShare} />
-            {state.status !== 'idle' && (state.items.length > 0 || state.error) && (
-              <InfiniteScroll
-                enabled={open && tab === 'search'}
-                label="歌曲"
-                hasMore={state.hasMore}
-                loading={state.status === 'loading'}
-                error={state.error}
-                onLoadMore={() => void controller.load()}
-                {...(state.items.length >= 100
-                  ? { summary: '已显示 100 首，请细化关键词查找' }
-                  : {})}
-              />
-            )}
-          </div>
+          />
         )}
       </ScrollArea>
     </>

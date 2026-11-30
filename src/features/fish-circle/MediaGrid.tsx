@@ -4,13 +4,26 @@ import { ImageViewer } from '@/shared/ui/ImageViewer';
 import styles from './Circle.module.css';
 import { MomentImage } from './MomentImage';
 
-export function MediaGrid({ media, compact = false }: { media: Media[]; compact?: boolean }) {
+export function MediaGrid({
+  media,
+  compact = false,
+  afterSong = false,
+}: {
+  media: Media[];
+  compact?: boolean;
+  afterSong?: boolean;
+}) {
   const [preview, setPreview] = useState<number | null>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const images = media.filter((item) => item.type === 'image');
   return (
     <>
-      <div className={styles.media} data-count={media.length} data-compact={compact || undefined}>
+      <div
+        className={styles.media}
+        data-count={media.length}
+        data-compact={compact || undefined}
+        data-after-song={afterSong || undefined}
+      >
         {media.map((m, i) =>
           m.type === 'image' ? (
             <button

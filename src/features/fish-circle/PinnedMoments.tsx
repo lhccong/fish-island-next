@@ -24,7 +24,9 @@ function PinnedList({ moments, onSelect }: Props) {
                 {moment.userName}
                 <time>{formatMomentTime(moment.createdAt)}</time>
               </span>
-              <span className={styles.excerpt}>{moment.content || '图片动态'}</span>
+              <span className={styles.excerpt}>
+                {moment.content || moment.music?.name || '图片动态'}
+              </span>
             </span>
           </button>
         ))

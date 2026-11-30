@@ -2,6 +2,7 @@ import { CircleError, type FishCirclePort } from '@/domain/fish-circle';
 import type { SessionToken } from '@/domain/auth';
 import { record, moment, comment, page, id, safeUrl, text, reminder } from './decode';
 import { prepareCircleImage } from './upload-image';
+import { encodeCircleMusic } from './music';
 export function createFishCircleClient(
   baseUrl: string,
   token: () => SessionToken | null,
@@ -118,7 +119,9 @@ export function createFishCircleClient(
         {
           content: draft.content.trim(),
           location: draft.location.trim(),
-          mediaJson: draft.media,
+          mediaJson: draft.music
+            ? [...draft.media, { type: 'music', url: encodeCircleMusic(draft.music) }]
+            : draft.media,
           ...(original ? { id: original.id } : { visibility: 0 }),
         },
         signal,

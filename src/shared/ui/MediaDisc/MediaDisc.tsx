@@ -7,7 +7,7 @@ export function MediaDisc({
   loading = false,
   children,
 }: {
-  size?: 'message' | 'compact';
+  size?: 'message' | 'compact' | 'small';
   loading?: boolean;
   children?: ReactNode;
 }) {

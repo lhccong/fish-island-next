@@ -23,6 +23,10 @@
   width: 64px;
   height: 64px;
 }
+.disc[data-size='small'] {
+  width: 36px;
+  height: 36px;
+}
 .grooves {
   position: absolute;
   inset: 9%;
@@ -68,6 +72,14 @@
 .disc[data-size='compact'] .badge {
   width: 23px;
   height: 23px;
+}
+.disc[data-size='small'] .badge {
+  width: 18px;
+  height: 18px;
+}
+.disc[data-size='small'] .badge svg {
+  width: 10px;
+  height: 10px;
 }
 .loading {
   position: absolute;

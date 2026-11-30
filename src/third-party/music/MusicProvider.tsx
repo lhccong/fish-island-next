@@ -31,7 +31,12 @@ export function MusicProvider({
   const ready = useCallback((player: MusicPlayer | null) => {
     controller.current = player;
     if (player && requested.current) {
-      player.playNow(requested.current);
+      queueMicrotask(() => {
+        if (controller.current !== player || !requested.current) return;
+        const song = requested.current;
+        requested.current = null;
+        player.playNow(song);
+      });
     }
   }, []);
   const [Runtime, setRuntime] = useState<RuntimeComponent | null>(null);
@@ -67,8 +72,10 @@ export function MusicProvider({
   const value = useMemo(
     () => ({
       play: (song: Song) => {
-        if (controller.current) controller.current.playNow(song);
-        else {
+        if (controller.current) {
+          requested.current = null;
+          controller.current.playNow(song);
+        } else {
           requested.current = song;
           trigger.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
