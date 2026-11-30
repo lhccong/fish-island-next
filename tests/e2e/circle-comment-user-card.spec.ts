@@ -32,13 +32,28 @@ const records = [
     ],
   },
 ];
-const moment = { ...post, userName: '合成动态作者', commentNum: 3 };
+const likerButton = '查看本人合成的用户卡片';
+const moment = {
+  ...post,
+  userName: '合成动态作者',
+  commentNum: 3,
+  likeNum: 3,
+  likeUsers: [
+    { id: '410', name: '本人合成' },
+    { id: '411', name: '本人合成' },
+    { id: '412', name: '换行测试点赞者'.repeat(8) },
+  ],
+};
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
-    test(`${skin.id} ${mode}: comment names open the shared user card`, async ({ page }, info) => {
+    test(`${skin.id} ${mode}: comment and liker names open the shared user card`, async ({
+      page,
+    }, info) => {
       const requested: string[] = [];
+      const likerRequests: string[] = [];
       let response: 'wait' | 'success' | 'empty' = 'success';
+      let liked = false;
       let release: (() => void) | undefined;
       await setupChatMenu(page, skin.id, mode, 'user', async () => {
         await page.route('**/api/moments/list', (route) =>
@@ -50,6 +65,10 @@ for (const skin of builtinSkins)
         await page.route('**/api/moments/detail?*', (route) =>
           route.fulfill({ json: { code: 0, data: moment } }),
         );
+        await page.route('**/api/moments/like', (route) => {
+          liked = !liked;
+          return route.fulfill({ json: { code: 0, data: liked } });
+        });
         await page.route('**/api/event_remind/my/unread/count', (route) =>
           route.fulfill({ json: { code: 0, data: 0 } }),
         );
@@ -78,6 +97,12 @@ for (const skin of builtinSkins)
         );
         await page.route('**/api/user/get/vo?*', async (route) => {
           const id = new URL(route.request().url()).searchParams.get('id');
+          if (id === '410' || id === '411') {
+            likerRequests.push(id);
+            return route.fulfill({
+              json: { code: 0, data: { id, userName: '本人合成', userProfile: `点赞资料 ${id}` } },
+            });
+          }
           if (id !== '400' && id !== '401') return route.fallback();
           requested.push(id);
           if (response === 'wait') {
@@ -105,12 +130,18 @@ for (const skin of builtinSkins)
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
       const mobile = page.viewportSize()!.width <= 760;
       const activate = (target: Locator) => (mobile ? target.tap() : target.click());
+      const originalColor = (target: Locator) =>
+        target.evaluate((el) => getComputedStyle(el.closest('p')!).color);
       const card = page.getByRole('dialog', { name: '用户卡片', exact: true });
       const dismiss = card.getByRole('button', { name: '关闭用户卡片' });
       const hasSidebar = !mobile && (skin.id === 'moyu-island' || skin.id === 'pixel-island');
       if (hasSidebar) {
         const sidebar = page.getByRole('region', { name: '海岛鱼小圈', exact: true });
         const sidebarPost = sidebar.getByRole('article', { name: `${moment.userName}的动态` });
+        await activate(sidebarPost.getByRole('button', { name: likerButton }).first());
+        await expect(card.getByText('点赞资料 410')).toBeVisible();
+        await activate(dismiss);
+        expect(likerRequests.splice(0)).toEqual(['410']);
         await activate(sidebarPost.getByRole('button', { name: '评论 3' }));
         const islandAuthor = sidebarPost.getByRole('button', { name: authorButton });
         await expect(islandAuthor).toBeVisible();
@@ -126,12 +157,37 @@ for (const skin of builtinSkins)
       await page.goto('/moments/fish-circle');
       const feed = page.getByRole('region', { name: '鱼小圈列表滚动区', exact: true });
       const article = feed.getByRole('article', { name: `${moment.userName}的动态` });
+      const sameNameLikes = article.getByRole('button', { name: likerButton });
+      await expect(sameNameLikes).toHaveCount(2);
+      expect(likerRequests).toEqual([]);
+      const firstLiker = sameNameLikes.first();
+      const likesColor = await originalColor(firstLiker);
+      await expect(firstLiker).toHaveCSS('color', likesColor);
+      if (mobile) {
+        await expect(firstLiker).toHaveCSS('min-height', '44px');
+        await activate(firstLiker);
+      } else {
+        await firstLiker.hover();
+        await expect(firstLiker).toHaveCSS('color', likesColor);
+        await expect(firstLiker).toHaveCSS('text-decoration-line', 'underline');
+        await firstLiker.press('Enter');
+      }
+      await expect(card.getByText('点赞资料 410')).toBeVisible();
+      await activate(dismiss);
+      await expect(firstLiker).toBeFocused();
+      await activate(article.getByRole('button', { name: '点赞 3', exact: true }));
+      await expect(sameNameLikes).toHaveCount(3);
+      await activate(article.getByRole('button', { name: '取消点赞 4', exact: true }));
+      await expect(sameNameLikes).toHaveCount(2);
+
       await activate(article.getByRole('button', { name: '评论 3' }));
       const draft = article.getByRole('textbox', { name: '评论内容' });
       await draft.fill('合成未发送的评论草稿');
       const rootAuthor = article.getByRole('button', { name: authorButton });
       const commentList = article.getByRole('region', { name: '评论列表' });
       await rootAuthor.scrollIntoViewIfNeeded();
+      const authorColor = await originalColor(rootAuthor);
+      await expect(rootAuthor).toHaveCSS('color', authorColor);
       expect(requested).toEqual([]);
       expect(await commentList.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       const initialScroll = await commentList.evaluate((element) => element.scrollTop);
@@ -141,6 +197,7 @@ for (const skin of builtinSkins)
         await activate(rootAuthor);
       } else {
         await rootAuthor.hover();
+        await expect(rootAuthor).toHaveCSS('color', authorColor);
         await expect(rootAuthor).toHaveCSS('text-decoration-line', 'underline');
         await rootAuthor.focus();
         await page.keyboard.press('Tab');
@@ -224,6 +281,12 @@ for (const skin of builtinSkins)
       await expect(notification).toBeVisible();
       await activate(notification);
       const detail = page.getByRole('region', { name: '动态详情', exact: true });
+      const secondLiker = detail.getByRole('button', { name: likerButton }).nth(1);
+      await activate(secondLiker);
+      await expect(card.getByText('点赞资料 411')).toBeVisible();
+      await activate(dismiss);
+      await expect(secondLiker).toBeFocused();
+      expect(likerRequests).toEqual(['410', '411']);
       const detailAuthor = detail.getByRole('button', { name: authorButton });
       await activate(detailAuthor);
       await expect(card.getByText('合成资料 400')).toBeVisible();

@@ -1,0 +1,19 @@
+button.name[aria-haspopup='dialog'] {
+  display: inline-block;
+  max-width: 100%;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.name[aria-haspopup='dialog']:active {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 760px) {
+  button.name[aria-haspopup='dialog'] {
+    min-width: 44px;
+    min-height: 44px;
+    vertical-align: middle;
+  }
+}

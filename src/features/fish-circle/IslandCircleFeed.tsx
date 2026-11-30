@@ -58,12 +58,13 @@ export function IslandCircleFeed({
             ) : (
               <>
                 {page.result.data.items.length ? (
-                  page.result.data.items.map((original) => {
-                    const moment = { ...original, ...overrides[original.id] };
+                  page.result.data.items.map((moment) => {
+                    const override = overrides[moment.id];
                     return (
                       <MomentCard
                         key={moment.id}
                         moment={moment}
+                        override={override}
                         user={user}
                         service={service}
                         variant="island"
@@ -72,7 +73,9 @@ export function IslandCircleFeed({
                         onViewUser={(id) => onViewUser(id)}
                         onLikeChange={(liked, count) => patch(moment.id, { liked, likes: count })}
                         onCommentDelta={(delta) =>
-                          patch(moment.id, { comments: Math.max(0, moment.comments + delta) })
+                          patch(moment.id, {
+                            comments: Math.max(0, (override?.comments ?? moment.comments) + delta),
+                          })
                         }
                       />
                     );

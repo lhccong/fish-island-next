@@ -14,6 +14,8 @@ import { formatMomentTime } from './format-time';
 import styles from './MomentCard.module.css';
 import { MomentText } from './MomentText';
 import { MomentMusic } from './MomentMusic';
+import { MomentLikes } from './MomentLikes';
+import type { IslandMomentOverride } from './island-circle-context';
 interface Props {
   moment: Moment;
   user: AuthUser;
@@ -22,6 +24,7 @@ interface Props {
   onViewUser: (id: string, name: string) => void;
   variant?: 'feed' | 'detail' | 'island';
   islandStyle?: 'pixel' | 'classic';
+  override?: IslandMomentOverride | undefined;
   onLikeChange?: (liked: boolean, count: number) => void;
   onCommentDelta?: (delta: number) => void;
   commentTarget?: CommentTarget | null;
@@ -34,6 +37,7 @@ export function MomentCard({
   onViewUser,
   variant = 'feed',
   islandStyle = 'pixel',
+  override,
   commentTarget = null,
   onLikeChange,
   onCommentDelta,
@@ -41,23 +45,19 @@ export function MomentCard({
   const [localLikes, setLikes] = useState({ liked: moment.liked, count: moment.likes });
   const likes =
     variant === 'island' && onLikeChange
-      ? { liked: moment.liked, count: moment.likes }
+      ? { liked: override?.liked ?? moment.liked, count: override?.likes ?? moment.likes }
       : localLikes;
   const [localCommentCount, setCommentCount] = useState(moment.comments);
-  const commentCount = variant === 'island' && onCommentDelta ? moment.comments : localCommentCount;
+  const commentCount =
+    variant === 'island' && onCommentDelta
+      ? (override?.comments ?? moment.comments)
+      : localCommentCount;
   const [comments, setComments] = useState(false);
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<MomentAction | null>(null);
   const [notice, setNotice] = useState('');
   const operation = useOperation();
   const moreRef = useRef<HTMLButtonElement>(null);
-  const names = moment.likeNames.split(',').filter(Boolean);
-  const likeNames =
-    likes.liked === moment.liked
-      ? moment.likeNames
-      : likes.liked
-        ? [...new Set([...names, user.name])].join(',')
-        : names.filter((name) => name !== user.name).join(',');
   const owner = user.id === moment.userId;
   const admin = user.role === 'admin';
   const hasSongLink = Boolean(moment.music && moment.media.some((item) => item.type === 'image'));
@@ -123,12 +123,7 @@ export function MomentCard({
               <MapPin size={14} aria-hidden="true" /> {moment.location}
             </p>
           )}
-          {likeNames && (
-            <p className={styles.likes}>
-              <Heart size={13} aria-hidden="true" fill="currentColor" />
-              <span>{likeNames}</span>
-            </p>
-          )}
+          <MomentLikes moment={moment} user={user} liked={likes.liked} />
           <div className={styles.footer}>
             {variant !== 'island' && (
               <time className={styles.time} dateTime={moment.createdAt}>

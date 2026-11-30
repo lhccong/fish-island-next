@@ -131,6 +131,11 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.liker {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: baseline;
+}
 .footer {
   display: flex;
   align-items: center;

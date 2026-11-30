@@ -1,6 +1,7 @@
 import {
   CircleError,
   type Moment,
+  type MomentLikeUser,
   type CircleReminder,
   type Comment,
   type Page,
@@ -44,6 +45,22 @@ function media(attachments: Record<string, unknown>[]): Media[] {
       : [];
   });
 }
+function likeUsers(value: unknown, legacyNames: unknown): MomentLikeUser[] {
+  if (!Array.isArray(value)) {
+    return text(legacyNames)
+      .split(',')
+      .filter((name) => name.trim())
+      .map((name) => ({ name }));
+  }
+  return value.flatMap((item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+    const raw = item as Record<string, unknown>;
+    const name = text(raw.name);
+    if (!name.trim()) return [];
+    const userId = optionalId(raw.id);
+    return [userId ? { id: userId, name } : { name }];
+  });
+}
 export function moment(v: unknown): Moment {
   const m = record(v);
   const attachments = mediaItems(m.mediaJson);
@@ -63,7 +80,7 @@ export function moment(v: unknown): Moment {
     ...(music ? { music } : {}),
     liked: m.liked === true,
     likes: count(m.likeNum),
-    likeNames: text(m.likeUserNames),
+    likeUsers: likeUsers(m.likeUsers, m.likeUserNames),
     comments: count(m.commentNum),
     top: m.isTop === 1,
     visibility: count(m.visibility),

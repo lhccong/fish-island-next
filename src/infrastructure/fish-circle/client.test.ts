@@ -58,6 +58,28 @@ describe('fish circle compatibility', () => {
     expect(() => page({ records: [], total: 'bad' }, moment)).toThrow();
     expect(() => page({ records: [], total: '9007199254740993' }, moment)).toThrow();
   });
+  it('reads ordered liker identities and keeps legacy names as display text', () => {
+    const legacy = { id: '1', userId: '2', likeUserNames: '同名,同名' };
+    expect(moment(legacy).likeUsers).toEqual([{ name: '同名' }, { name: '同名' }]);
+    expect(
+      moment({
+        ...legacy,
+        likeUsers: [
+          { id: '9007199254740993', name: '同名' },
+          { id: 204, name: '同名' },
+          { id: 206, name: '名字,包含逗号' },
+          { id: Number.MAX_SAFE_INTEGER + 1, name: '仍可显示' },
+          null,
+        ],
+      }).likeUsers,
+    ).toEqual([
+      { id: '9007199254740993', name: '同名' },
+      { id: '204', name: '同名' },
+      { id: '206', name: '名字,包含逗号' },
+      { name: '仍可显示' },
+    ]);
+    expect(moment({ ...legacy, likeUsers: [] }).likeUsers).toEqual([]);
+  });
   it('decodes a full comment page without treating record indices as reply depth', async () => {
     respond({
       total: '15',

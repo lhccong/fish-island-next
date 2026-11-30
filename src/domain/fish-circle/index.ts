@@ -13,6 +13,10 @@ export interface CircleProfile {
   avatar: string;
   cover: string;
 }
+export interface MomentLikeUser {
+  id?: string;
+  name: string;
+}
 export interface Moment {
   id: string;
   userId: string;
@@ -25,7 +29,7 @@ export interface Moment {
   music?: CircleSong;
   liked: boolean;
   likes: number;
-  likeNames: string;
+  likeUsers: MomentLikeUser[];
   comments: number;
   top: boolean;
   visibility: number;
