@@ -157,6 +157,7 @@ test('CRUD, assignment, script marking, report handling and mute use legacy prot
   expect(state.requests.find((r) => r.path === 'redpacket/script/mark')?.query).toEqual({
     userId: '1',
     mark: 'true',
+    durationMinutes: '1440',
   });
   expect(state.requests.find((r) => r.path === 'user/title/add/toUser')?.query).toEqual({
     userId: '1',

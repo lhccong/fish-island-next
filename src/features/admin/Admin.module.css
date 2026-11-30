@@ -97,6 +97,19 @@
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
 }
+.scriptTarget {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.durationFields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+}
+.durationFields input {
+  min-height: 44px;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

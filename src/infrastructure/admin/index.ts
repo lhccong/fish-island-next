@@ -178,8 +178,13 @@ export function createAdminClient(
         s,
       );
     },
-    markScript: (userId, marked, s) =>
-      mutate(`redpacket/script/mark?${new URLSearchParams({ userId, mark: String(marked) })}`, s),
+    markScript: (userId, marked, s, durationMinutes) => {
+      const query = new URLSearchParams({ userId, mark: String(marked) });
+      if (marked && durationMinutes !== undefined) {
+        query.set('durationMinutes', String(durationMinutes));
+      }
+      return mutate(`redpacket/script/mark?${query}`, s);
+    },
     handleReport: (id, status, remark, s) =>
       mutate('report/admin/handle', s, { id, status, handleRemark: remark }),
     muteUser: (userId, duration, s) => mutate('user/mute/add', s, { userId, duration }),

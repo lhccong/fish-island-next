@@ -26,6 +26,7 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
     duplicate: false,
     title: { titleId: '30', name: '合成称号', titleImg: '' },
     titleSaveGate: undefined as Promise<void> | undefined,
+    scriptMarkGate: undefined as Promise<void> | undefined,
   };
   await page.routeWebSocket('**', () => {});
   await page.addInitScript(
@@ -136,6 +137,7 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
       expect(route.request().headers()['test-session']).toBe('synthetic-value');
       state.requests.push({ path, body, query: Object.fromEntries(url.searchParams) });
       if (path === 'user/title/update') await state.titleSaveGate;
+      if (path === 'redpacket/script/mark') await state.scriptMarkGate;
       if (state.mutationFail)
         return route.fulfill({ json: { code: 40000, message: '合成操作失败，请重试' } });
       if (path === 'user/title/update')

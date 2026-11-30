@@ -19,12 +19,14 @@ export function EditorFrame({
   returnFocusRef,
   bodyClassName = '',
   submitLabel = '保存',
+  submitDisabled = false,
   size = 'default',
 }: EditorProps & {
   title: string;
   children: ReactNode;
   onSubmit: (signal: AbortSignal) => Promise<void>;
   submitLabel?: string;
+  submitDisabled?: boolean;
   size?: 'default' | 'report' | 'compact';
   bodyClassName?: string;
 }) {
@@ -49,7 +51,7 @@ export function EditorFrame({
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
-          void mutation.run(onSubmit, onSaved);
+          if (!submitDisabled) void mutation.run(onSubmit, onSaved);
         }}
       >
         <ScrollArea
@@ -71,7 +73,7 @@ export function EditorFrame({
             <Button variant="secondary" onClick={onClose}>
               取消
             </Button>
-            <Button type="submit" disabled={mutation.pending}>
+            <Button type="submit" disabled={mutation.pending || submitDisabled}>
               {mutation.pending ? (
                 <LoadingIndicator compact>正在提交…</LoadingIndicator>
               ) : (

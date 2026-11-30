@@ -170,6 +170,8 @@ ADR-078 的 contentFill/ScrollArea.fillContent 仅控制短内容填满实际视
 
 ADR-076 迁移七项管理工作台，domain/admin、infrastructure/admin、features/admin 分层，app 注入账号端口并同时守卫管理菜单与懒加载路由。沿用服务端权限、共享控件、全部外壳与滚动分页，见 ADR-076。
 
+ADR-076 补充自定义脚本封禁时长。管理用户弹窗持有时长草稿，admin 适配层在既有管理员请求中提交分钟数。后端沿用共享脚本标记及 Redis 自动过期，手动标记生效期间优先于自动检测。
+
 ADR-070 迁移账号头像框，沿用 auth 资料端口与就地更新流程；shared/ui 负责纯图片叠层，聊天协议保留发送者头像框快照，分页及弹窗状态独立，见 ADR-070。
 
 ADR-069 将聊天消息和在线成员名称统一为按需打开用户卡片，由 app 注入 account-tools 资料/关注/禁言端口，chat 独立宿主管理弹窗与取消生命周期；保留备注和本机黑名单，详见 ADR-069。

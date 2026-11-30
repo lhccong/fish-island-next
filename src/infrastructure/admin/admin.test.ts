@@ -162,9 +162,10 @@ test('legacy paths, ID fields, query parameters and equipment attributes', async
   await c.remove('title', '30', signal());
   await c.assignTitle('1', '30', true, signal());
   await c.assignTitle('1', '30', false, signal());
-  await c.markScript('1', true, signal());
+  await c.markScript('1', true, signal(), 180);
   await c.handleReport('4', 2, '驳回', signal());
   await c.muteUser('1', 600, signal());
+  await c.markScript('1', false, signal());
   expect(calls[0]).toMatchObject({
     path: '/api/user/update',
     body: { id: '1', userName: '合成用户', userProfile: '简介', userRole: 'user' },
@@ -185,7 +186,7 @@ test('legacy paths, ID fields, query parameters and equipment attributes', async
   expect(calls[5]).toMatchObject({ path: '/api/user/title/delete', body: { id: '30' } });
   expect(calls[6]?.path).toBe('/api/user/title/add/toUser?userId=1&titleId=30');
   expect(calls[7]?.path).toBe('/api/user/title/remove/fromUser?userId=1&titleId=30');
-  expect(calls[8]?.path).toBe('/api/redpacket/script/mark?userId=1&mark=true');
+  expect(calls[8]?.path).toBe('/api/redpacket/script/mark?userId=1&mark=true&durationMinutes=180');
   expect(calls[9]).toMatchObject({
     path: '/api/report/admin/handle',
     body: { id: '4', status: 2, handleRemark: '驳回' },
@@ -194,6 +195,7 @@ test('legacy paths, ID fields, query parameters and equipment attributes', async
     path: '/api/user/mute/add',
     body: { userId: '1', duration: 600 },
   });
+  expect(calls[11]?.path).toBe('/api/redpacket/script/mark?userId=1&mark=false');
 });
 test('report uses GET query while admin lists use POST and normalize entities', async () => {
   const fetch = vi.fn(

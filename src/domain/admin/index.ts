@@ -157,7 +157,12 @@ export interface AdminPort {
   ): Promise<void>;
   userTitles(userId: string, signal: AbortSignal): Promise<AdminTitle[]>;
   assignTitle(userId: string, titleId: string, assign: boolean, signal: AbortSignal): Promise<void>;
-  markScript(userId: string, marked: boolean, signal: AbortSignal): Promise<void>;
+  markScript(
+    userId: string,
+    marked: boolean,
+    signal: AbortSignal,
+    durationMinutes?: number,
+  ): Promise<void>;
   handleReport(id: string, status: number, remark: string, signal: AbortSignal): Promise<void>;
   muteUser(userId: string, duration: number, signal: AbortSignal): Promise<void>;
   statistics(signal: AbortSignal): Promise<AdminStatistics>;
