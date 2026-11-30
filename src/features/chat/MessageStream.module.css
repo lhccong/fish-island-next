@@ -16,6 +16,24 @@
   white-space: nowrap;
   border: 0;
 }
+.operationFeedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.operationFeedback:empty {
+  display: none;
+}
+.operationFeedback [data-tone='error'] {
+  color: var(--color-danger);
+}
 .list {
   overflow-anchor: none;
   position: relative;

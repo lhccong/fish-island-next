@@ -43,7 +43,7 @@ for (const skin of builtinSkins)
       const fixture = await setupChatMenu(page, skin.id, mode);
       const draft = page.getByRole('textbox', { name: '消息草稿' });
       const send = page.getByRole('button', { name: '发送', exact: true });
-      const composer = page.getByRole('region', { name: '群聊输入区', exact: true });
+      const messageArea = page.getByRole('region', { name: '群聊实时消息', exact: true });
       const attachment = page.getByRole('region', { name: '待发送图片', exact: true });
       await expect(attachment).toHaveCount(0);
       await draft.focus();
@@ -63,7 +63,7 @@ for (const skin of builtinSkins)
       });
       await draft.fill('保留文字草稿');
       await pasteImage(page, 2);
-      await expect(composer).toContainText('一次只能粘贴一张图片');
+      await expect(messageArea.getByText('一次只能粘贴一张图片')).toBeVisible();
       expect(uploads).toBe(0);
       const original = await pasteImage(page);
       await expect(attachment).toContainText('图片上传中');
@@ -91,7 +91,7 @@ for (const skin of builtinSkins)
       expect((await attachment.boundingBox())!.width).toBeLessThanOrEqual(88);
       await expect(attachment.getByRole('img')).toBeVisible();
       await pasteImage(page);
-      await expect(composer).toContainText('请先发送或移除当前图片');
+      await expect(messageArea.getByText('请先发送或移除当前图片')).toBeVisible();
       expect(uploads).toBe(2);
       await page.screenshot({ path: info.outputPath('ready.png') });
       const bounds = await attachment.evaluate((el) => ({

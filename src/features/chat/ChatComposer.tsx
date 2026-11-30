@@ -3,8 +3,6 @@ import { PageFooterOutlet } from '@/shared/ui/PageFooter';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Folder, Plus, Scissors, PictureInPicture2, Maximize2 } from 'lucide-react';
 import { EmoticonLauncher } from './EmoticonLauncher';
-import { EmoticonFeedback } from './EmoticonFeedback';
-import { BigFishReplyStatus } from './BigFishReplyStatus';
 import { RedPacketLauncher } from './RedPacketLauncher';
 import { LuckyBagLauncher } from './LuckyBagLauncher';
 import { Button } from '@/shared/ui/Button';
@@ -17,6 +15,7 @@ import { ChatToolsMenu } from './ChatToolsMenu';
 import styles from './ChatWorkspace.module.css';
 import type { ChatPresentation } from './chat-presentation';
 import { WorksheetAddress } from './WorksheetAddress';
+import { composeDraftMessage, maxDraftMessageLength } from './chat-draft';
 
 export function ChatComposer({
   presentation = 'conversation',
@@ -43,12 +42,11 @@ export function ChatComposer({
   const image = useStore(imageUpload.store, (state) => state);
   const text = useStore(draft.store, (state) => state.text);
   const quote = useStore(draft.store, (state) => state.quote);
-  const feedback = useStore(draft.store, (state) => state.feedback);
-  const content = (image.status === 'ready' ? `[img]${image.url}[/img]` : '') + text;
+  const content = composeDraftMessage(text, image.status === 'ready' ? image.url : undefined);
+  const overLimit = content.length > maxDraftMessageLength;
   const imageBusy = image.status === 'uploading' || image.status === 'error';
   const send = () => {
-    if (!user || !content.trim() || imageBusy) return;
-    if (content.length > 5000) return draft.notify('消息不能超过 5000 字', 'error');
+    if (!user || !content.trim() || imageBusy || overLimit) return;
     const quoted = quote
       ? Object.values(controller.store.getState().messages).find((m) => m.id === quote.id)
       : null;
@@ -191,21 +189,8 @@ export function ChatComposer({
               <PageFooterOutlet />
             </div>
           )}
-          <div className={styles.composerFeedback}>
-            <EmoticonFeedback />
-            <BigFishReplyStatus />
-            {feedback && (
-              <span role="status" data-tone={feedback.kind}>
-                {feedback.text}
-              </span>
-            )}
-            {content.length > 5000 && <span role="status">消息不能超过 5000 字</span>}
-          </div>
           <span className={styles.shortcutHint}>Shift+Enter 换行</span>
-          <Button
-            disabled={!user || !content.trim() || content.length > 5000 || imageBusy}
-            onClick={send}
-          >
+          <Button disabled={!user || !content.trim() || overLimit || imageBusy} onClick={send}>
             发送
           </Button>
         </div>

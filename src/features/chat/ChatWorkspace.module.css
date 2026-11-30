@@ -136,21 +136,6 @@
   font-size: 0.75rem;
   color: var(--color-muted);
 }
-.composerFeedback {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-}
-.composerFeedback [data-tone='error'] {
-  color: var(--color-danger);
-}
-.composerFeedback:empty {
-  display: none;
-}
 .members {
   --member-gutter: var(--space-6);
   display: flex;
@@ -404,10 +389,6 @@
     grid-column: 3;
     grid-row: 1;
   }
-  .composer[data-presentation='worksheet'] .composerFeedback {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
   .composer[data-presentation='worksheet'] .shortcutHint {
     display: none;
   }
@@ -524,11 +505,6 @@
     order: 2;
     flex-shrink: 0;
   }
-  .composerFeedback {
-    order: 3;
-    width: 100%;
-    font-size: 0.6875rem;
-  }
   .shortcutHint {
     display: none;
   }
@@ -589,10 +565,6 @@
     order: 2;
     flex-shrink: 0;
   }
-  .composerFeedback {
-    order: 3;
-    width: 100%;
-  }
   .shortcutHint,
   .composerFooter {
     display: none;
@@ -617,9 +589,6 @@
     }
     .composer[data-presentation='worksheet'] .toolbarAction {
       grid-column: 3;
-    }
-    .composer[data-presentation='worksheet'] .composerFeedback {
-      grid-row: 3;
     }
   }
 }
@@ -710,10 +679,6 @@
   grid-column: 2;
   grid-row: 2;
 }
-.workspace[data-floating-excel='true'] .composerFeedback {
-  grid-column: 1 / -1;
-  grid-row: 3;
-}
 .workspace[data-floating-excel='true'] .sheetBar {
   display: flex;
   align-items: center;
@@ -803,10 +768,6 @@
   .workspace[data-decoration='classic'] .actions > button {
     border-radius: 24px;
   }
-  .workspace[data-decoration='classic'] .composerFeedback:not(:empty) {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
   .workspace[data-decoration='classic'] .shortcutHint,
   .workspace[data-decoration='classic'] .composerFooter {
     display: none;
@@ -819,8 +780,5 @@
   }
   .workspace[data-decoration='classic'] .tools {
     grid-column: 1 / -1;
-  }
-  .workspace[data-decoration='classic'] .composerFeedback:not(:empty) {
-    grid-row: 3;
   }
 }

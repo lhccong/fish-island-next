@@ -105,7 +105,6 @@ for (const skin of builtinSkins) {
       await expect.poll(() => sent).toBe('肥鱼在吗？');
       await draft.fill('留在输入框的文字');
       const popup = page.getByRole('complementary', { name: '大肥鱼', exact: true });
-      const composer = page.getByRole('region', { name: '群聊输入区' });
       const history = page.getByRole('region', { name: '群聊实时消息', exact: true });
       const post = (
         id: string,
@@ -126,7 +125,7 @@ for (const skin of builtinSkins) {
 
       post('foreign', 'speech', '不要显示', '42');
       post('reply', 'thinking', '');
-      const thinking = composer.getByRole('status').filter({ hasText: '大肥鱼在想' });
+      const thinking = history.getByRole('status').filter({ hasText: '大肥鱼在想' });
       await expect(thinking.locator('svg')).toBeVisible();
       await expect(history.getByText('不要显示', { exact: true })).toHaveCount(0);
       await expect(popup).toHaveCount(0);
@@ -216,7 +215,7 @@ for (const skin of builtinSkins) {
       post('reply', 'thinking', '');
       post('reply', 'speech', reply);
       post('error', 'error', '大肥鱼没能回复，请稍后再试。');
-      await expect(composer.getByText('大肥鱼没能回复，请稍后再试。')).toBeVisible();
+      await expect(history.getByText('大肥鱼没能回复，请稍后再试。')).toBeVisible();
       await expect(thinking).toHaveCount(0);
       await expect(first).toHaveCount(1);
       await page.emulateMedia({ reducedMotion: 'reduce' });
