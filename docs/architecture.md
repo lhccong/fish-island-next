@@ -512,6 +512,8 @@ ADR-066 恢复房间聊天室：发言与猜词复用既有端口，房间组件
 
 ADR-072 将武道大会归入伙伴营地，与 Boss、爬塔并列入口；旧 /point/tournament 跳转 /pet?challenge=tournament，复用 pet 端口及排位面板，支持空位、挑战结算与对手资料。
 
+ADR-072 补充武道大会守擂通知。后端结算后通过既有站内通知服务向被挑战者保存未读结果，鱼小圈复用通知列表、详情和未读提醒。
+
 ADR-071 迁移积分商城：domain/points-shop、infrastructure/points-shop、features/points-shop 分层，app 注入头像框呈现与账号静默刷新，复用头像框业务，补齐道具兑换及积分流水；见 ADR-071。
 
 ADR-073 统一加载反馈：shared/ui/LoadingIndicator 提供主体居中与紧凑呈现，页面、弹窗、懒加载、图片及滚动分页复用同一纯表现组件；不改变业务状态、请求或订阅边界。

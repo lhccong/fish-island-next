@@ -1,3 +1,5 @@
+export const TOURNAMENT_CHALLENGE_REMINDER = 'tournament_challenge';
+
 export interface Media {
   type: 'image' | 'video';
   url: string;

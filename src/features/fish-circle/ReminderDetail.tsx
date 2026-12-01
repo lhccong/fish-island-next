@@ -2,7 +2,11 @@ import { PageFooterOutlet } from '@/shared/ui/PageFooter';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useCallback, useEffect, useRef } from 'react';
 import type { AuthUser } from '@/domain/auth';
-import type { CircleReminder, FishCirclePort } from '@/domain/fish-circle';
+import {
+  TOURNAMENT_CHALLENGE_REMINDER,
+  type CircleReminder,
+  type FishCirclePort,
+} from '@/domain/fish-circle';
 import { Button } from '@/shared/ui/Button';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { ChevronLeft } from 'lucide-react';
@@ -118,7 +122,11 @@ export function ReminderDetail({
                   referrerPolicy="no-referrer"
                 />
               )}
-              {!followUserId && !reminder.scriptUserId && <p>此类消息的关联详情尚未迁移。</p>}
+              {!followUserId &&
+                !reminder.scriptUserId &&
+                reminder.action !== TOURNAMENT_CHALLENGE_REMINDER && (
+                  <p>此类消息的关联详情尚未迁移。</p>
+                )}
             </div>
           )}
         </div>

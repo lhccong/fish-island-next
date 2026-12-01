@@ -1,5 +1,6 @@
 import {
   CircleError,
+  TOURNAMENT_CHALLENGE_REMINDER,
   type Moment,
   type MomentLikeUser,
   type CircleReminder,
@@ -169,7 +170,9 @@ export function reminder(value: unknown): CircleReminder {
   const r = record(value);
   const sender = r.senderUser == null ? {} : record(r.senderUser);
   const raw = text(r.sourceContent);
-  const imageMatch = /\[img\]([^[]+)\[\/img\]|\[img:([^\]]+)\]/.exec(raw);
+  const isTournamentChallenge = r.action === TOURNAMENT_CHALLENGE_REMINDER;
+  const imagePattern = /\[img\]([^[]+)\[\/img\]|\[img:([^\]]+)\]/g;
+  const imageMatch = isTournamentChallenge ? null : imagePattern.exec(raw);
   const isCommentLike = r.sourceType === 7 && r.action === 'like';
   const relatedMoment = text(r.url);
   const followUserId =
@@ -183,7 +186,7 @@ export function reminder(value: unknown): CircleReminder {
     senderId: r.senderId != null ? id(r.senderId) : sender.id != null ? id(sender.id) : '',
     senderName: text(sender.userName) || '系统通知',
     avatar: safeUrl(sender.userAvatar),
-    content: raw.replace(/\[img\][^[]+\[\/img\]|\[img:[^\]]+\]/g, '').trim(),
+    content: (isTournamentChallenge ? raw : raw.replace(imagePattern, '')).trim(),
     image: safeUrl(imageMatch?.[1] || imageMatch?.[2]),
     action: isCommentLike ? 'comment-like' : text(r.action),
     createdAt: text(r.createTime),
