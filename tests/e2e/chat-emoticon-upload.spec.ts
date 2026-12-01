@@ -85,7 +85,6 @@ for (const skin of builtinSkins)
       await expect(add).toBeDisabled();
       await expect.poll(() => Boolean(saving)).toBe(true);
       await saving!.fulfill({ json: { code: 0, data: true } });
-      await expect(panel.getByText('已添加到表情包')).toBeVisible();
       await expect.poll(() => Boolean(list)).toBe(true);
       const records = Array.from({ length: 24 }, (_, index) => ({
         id: String(index + 1),
@@ -94,6 +93,7 @@ for (const skin of builtinSkins)
       await list!.fulfill({ json: { code: 0, data: { records, total: '24' } } });
       const first = panel.getByRole('button', { name: '使用表情包 1', exact: true });
       await expect(first).toBeVisible();
+      await expect(panel.getByText('已添加到表情包')).toHaveCount(0);
       const addBox = (await add.boundingBox())!;
       const firstBox = (await first.boundingBox())!;
       expect(addBox.y).toBe(firstBox.y);

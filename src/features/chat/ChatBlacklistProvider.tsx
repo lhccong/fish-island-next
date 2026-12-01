@@ -8,7 +8,7 @@ import {
 import { useChatRealtime } from './realtime-context';
 
 export function ChatBlacklistProvider({ children }: { children: ReactNode }) {
-  const { blacklist, composerRef, draft, userId } = useChatRealtime();
+  const { blacklist, composerRef, userId } = useChatRealtime();
   const [target, setTarget] = useState<BlacklistTarget | null>(null);
   return (
     <BlacklistConfirmationContext.Provider value={setTarget}>
@@ -28,7 +28,6 @@ export function ChatBlacklistProvider({ children }: { children: ReactNode }) {
           onClose={() => setTarget(null)}
           onConfirm={() => {
             setUserBlocked(blacklist, userId, target.user, true);
-            draft.notify('已屏蔽，可在我的黑名单中移除');
           }}
         />
       )}

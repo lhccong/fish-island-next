@@ -64,15 +64,13 @@ export function MessageMenu({
     composerRef.current?.focus({ preventScroll: true });
   };
   const copy = async () => {
-    if (reward) return;
+    if (reward || !navigator.clipboard) return;
     try {
-      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(
         message.bigFish ? message.content : messageClipboardText(message.content),
       );
-      draft.notify('已复制消息文字或图片链接');
     } catch {
-      draft.notify('复制失败，请选中消息文字后手动复制', 'error');
+      // The browser can deny clipboard access.
     }
   };
   const items: MessageAction[] = [
@@ -81,8 +79,7 @@ export function MessageMenu({
       icon: <Hand size={16} aria-hidden="true" />,
       disabled: !user,
       onSelect: () => {
-        if (user && !controller.sender.poke(message.senderId, message.senderName, user))
-          draft.notify('戳一戳未提交，请处理待发送消息后重试', 'error');
+        if (user) controller.sender.poke(message.senderId, message.senderName, user);
       },
     },
     ...(!self && !message.bigFish
@@ -171,9 +168,7 @@ export function MessageMenu({
             icon: <Repeat2 size={16} aria-hidden="true" />,
             disabled: !user || message.content.length > 5000 || !message.content.trim(),
             onSelect: () => {
-              if (!user) return;
-              if (!controller.sender.repeat(message.content, user))
-                draft.notify('复读未提交，请处理待发送消息后重试', 'error');
+              if (user) controller.sender.repeat(message.content, user);
             },
           },
         ]),

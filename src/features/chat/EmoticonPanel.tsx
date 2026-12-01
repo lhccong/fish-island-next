@@ -18,7 +18,7 @@ export default function EmoticonPanel({
   onSelect: () => void;
   search: boolean;
 }) {
-  const { emoticons, draft, controller, user } = useChatRealtime();
+  const { emoticons, controller, user } = useChatRealtime();
   const revision = useStore(emoticons.store, (s) => s.revision);
   const pending = useStore(emoticons.store, (s) => s.pending);
   const [{ keyword, submitted }, setQuery] = useState({ keyword: '', submitted: 0 });
@@ -66,7 +66,6 @@ export default function EmoticonPanel({
               setNotice('待处理消息过多，请重试或处理失败消息后发送');
               return;
             }
-            draft.notify('表情包已提交发送');
             onSelect();
           }}
           onToggle={(id, url) => {

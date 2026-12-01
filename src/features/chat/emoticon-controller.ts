@@ -39,7 +39,6 @@ export function createEmoticonController(
 
   async function mutate(
     action: (signal: AbortSignal) => Promise<void>,
-    success: string,
     progress = '正在保存表情包…',
   ) {
     if (disposed || active || !ownerId) return;
@@ -49,7 +48,7 @@ export function createEmoticonController(
     try {
       await action(request.signal);
       if (!request.signal.aborted)
-        store.setState((s) => ({ revision: s.revision + 1, feedback: success }));
+        store.setState((s) => ({ revision: s.revision + 1, feedback: '' }));
     } catch (error) {
       if (!request.signal.aborted)
         store.setState({
@@ -69,21 +68,17 @@ export function createEmoticonController(
       disposed = false;
       if (searchRequests.signal.aborted) searchRequests = new AbortController();
     },
-    add: (url: string) => mutate((signal) => port.add(url, signal), '已添加到表情包'),
+    add: (url: string) => mutate((signal) => port.add(url, signal)),
     upload: (file: File) =>
-      mutate(
-        async (signal) => {
-          const prepared = await prepareChatImage(file, signal);
-          signal.throwIfAborted();
-          const url = await imageUpload.upload(prepared, signal);
-          signal.throwIfAborted();
-          store.setState({ feedback: '正在保存表情包…' });
-          await port.add(url, signal);
-        },
-        '已添加到表情包',
-        '正在上传表情包…',
-      ),
-    remove: (id: string) => mutate((signal) => port.remove(id, signal), '已移除表情包'),
+      mutate(async (signal) => {
+        const prepared = await prepareChatImage(file, signal);
+        signal.throwIfAborted();
+        const url = await imageUpload.upload(prepared, signal);
+        signal.throwIfAborted();
+        store.setState({ feedback: '正在保存表情包…' });
+        await port.add(url, signal);
+      }, '正在上传表情包…'),
+    remove: (id: string) => mutate((signal) => port.remove(id, signal)),
     dispose() {
       disposed = true;
       active?.abort();

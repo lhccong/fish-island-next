@@ -126,7 +126,7 @@ for (const skin of builtinSkins) {
       post('foreign', 'speech', '不要显示', '42');
       post('reply', 'thinking', '');
       const thinking = history.getByRole('status').filter({ hasText: '大肥鱼在想' });
-      await expect(thinking.locator('svg')).toBeVisible();
+      await expect(thinking).toHaveCount(0);
       await expect(history.getByText('不要显示', { exact: true })).toHaveCount(0);
       await expect(popup).toHaveCount(0);
       socket!.send(
@@ -215,7 +215,7 @@ for (const skin of builtinSkins) {
       post('reply', 'thinking', '');
       post('reply', 'speech', reply);
       post('error', 'error', '大肥鱼没能回复，请稍后再试。');
-      await expect(history.getByText('大肥鱼没能回复，请稍后再试。')).toBeVisible();
+      await expect(history.getByText('大肥鱼没能回复，请稍后再试。')).toHaveCount(0);
       await expect(thinking).toHaveCount(0);
       await expect(first).toHaveCount(1);
       await page.emulateMedia({ reducedMotion: 'reduce' });

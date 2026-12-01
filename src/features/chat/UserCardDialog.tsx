@@ -50,7 +50,7 @@ export function UserCardDialog({
   const remark = useRemark(target.id);
   const remarks = useRemarks();
   const remarkRef = useRef<HTMLButtonElement>(null);
-  const { blacklist, composerRef, controller, draft } = useChatRealtime();
+  const { blacklist, composerRef, controller } = useChatRealtime();
   const member = useStore(controller.members.store, ({ state: members }) =>
     members.status === 'success'
       ? members.members.find((entry) => entry.id === target.id)
@@ -132,7 +132,6 @@ export function UserCardDialog({
               variant="secondary"
               onClick={() => {
                 if (controller.sender.poke(target.id, name, user)) onClose();
-                else draft.notify('戳一戳未提交，请处理待发送消息后重试', 'error');
               }}
             >
               戳一戳

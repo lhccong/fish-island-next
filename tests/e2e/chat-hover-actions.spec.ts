@@ -123,7 +123,7 @@ for (const skin of builtinSkins)
       await submitted!.fulfill({ json: { code: 0, data: '9007199254740993' } });
       await expect(dialog).toHaveCount(0);
       await expect(bubble).toBeFocused();
-      await expect(page.getByText('举报已提交，我们会尽快处理', { exact: true })).toBeVisible();
+      await expect(page.getByText('举报已提交，我们会尽快处理', { exact: true })).toHaveCount(0);
       await expect(draft).toHaveText('保留草稿');
       await action('撤回');
       if (mobile) {

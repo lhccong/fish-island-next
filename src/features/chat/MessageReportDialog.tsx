@@ -5,7 +5,6 @@ import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { Select } from '@/shared/ui/Select';
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useChatRealtime } from './realtime-context';
 import type { ReportTarget } from './report-context';
 import styles from './MessageReportDialog.module.css';
 
@@ -22,7 +21,6 @@ export function MessageReportDialog({
   target: ReportTarget;
   onClose: () => void;
 }) {
-  const { draft } = useChatRealtime();
   const [state, setState] = useState<ReasonsState>({ status: 'loading' });
   const [revision, setRevision] = useState(0);
   const [reason, setReason] = useState('');
@@ -64,10 +62,7 @@ export function MessageReportDialog({
         },
         request.signal,
       );
-      if (!request.signal.aborted) {
-        draft.notify('举报已提交，我们会尽快处理');
-        onClose();
-      }
+      if (!request.signal.aborted) onClose();
     } catch (cause) {
       if (!request.signal.aborted)
         setError(cause instanceof Error ? cause.message : '举报提交失败，请重试');

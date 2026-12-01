@@ -71,12 +71,11 @@ for (const skin of builtinSkins)
       await draft.fill('字'.repeat(5001));
       const limit = '消息不能超过 5000 字';
       const messageArea = page.getByRole('region', { name: '群聊实时消息', exact: true });
-      await expect(messageArea.getByRole('status').filter({ hasText: limit })).toBeVisible();
+      await expect(messageArea.getByText(limit)).toHaveCount(0);
       await expect(composer.getByText(limit)).toHaveCount(0);
       const send = composer.getByRole('button', { name: '发送', exact: true });
       await expect(send).toBeDisabled();
       await draft.fill(shortDraft);
-      await expect(messageArea.getByText(limit)).toHaveCount(0);
       await expect(send).toBeEnabled();
       await checkFocus();
       let release!: () => void;

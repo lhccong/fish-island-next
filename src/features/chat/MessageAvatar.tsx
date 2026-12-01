@@ -44,8 +44,7 @@ export function MessageAvatar({
           if (pending.current !== undefined) {
             cancel();
             ignoreUntil.current = performance.now() + DOUBLE_CLICK_MS;
-            if (user && !controller.sender.poke(message.senderId, message.senderName, user))
-              draft.notify('戳一戳未提交，请处理待发送消息后重试', 'error');
+            if (user) controller.sender.poke(message.senderId, message.senderName, user);
           } else {
             pending.current = setTimeout(() => {
               pending.current = undefined;

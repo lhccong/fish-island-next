@@ -68,7 +68,7 @@ for (const skin of builtinSkins)
       };
       await select('1', '复制');
       await expect.poll(fixture.clipboardText).toBe('本人原文');
-      await expect(page.getByText('已复制消息文字或图片链接', { exact: true })).toBeVisible();
+      await expect(page.getByText('已复制消息文字或图片链接', { exact: true })).toHaveCount(0);
       menu = await openMessageActions(page, '2');
       expect(await menu.getByRole('menuitem').allTextContents()).toEqual([
         '戳一戳',
@@ -85,7 +85,7 @@ for (const skin of builtinSkins)
       await select('2', '复制');
       await expect(
         page.getByText('复制失败，请选中消息文字后手动复制', { exact: true }),
-      ).toBeVisible();
+      ).toHaveCount(0);
       await fixture.failClipboard(false);
       await select('2', '引用');
       const quote = page.getByRole('region', { name: '引用消息', exact: true });
@@ -104,7 +104,7 @@ for (const skin of builtinSkins)
       expect(sends[0]!.content).toBe('岛友原文');
       expect(sends[0]!.quotedMessageId).toBeUndefined();
       await select('2', '复读机');
-      await expect(page.getByText('复读未提交，请处理待发送消息后重试')).toBeVisible();
+      await expect(page.getByText('复读未提交，请处理待发送消息后重试')).toHaveCount(0);
       expect(sends).toHaveLength(1);
       await held!.fulfill({ json: { code: 50001, message: '合成复读失败' } });
       await expect(page.getByRole('button', { name: '重试发送' })).toBeVisible();

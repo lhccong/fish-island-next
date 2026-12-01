@@ -44,7 +44,7 @@ it('reports failure without invalidating the list and can retry after failure', 
     revision: 1,
     pending: false,
     error: false,
-    feedback: '已添加到表情包',
+    feedback: '',
   });
 });
 

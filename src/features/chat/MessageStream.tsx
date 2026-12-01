@@ -6,7 +6,6 @@ import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { Button } from '@/shared/ui/Button';
 import { useChatRealtime } from './realtime-context';
 import { MessageNavigationNotice } from './MessageNavigationNotice';
-import { ChatOperationFeedback } from './ChatOperationFeedback';
 import { MessageRow } from './MessageRow';
 import { ConnectionStatus } from './ConnectionStatus';
 import { HistoryBoundary } from './HistoryBoundary';
@@ -182,7 +181,6 @@ export function MessageStream({
   return (
     <section className={styles.stream} aria-label="群聊实时消息" data-presentation={presentation}>
       <ConnectionStatus />
-      <ChatOperationFeedback />
       {presentation === 'worksheet' && <WorksheetHeader compact={compactWorksheet} />}
       <div className={styles.list}>
         <ScrollArea

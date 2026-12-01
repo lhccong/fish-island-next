@@ -73,7 +73,7 @@ for (const skin of builtinSkins)
       await expect(draft).toHaveText('保留原草稿');
       // The existing sender prevents another poke while one is in flight.
       await activate(ownAvatar, true);
-      await expect(page.getByText('戳一戳未提交，请处理待发送消息后重试')).toBeVisible();
+      await expect(page.getByText('戳一戳未提交，请处理待发送消息后重试')).toHaveCount(0);
       expect(sends).toHaveLength(1);
       await held.fulfill({ json: { code: 50000, message: '合成失败，请重试' } });
       await expect(pending.getByRole('alert')).toHaveText('合成失败，请重试');

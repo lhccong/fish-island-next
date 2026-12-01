@@ -9,31 +9,27 @@ export function composeDraftMessage(text: string, imageUrl?: string) {
 interface ChatDraftState {
   text: string;
   quote: { id: string; senderName: string } | null;
-  feedback: { kind: 'info' | 'error'; text: string } | null;
 }
 export function createChatDraft(ownerId: string) {
-  const store = createStore<ChatDraftState>(() => ({ text: '', quote: null, feedback: null }));
+  const store = createStore<ChatDraftState>(() => ({ text: '', quote: null }));
   let selection = { start: 0, end: 0 };
-  const notify = (text: string, kind: 'info' | 'error' = 'info') =>
-    store.setState({ feedback: { text, kind } });
   const setText = (text: string, caret = text.length) => {
     selection = { start: caret, end: caret };
-    store.setState({ text, feedback: null });
+    store.setState({ text });
   };
   return {
     ownerId,
     store,
-    notify,
     selection: () => selection,
     select(start: number, end = start) {
       selection = { start, end };
     },
     setText,
     quote(id: string, senderName: string) {
-      store.setState({ quote: { id, senderName }, feedback: null });
+      store.setState({ quote: { id, senderName } });
     },
     clearQuote() {
-      store.setState({ quote: null, feedback: null });
+      store.setState({ quote: null });
     },
     mention(name: string) {
       const { text } = store.getState();

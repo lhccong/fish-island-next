@@ -24,7 +24,6 @@ export function createChatRealtimeController(
   const model = createMessageStore();
   const sender = createSendController(sendPort, model);
   const incoming = new Set<(message: ReceivedMessage) => void>();
-  const bigFish = new Set<(event: BigFishEvent) => void>();
   const bigFishPhases = new Map<string, BigFishEvent['status']>();
   let connection: ChatConnection | null = null;
   let queue: ChatEvent[] = [];
@@ -102,12 +101,6 @@ export function createChatRealtimeController(
         incoming.delete(listener);
       };
     },
-    subscribeBigFish(listener: (event: BigFishEvent) => void) {
-      bigFish.add(listener);
-      return () => {
-        bigFish.delete(listener);
-      };
-    },
     history,
     store: model.store,
     setBlockedSenders: model.setBlockedSenders,
@@ -121,7 +114,6 @@ export function createChatRealtimeController(
             bigFishPhases.set(event.id, event.status);
             if (bigFishPhases.size > 128) bigFishPhases.delete(bigFishPhases.keys().next().value!);
             if (event.status === 'speech') enqueue({ type: 'message', message: event.message });
-            bigFish.forEach((listener) => listener(event));
             return;
           }
           if (event.type !== 'message' && event.type !== 'revoke') {

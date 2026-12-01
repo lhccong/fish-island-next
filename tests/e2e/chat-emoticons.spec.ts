@@ -64,12 +64,14 @@ for (const skin of builtinSkins)
         timestamp: Date.now() - 1000,
       });
       await openMessageActions(page, '1794530000001');
+      const failedAdd = page.waitForResponse('**/api/emoticon_favour/add');
       await page.getByRole('menuitem', { name: '添加表情包', exact: true }).click();
-      await expect(page.getByText('合成收藏失败，请重试')).toBeVisible();
+      await (await failedAdd).finished();
+      await expect(page.getByText('合成收藏失败，请重试')).toHaveCount(0);
       await openMessageActions(page, '1794530000001');
       await page.getByRole('menuitem', { name: '添加表情包', exact: true }).click();
-      await expect(page.getByText('已添加到表情包')).toBeVisible();
-      expect(saved).toBe(true);
+      await expect.poll(() => saved).toBe(true);
+      await expect(page.getByText('已添加到表情包')).toHaveCount(0);
       await openMessageActions(page, '1794530000001');
       await page.getByRole('menuitem', { name: '引用', exact: true }).click();
       await verifyChatImagePreview(page, info);
@@ -173,6 +175,7 @@ for (const skin of builtinSkins)
         .toBe(1);
       expect(sentIds).toHaveLength(2);
       expect(sentIds[0]).toBe(sentIds[1]);
+      await expect(page.getByText('表情包已提交发送')).toHaveCount(0);
       await open.click();
       await page.getByRole('button', { name: '我的收藏', exact: true }).click();
       await expect(dialog.getByRole('button', { name: /^使用表情包 / })).toHaveCount(24);

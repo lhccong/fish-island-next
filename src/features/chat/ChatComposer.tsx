@@ -50,10 +50,8 @@ export function ChatComposer({
     const quoted = quote
       ? Object.values(controller.store.getState().messages).find((m) => m.id === quote.id)
       : null;
-    if (quote && (!quoted || quoted.revoked))
-      return draft.notify('引用消息已撤回或不在当前窗口，请取消引用后发送', 'error');
-    if (!controller.sender.send(content, quote?.id, user))
-      return draft.notify('待处理消息过多，请重试或处理失败消息后发送', 'error');
+    if (quote && (!quoted || quoted.revoked)) return;
+    if (!controller.sender.send(content, quote?.id, user)) return;
     draft.setText('');
     draft.clearQuote();
     imageUpload.clear();
@@ -175,10 +173,7 @@ export function ChatComposer({
                   .filter((file): file is File => file !== null);
                 if (!files.length) return;
                 event.preventDefault();
-                if (!user) return draft.notify('请登录后上传图片', 'error');
-                if (files.length > 1) return draft.notify('一次只能粘贴一张图片', 'error');
-                if (!imageUpload.paste(files[0]!))
-                  draft.notify('请先发送或移除当前图片，再粘贴新图片', 'error');
+                if (user && files.length === 1) imageUpload.paste(files[0]!);
               }}
             />
           </div>

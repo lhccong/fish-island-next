@@ -5,7 +5,7 @@ import { hasRewardMessageContent } from '@/domain/chat';
 import { useChatRealtime } from './realtime-context';
 import styles from './Repetition.module.css';
 export function RepeatButton({ content }: { content: string }) {
-  const { controller, user, draft } = useChatRealtime();
+  const { controller, user } = useChatRealtime();
   const pending = useStore(controller.store, (state) =>
     Object.values(state.messages).some(
       (message) =>
@@ -25,7 +25,6 @@ export function RepeatButton({ content }: { content: string }) {
       onClick={() => {
         if (!user) return;
         if (controller.sender.repeat(content, user)) setAnimate(true);
-        else draft.notify('复读未提交，请处理待发送消息后重试', 'error');
       }}
     >
       <span className={styles.disc} aria-hidden="true">
