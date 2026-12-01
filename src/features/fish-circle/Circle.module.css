@@ -155,11 +155,8 @@
   max-width: 100%;
 }
 .media[data-compact][data-count='1'] {
-  --circle-image-ratio: 2.25;
+  --circle-image-ratio: 3 / 2;
   --circle-image-max-height: 160px;
-}
-.media[data-compact][data-count='1'] img {
-  object-position: left center;
 }
 .media[data-compact][data-count='2'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
