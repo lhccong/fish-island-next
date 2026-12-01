@@ -17,6 +17,9 @@
 .window[hidden] {
   display: none;
 }
+.window[data-pinned='true'] {
+  z-index: 65;
+}
 .window[data-maximized='true'] {
   inset: 8px;
   width: auto;
@@ -44,7 +47,8 @@
   color: var(--color-text);
   cursor: pointer;
 }
-.header > button:hover {
+.header > button:hover,
+.header > button[aria-pressed='true'] {
   background: var(--color-hover);
 }
 .header .title {
@@ -87,7 +91,8 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
-.window[data-appearance='worksheet'] .header > button:hover {
+.window[data-appearance='worksheet'] .header > button:hover,
+.window[data-appearance='worksheet'] .header > button[aria-pressed='true'] {
   background: color-mix(in srgb, var(--color-excel-on-chrome) 15%, transparent);
 }
 .window[data-appearance='worksheet'][data-variant='compact'] .body {
@@ -156,6 +161,11 @@
   .resize {
     display: none;
   }
+  .window[data-standalone='false'] {
+    top: calc(var(--visual-viewport-top, 0px) + 44px + env(safe-area-inset-top));
+    height: calc(var(--visual-viewport-height, 100dvh) - 44px - env(safe-area-inset-top));
+    padding-top: 0;
+  }
 }
 
 .window[data-variant='compact'] .body {
@@ -165,6 +175,19 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.window[data-variant='compact'][data-standalone='false'] {
+  container: compact-window / inline-size;
+}
+@container compact-window (max-width: 352px) {
+  .header {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-inline: 2px;
+  }
+  .header .title {
+    flex-basis: 100%;
+  }
 }
 @media (max-width: 760px) {
   .window[data-variant='compact'] .body {

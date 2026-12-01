@@ -29,17 +29,3 @@
 .openTab:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
-.resume {
-  position: fixed;
-  z-index: 60;
-  right: 16px;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-@media (max-width: 760px) {
-  .resume {
-    bottom: calc(72px + env(safe-area-inset-bottom));
-  }
-}

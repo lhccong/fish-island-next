@@ -5,6 +5,22 @@ interface ClipboardFixture {
   fail: boolean;
 }
 type FixtureWindow = Window & { chatMenuClipboard: ClipboardFixture };
+
+export async function enterFloatingChat(page: Page) {
+  const button = page.getByRole('button', { name: '小窗模式', exact: true });
+  const mobile = page.viewportSize()!.width <= 760;
+  if (!(await button.isVisible())) {
+    const tools = page.getByRole('button', { name: '更多聊天工具', exact: true });
+    if (mobile) await tools.tap();
+    else await tools.click();
+  }
+  const launch = button
+    .or(page.getByRole('menuitem', { name: '小窗模式', exact: true }))
+    .filter({ visible: true });
+  if (mobile) await launch.tap();
+  else await launch.click();
+}
+
 export async function setupChatMenu(
   page: Page,
   skin: string,

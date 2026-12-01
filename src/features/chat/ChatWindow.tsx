@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from '
 import { useChatWindow } from './chat-window-context';
 import { createPortal } from 'react-dom';
 import { ExternalLink, MessageCircle, Sheet } from 'lucide-react';
-import { FloatingWindow } from '@/shared/ui/FloatingWindow';
+import { FloatingWindow, WindowDockItems, WindowResumeButton } from '@/shared/ui/FloatingWindow';
 import { Button } from '@/shared/ui/Button';
 import { Select } from '@/shared/ui/Select';
 import { ActiveLuckyBagsLauncher } from './ActiveLuckyBagsLauncher';
@@ -152,16 +152,17 @@ export function ChatWindow({
           <div className={styles.host} ref={attachWindow} />
         </FloatingWindow>
       )}
-      {!standalone &&
-        mode === 'hidden' &&
-        !suspended &&
-        createPortal(
-          <Button ref={resumeRef} className={styles.resume} onClick={() => setMode('floating')}>
+      {!standalone && mode === 'hidden' && !suspended && (
+        <WindowDockItems>
+          <WindowResumeButton
+            ref={resumeRef}
+            label="恢复聊天小窗"
+            onClick={() => setMode('floating')}
+          >
             <MessageCircle size={18} aria-hidden="true" />
-            恢复聊天小窗
-          </Button>,
-          document.body,
-        )}
+          </WindowResumeButton>
+        </WindowDockItems>
+      )}
       {createPortal(
         children(floating, () => (floating ? restore() : open()), presentation),
         host,

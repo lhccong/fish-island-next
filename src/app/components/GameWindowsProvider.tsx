@@ -2,14 +2,14 @@ import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { findTool, tools, type ToolPath } from '@/app/config/tools';
-import { FloatingWindow } from '@/shared/ui/FloatingWindow';
+import { FloatingWindow, WindowDockItems, WindowResumeButton } from '@/shared/ui/FloatingWindow';
 import { WindowLauncher } from '@/shared/ui/WindowLauncher';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
-import { Button } from '@/shared/ui/Button';
 import { GameErrorBoundary } from './GameErrorBoundary';
 import {
   GameWindowsContext,
   OpenedGameWindowsContext,
+  gameIcons,
   gameTitles,
   type GameId,
 } from './game-windows-context';
@@ -41,10 +41,13 @@ export function GameWindowsProvider({
 }) {
   const [opened, setOpened] = useState<WindowId[]>([]);
   const [active, setActive] = useState<WindowId | null>(null);
+  const [pinned, setPinned] = useState<WindowId[]>([]);
+  const [lastHidden, setLastHidden] = useState<WindowId | null>(null);
   const [slots, setSlots] = useState<ToolSlots>({});
   const returning = useRef<ToolPath | null>(null);
   const origins = useRef(new Map<WindowId, HTMLElement>());
   const returnFocus = useRef<HTMLElement | null>(null);
+  const resumeFocus = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const openedGames = opened.filter(isGame);
@@ -65,6 +68,8 @@ export function GameWindowsProvider({
         returning.current = null;
         returnFocus.current = slot;
         origins.current.delete(path);
+        setPinned((items) => items.filter((id) => id !== path));
+        setLastHidden(null);
         setOpened((items) => items.filter((id) => id !== path));
         setActive((id) => (id === path ? null : id));
       }
@@ -88,11 +93,14 @@ export function GameWindowsProvider({
   const close = () => {
     returning.current = null;
     if (active) origins.current.delete(active);
+    setPinned((items) => items.filter((id) => id !== active));
+    setLastHidden(null);
     setOpened((items) => items.filter((id) => id !== active));
     setActive(null);
   };
-  const hide = () => {
+  const hide = (focusDock = false) => {
     returning.current = null;
+    setLastHidden(focusDock ? active : null);
     setActive(null);
   };
   const returnToPage = (path: ToolPath) => {
@@ -107,18 +115,22 @@ export function GameWindowsProvider({
     if (!items.length) return null;
     return (
       <nav aria-label={label} className={styles.dockGroup}>
-        {items.map((id) => (
-          <Button
-            key={id}
-            variant="secondary"
-            onClick={(event) => {
-              const origin = origins.current.get(id);
-              open(id, origin?.isConnected ? origin : event.currentTarget);
-            }}
-          >
-            继续{windowTitle(id)}
-          </Button>
-        ))}
+        {items.map((id) => {
+          const Icon = isGame(id) ? gameIcons[id] : findTool(id)!.Icon;
+          return (
+            <WindowResumeButton
+              key={id}
+              ref={lastHidden === id ? resumeFocus : null}
+              label={`继续${windowTitle(id)}`}
+              onClick={(event) => {
+                const origin = origins.current.get(id);
+                open(id, origin?.isConnected ? origin : event.currentTarget);
+              }}
+            >
+              <Icon size={18} aria-hidden="true" />
+            </WindowResumeButton>
+          );
+        })}
       </nav>
     );
   }
@@ -139,6 +151,14 @@ export function GameWindowsProvider({
         {opened.length > 0 && (
           <FloatingWindow
             returnFocusRef={returnFocus}
+            resumeFocusRef={resumeFocus}
+            pinned={active !== null && pinned.includes(active)}
+            onPinnedChange={(value) => {
+              if (active)
+                setPinned((items) =>
+                  value ? [...items, active] : items.filter((id) => id !== active),
+                );
+            }}
             title={windowTitle(active ?? opened[0]!)}
             actionName={activeTool ? '工具' : '游戏'}
             headerAction={
@@ -150,7 +170,8 @@ export function GameWindowsProvider({
               )
             }
             hidden={active === null || location.pathname === '/user/login'}
-            onHide={hide}
+            onHide={() => hide()}
+            onOutsideHide={() => hide(true)}
             onClose={close}
           >
             {opened.map((id) =>
@@ -166,9 +187,9 @@ export function GameWindowsProvider({
                         <Suspense fallback={<LoadingIndicator>正在打开游戏…</LoadingIndicator>}>
                           <GameWindowContent
                             game={id}
-                            onEscape={() =>
-                              setActive((current) => (current === id ? null : current))
-                            }
+                            onEscape={() => {
+                              if (id === active) hide();
+                            }}
                           />
                         </Suspense>
                       </GameErrorBoundary>
@@ -181,11 +202,11 @@ export function GameWindowsProvider({
             )}
           </FloatingWindow>
         )}
-        {opened.length > 0 && location.pathname !== '/user/login' && (
-          <div className={styles.dock} hidden={active !== null}>
+        {opened.length > 0 && active === null && location.pathname !== '/user/login' && (
+          <WindowDockItems>
             {renderContinue(openedGames, '已打开的游戏')}
             {renderContinue(openedTools, '已打开的工具')}
-          </div>
+          </WindowDockItems>
         )}
       </ToolWindowsContext>
     </GameWindowsContext>

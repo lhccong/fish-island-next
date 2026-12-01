@@ -38,6 +38,7 @@ export function MusicOrb({
           open={open && !hidden}
           onOpenChange={setOpen}
           label="音乐悬浮播放"
+          pinnable
           className={styles.panel ?? ''}
           trigger={
             <Button

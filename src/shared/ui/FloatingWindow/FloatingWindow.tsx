@@ -8,21 +8,28 @@ import {
 } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
+import { WindowPinButton } from './WindowPinButton';
+import { WindowOutsideArea } from './WindowOutsideArea';
+import { useFloatingWindowDismiss } from './use-floating-window-dismiss';
 import styles from './FloatingWindow.module.css';
 
 export function FloatingWindow({
   title,
   hidden,
   onHide,
+  onOutsideHide = onHide,
   onClose,
   children,
   returnFocusRef,
+  resumeFocusRef,
   variant = 'default',
   actionName = '游戏',
   headerAction,
   titleContent,
   appearance = 'default',
   standalone = false,
+  pinned,
+  onPinnedChange,
 }: {
   titleContent?: ReactNode;
   appearance?: 'default' | 'worksheet';
@@ -33,10 +40,18 @@ export function FloatingWindow({
   title: string;
   hidden: boolean;
   onHide: () => void;
+  onOutsideHide?: () => void;
   onClose: () => void;
   children: ReactNode;
   returnFocusRef?: RefObject<HTMLElement | null>;
+  resumeFocusRef?: RefObject<HTMLElement | null>;
+  pinned?: boolean;
+  onPinnedChange?: (pinned: boolean) => void;
 }) {
+  const [localPin, setLocalPin] = useState(false);
+  const isPinned = pinned ?? localPin;
+  const surface = useRef<HTMLDivElement>(null);
+  useFloatingWindowDismiss(surface, !hidden && !standalone && !isPinned, onOutsideHide);
   const [maximized, setMaximized] = useState(false);
   const [bounds, setBounds] = useState(() =>
     variant === 'compact'
@@ -64,8 +79,11 @@ export function FloatingWindow({
   }, [returnFocus, returnFocusRef]);
   useEffect(() => {
     if (!hidden) closeRef.current?.focus();
-    else if (returnFocus.current?.isConnected) returnFocus.current.focus();
-  }, [hidden, returnFocus]);
+    else {
+      const target = resumeFocusRef?.current ?? returnFocus.current;
+      if (target?.isConnected) target.focus({ preventScroll: true });
+    }
+  }, [hidden, resumeFocusRef, returnFocus]);
   useEffect(() => {
     const clamp = () =>
       setBounds((b) => ({
@@ -129,13 +147,18 @@ export function FloatingWindow({
   return (
     <Dialog.Root open modal={false}>
       <Dialog.Portal>
+        {!hidden && !standalone && (
+          <WindowOutsideArea pinned={isPinned} onDismiss={onOutsideHide} />
+        )}
         <Dialog.Content
+          ref={surface}
           hidden={hidden}
           className={styles.window}
           data-maximized={maximized}
           data-variant={variant}
           data-appearance={appearance}
           data-standalone={standalone}
+          data-pinned={!standalone && isPinned}
           style={
             {
               '--window-x': `${bounds.x}px`,
@@ -170,6 +193,9 @@ export function FloatingWindow({
               </button>
             </Dialog.Title>
             {headerAction}
+            {!standalone && (
+              <WindowPinButton pinned={isPinned} onChange={onPinnedChange ?? setLocalPin} />
+            )}
             <button type="button" aria-label={`收起${actionName}窗口`} onClick={onHide}>
               <Minus size={18} />
             </button>

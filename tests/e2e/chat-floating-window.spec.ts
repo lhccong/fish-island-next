@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { setupChatMenu } from './chat-menu-fixture';
+import { enterFloatingChat, setupChatMenu } from './chat-menu-fixture';
+import { verifyWindowPin } from './window-pin-fixture';
 
 test.setTimeout(60000);
 test('floating chat keeps only the active main content landmark', async ({ page }) => {
   await setupChatMenu(page, 'pixel-island', 'light');
-  if (page.viewportSize()!.width <= 760)
-    await page.getByRole('button', { name: '更多聊天工具' }).click();
-  await page.getByRole('button', { name: '小窗模式', exact: true }).click();
+  await enterFloatingChat(page);
   await expect(page).toHaveURL('/');
   await expect(page.locator('#main-content')).toHaveCount(1);
   await expect(page.locator('#main-content')).toBeVisible();
@@ -27,9 +26,9 @@ for (const skin of builtinSkins)
       const editor = page.getByRole('textbox', { name: '消息草稿', exact: true });
       await editor.fill('切换小窗时保留的草稿');
       const originalEditor = await editor.elementHandle();
-      if (mobile) await page.getByRole('button', { name: '更多聊天工具' }).tap();
       const enter = page.getByRole('button', { name: '小窗模式', exact: true });
-      await enter.click();
+      const tools = page.getByRole('button', { name: '更多聊天工具', exact: true });
+      await enterFloatingChat(page);
       await expect(page).toHaveURL('/');
       // Group name is configurable; locate by its unique window close action instead.
       const close = page.getByRole('button', { name: '关闭聊天窗口', exact: true });
@@ -51,6 +50,8 @@ for (const skin of builtinSkins)
         await expect(editor).toBeInViewport();
       };
       await assertLayout();
+      await verifyWindowPin(page, surface, page.getByRole('button', { name: '恢复聊天小窗' }));
+      await expect(editor).toHaveText('切换小窗时保留的草稿');
       if (!mobile) {
         const before = (await surface.boundingBox())!;
         const title = surface.getByRole('button', { name: /拖动.*窗口/ });
@@ -66,6 +67,12 @@ for (const skin of builtinSkins)
         await surface.getByRole('button', { name: '最大化聊天窗口' }).click();
         await expect(surface).toHaveAttribute('data-maximized', 'true');
         await surface.getByRole('button', { name: '还原聊天窗口' }).click();
+        const resize = surface.getByRole('button', { name: '调整聊天窗口大小' });
+        await resize.press('Shift+ArrowLeft');
+        expect((await title.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+        await expect(close).toBeInViewport();
+        await assertLayout();
+        await resize.press('Shift+ArrowRight');
       }
       fixture.push('1794530000001', '小窗接收的合成消息');
       await expect(surface.getByText('小窗接收的合成消息', { exact: true })).toBeVisible();
@@ -93,11 +100,14 @@ for (const skin of builtinSkins)
       await expect(page).toHaveURL('/chat');
       await expect(editor).toHaveText('失败期间保留下一条草稿');
       expect(await editor.evaluate((el, original) => el === original, originalEditor)).toBe(true);
-      await expect(enter).toBeFocused();
-      await enter.click();
-      if (!(await surface.getByRole('button', { name: '返回完整聊天', exact: true }).isVisible()))
+      await expect((await enter.isVisible()) ? enter : tools).toBeFocused();
+      await enterFloatingChat(page);
+      const returnButton = surface.getByRole('button', { name: '返回完整聊天', exact: true });
+      if (!(await returnButton.isVisible()))
         await surface.getByRole('button', { name: '更多聊天工具' }).click();
-      const back = surface.getByRole('button', { name: '返回完整聊天', exact: true });
+      const back = returnButton.or(
+        page.getByRole('menuitem', { name: '返回完整聊天', exact: true }),
+      );
       await expect(back).toBeVisible();
       await back.click();
       await expect(page).toHaveURL('/chat');

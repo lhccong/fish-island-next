@@ -1,4 +1,15 @@
 import { createContext, useContext } from 'react';
+import {
+  ChartNoAxesCombined,
+  Dices,
+  Grid3X3,
+  LampDesk,
+  PawPrint,
+  Pencil,
+  Spade,
+  Sprout,
+  UsersRound,
+} from 'lucide-react';
 
 export type GameId =
   'farm' | 'pet' | 'life' | 'stock' | 'gomoku' | 'undercover' | 'draw' | 'landlords' | 'dark-room';
@@ -12,6 +23,17 @@ export const gameTitles: Record<GameId, string> = {
   draw: '你画我猜',
   landlords: '斗地主',
   'dark-room': '小黑屋模拟器',
+};
+export const gameIcons = {
+  farm: Sprout,
+  pet: PawPrint,
+  life: Dices,
+  stock: ChartNoAxesCombined,
+  gomoku: Grid3X3,
+  undercover: UsersRound,
+  draw: Pencil,
+  landlords: Spade,
+  'dark-room': LampDesk,
 };
 export const GameWindowsContext = createContext<(id: GameId, origin?: HTMLElement) => void>(
   () => {},

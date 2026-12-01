@@ -2,6 +2,7 @@ import { musicViewports } from './music-viewports';
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupMusic, releaseMusicFixture } from './music-fixture';
+import { verifyWindowPin } from './window-pin-fixture';
 test.afterEach(async ({ page }) => releaseMusicFixture(page));
 
 musicViewports(() => {
@@ -154,6 +155,7 @@ musicViewports(() => {
         const orb = page.getByRole('button', { name: '音乐悬浮球', exact: true });
         await orb.click();
         const floating = page.getByRole('dialog', { name: '音乐悬浮播放', exact: true });
+        await verifyWindowPin(page, floating, orb);
         await floating.getByRole('button', { name: '悬浮球暂停音乐', exact: true }).click();
         expect(
           await page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.paused),

@@ -1,11 +1,10 @@
-import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { EyeOff, X } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
+import { X } from 'lucide-react';
 import type { ReaderController } from './controller';
 import { useReader } from './use-reader';
 import { ReaderBody } from './ReaderBody';
+import { ReaderChapterFrame } from './ReaderChapterFrame';
 import { ReaderSettingsPanel } from './ReaderSettingsPanel';
 import { ReaderContents } from './ReaderContents';
 import { ReaderPageControls } from './ReaderPageControls';
@@ -17,10 +16,19 @@ import { useReaderWordMode } from './use-reader-word-mode';
 import { useReaderChapter } from './use-reader-chapter';
 import { ReaderWordHeader } from './ReaderWordHeader';
 import { ReaderToolbar } from './ReaderToolbar';
+import { ReaderWindowBackdrop } from './ReaderWindowBackdrop';
+import { ReaderWindowHeader } from './ReaderWindowHeader';
+import { useReaderWindowPin } from './use-reader-window-pin';
 import styles from './Reader.module.css';
 import wordStyles from './ReaderWord.module.css';
 
-export function ReaderSurface({ controller }: { controller: ReaderController }) {
+export function ReaderSurface({
+  controller,
+  hidden,
+}: {
+  controller: ReaderController;
+  hidden: boolean;
+}) {
   const books = useReader(controller, (state) => state.books);
   const activeId = useReader(controller, (state) => state.activeId);
   const settings = useReader(controller, (state) => state.settings);
@@ -53,6 +61,14 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
     entryRef,
     exitRef,
   } = useReaderWordMode(host);
+  const floating = settings.floating && !pip.active && !wordMode;
+  const collapse = () => controller.getState().hide();
+  const dismissible = floating && !dialog && settings.clickThrough;
+  const { pinned, setPinned, surface, titleRef } = useReaderWindowPin(
+    dismissible,
+    hidden,
+    collapse,
+  );
   useLayoutEffect(() => {
     document.body.append(host);
     return () => host.remove();
@@ -91,13 +107,8 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
     state.configure({ ...state.settings, study: true });
     state.hide();
   }, [controller, pip]);
-  useReaderKeys(
-    controller,
-    host.ownerDocument.defaultView ?? window,
-    dialog !== null,
-    hide,
-    change,
-  );
+  const keyOwner = host.ownerDocument.defaultView ?? window;
+  useReaderKeys(controller, keyOwner, hidden || dialog !== null, hide, change);
   if (!book) return null;
   const openDialog = (value: 'settings' | 'contents') => {
     pip.exit();
@@ -135,21 +146,30 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
       )}
       {createPortal(
         <>
-          {!wordMode && !settings.clickThrough && !pip.active && (
-            <button
-              tabIndex={-1}
-              className={styles.backdrop}
-              aria-label="关闭背景阅读"
-              onClick={() => controller.getState().close()}
+          {!hidden && !wordMode && !pip.active && (
+            <ReaderWindowBackdrop
+              clickThrough={settings.clickThrough}
+              floating={floating}
+              pinned={floating && pinned}
+              onDismiss={() => {
+                if (dialog) return;
+                if (floating) collapse();
+                else controller.getState().close();
+              }}
             />
           )}
           <section
+            ref={surface}
+            hidden={hidden}
             role="region"
             aria-label="阅读器"
             className={`${styles.reader} ${wordMode ? wordStyles.reader : ''}`}
             data-maximized={!wordMode && (maximized || !settings.floating)}
             data-study={!wordMode && settings.study}
             data-word-mode={wordMode}
+            data-window-interaction=""
+            data-floating={floating}
+            data-pinned={floating && pinned}
             style={
               {
                 ...(wordMode ? {} : readingStyle(settings)),
@@ -175,18 +195,19 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
             {wordMode && (
               <ReaderWordHeader exitRef={exitRef} onExit={() => changeWordMode(false)} />
             )}
-            <header className={styles.readerHeader} data-word-hidden={wordMode}>
-              <button
-                className={styles.drag}
-                aria-label="拖动阅读窗口"
-                onPointerDown={(event) => {
-                  if (settings.allowWindowMove && !pip.active && !maximized)
-                    geometry.start(event, false);
-                }}
-                onPointerUp={geometry.save}
-              >
-                <span>{settings.study ? '工作文档' : book.title}</span>
-              </button>
+            <ReaderWindowHeader
+              titleRef={titleRef}
+              title={settings.study ? '工作文档' : book.title}
+              wordMode={wordMode}
+              pin={floating ? { pinned, onChange: setPinned } : null}
+              onDrag={(event) => {
+                if (settings.allowWindowMove && !pip.active && !maximized)
+                  geometry.start(event, false);
+              }}
+              onDragEnd={geometry.save}
+              onHide={hide}
+              onClose={() => controller.getState().close()}
+            >
               <ReaderToolbar
                 wordEntryRef={entryRef}
                 findTrigger={findTrigger}
@@ -211,15 +232,7 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
                 }
                 onToggleMaximized={() => setMaximized(!maximized)}
               />
-              <div className={styles.windowActions}>
-                <button aria-label="紧急隐藏" onClick={hide}>
-                  <EyeOff size={18} />
-                </button>
-                <button aria-label="关闭阅读器" onClick={() => controller.getState().close()}>
-                  <X size={18} />
-                </button>
-              </div>
-            </header>
+            </ReaderWindowHeader>
             {!wordMode && navigation}
             {!wordMode && notice && (
               <div role="status" className={styles.notice}>
@@ -229,39 +242,29 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
                 </button>
               </div>
             )}
-            <div className={styles.chapterFrame} ref={chapterFrame} tabIndex={-1}>
-              {status === 'loading' ? (
-                <div className={styles.readerState}>
-                  <LoadingIndicator>正在加载章节…</LoadingIndicator>
-                </div>
-              ) : status === 'error' ? (
-                <div role="alert" className={styles.readerState}>
-                  <p>{error}</p>
-                  <Button
-                    onClick={() => {
-                      focusChapter();
-                      void controller.getState().retry();
-                    }}
-                  >
-                    重试章节
-                  </Button>
-                </div>
-              ) : (
-                <ReaderBody
-                  key={chapterKey}
-                  controller={controller}
-                  book={book}
-                  settings={settings}
-                  enabled={!dialog}
-                  onError={onError}
-                  viewportRef={viewportRef}
-                  wordMode={wordMode}
-                  paragraphs={paragraphs}
-                  findOpen={findOpen}
-                  onCloseFind={closeFind}
-                />
-              )}
-            </div>
+            <ReaderChapterFrame
+              ref={chapterFrame}
+              status={status}
+              error={error}
+              onRetry={() => {
+                focusChapter();
+                void controller.getState().retry();
+              }}
+            >
+              <ReaderBody
+                key={chapterKey}
+                controller={controller}
+                book={book}
+                settings={settings}
+                enabled={!hidden && !dialog}
+                onError={onError}
+                viewportRef={viewportRef}
+                wordMode={wordMode}
+                paragraphs={paragraphs}
+                findOpen={findOpen}
+                onCloseFind={closeFind}
+              />
+            </ReaderChapterFrame>
             {wordMode && navigation}
             <button
               className={styles.resize}
@@ -279,10 +282,10 @@ export function ReaderSurface({ controller }: { controller: ReaderController }) 
         </>,
         host,
       )}
-      {dialog === 'settings' && (
+      {!hidden && dialog === 'settings' && (
         <ReaderSettingsPanel controller={controller} onClose={() => setDialog(null)} />
       )}
-      {dialog === 'contents' && (
+      {!hidden && dialog === 'contents' && (
         <ReaderContents
           controller={controller}
           book={book}

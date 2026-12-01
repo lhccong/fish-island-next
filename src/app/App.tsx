@@ -10,6 +10,7 @@ import { NotificationSessionProvider } from '@/app/providers/NotificationSession
 import { SignInSessionProvider } from '@/app/providers/SignInSessionProvider';
 import { PageFooterProvider } from '@/shared/ui/PageFooter';
 import { trackFocusInput } from '@/shared/ui/FocusOutline';
+import { WindowDock } from '@/shared/ui/FloatingWindow';
 import { SiteFooter } from '@/app/components/SiteFooter';
 import { BroadcastSession } from '@/app/components/BroadcastSession';
 import { MobileViewport } from '@/app/components/MobileViewport';
@@ -29,7 +30,9 @@ export function App() {
             <NotificationSessionProvider>
               <SignInSessionProvider>
                 <PageFooterProvider footer={<SiteFooter />}>
-                  <AppRoutes />
+                  <WindowDock>
+                    <AppRoutes />
+                  </WindowDock>
                 </PageFooterProvider>
               </SignInSessionProvider>
             </NotificationSessionProvider>

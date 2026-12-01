@@ -22,6 +22,9 @@
   font-size: 0.8125rem;
   color: var(--color-muted);
 }
+.header > span {
+  flex: 1;
+}
 .close {
   display: grid;
   place-items: center;

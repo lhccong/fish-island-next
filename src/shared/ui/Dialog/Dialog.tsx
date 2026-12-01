@@ -60,7 +60,13 @@ export function Dialog({
     >
       {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
-        {modal && <Primitive.Overlay className={styles.overlay} data-layer={layer} />}
+        {modal && (
+          <Primitive.Overlay
+            className={styles.overlay}
+            data-layer={layer}
+            data-window-interaction=""
+          />
+        )}
         <Primitive.Content
           className={`${styles.content} ${className}`}
           data-layer={layer}

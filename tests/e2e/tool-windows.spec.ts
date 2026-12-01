@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { mockAccount, oldTask, prior } from './todo-tool-fixture';
+import { verifyWindowPin } from './window-pin-fixture';
 
 test.setTimeout(60_000);
 
@@ -58,6 +59,8 @@ for (const skin of builtinSkins) {
       await expect(json.getByRole('textbox', { name: '输入 JSON' })).toHaveValue(input);
       const output = json.getByRole('region', { name: '结果滚动区' });
       await expect(output).toContainText('正在编辑');
+      await verifyWindowPin(page, json, resume('JSON 格式化'));
+      await expect(json.getByRole('textbox', { name: '输入 JSON' })).toHaveValue(input);
       await expect(page.locator('#json-input')).toHaveCount(1);
       const region = json.getByRole('region', { name: 'JSON 格式化窗口内容' });
       if (mobile) {
@@ -235,16 +238,24 @@ test('tools and games share the window and resume controls', async ({ page }) =>
   await activate(page.getByRole('button', { name: '独立窗口打开人生重开模拟器' }));
   const game = page.getByRole('dialog', { name: '人生重开模拟器' });
   await expect(game).toBeVisible();
+  const gamePin = game.getByRole('button', { name: '窗口置顶' });
+  await expect(gamePin).toHaveAttribute('aria-pressed', 'false');
+  await activate(gamePin);
   await activate(game.getByRole('button', { name: '立即重开' }));
   await activate(game.getByRole('button', { name: '收起游戏窗口' }));
   await expect(page.getByRole('navigation', { name: '已打开的游戏' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: '已打开的工具' })).toBeVisible();
   await activate(page.getByRole('button', { name: '继续JSON 格式化' }));
   const json = page.getByRole('dialog', { name: 'JSON 格式化' });
+  await expect(json.getByRole('button', { name: '窗口置顶' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await expect(json.getByRole('textbox', { name: '输入 JSON' })).toHaveValue(draft);
   await expect(game).toBeHidden();
   await activate(json.getByRole('button', { name: '关闭工具窗口' }));
   await activate(page.getByRole('button', { name: '继续人生重开模拟器' }));
+  await expect(gamePin).toHaveAttribute('aria-pressed', 'true');
   await expect(game.getByRole('heading', { name: '选择重开模式' })).toBeVisible();
   await activate(game.getByRole('button', { name: '关闭游戏窗口' }));
 });

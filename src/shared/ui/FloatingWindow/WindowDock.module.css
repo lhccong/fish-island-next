@@ -1,0 +1,22 @@
+.dock {
+  position: fixed;
+  z-index: 59;
+  inset: auto 16px max(16px, env(safe-area-inset-bottom)) auto;
+  max-width: calc(100% - 32px);
+  display: flex;
+  justify-content: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dock .resume {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-panel);
+}
+@media (max-width: 760px) {
+  .dock {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}

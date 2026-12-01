@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
+import { verifyWindowPin } from './window-pin-fixture';
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
@@ -162,6 +163,12 @@ for (const skin of builtinSkins)
       await reader.getByRole('textbox', { name: '当前章节搜索' }).fill('第30段');
       await expect(reader.getByText('1 处', { exact: true })).toBeVisible();
       await reader.getByRole('button', { name: '下处', exact: true }).click();
+      const viewport = reader.getByRole('region', { name: '章节正文', exact: true });
+      const scrollPosition = await viewport.evaluate((element) => element.scrollTop);
+      expect(scrollPosition).toBeGreaterThan(0);
+      await verifyWindowPin(page, reader, page.getByRole('button', { name: '恢复阅读窗口' }));
+      await expect(reader.getByRole('textbox', { name: '当前章节搜索' })).toHaveValue('第30段');
+      expect(await viewport.evaluate((element) => element.scrollTop)).toBe(scrollPosition);
       await reader.getByRole('textbox', { name: '当前章节搜索' }).fill('');
       await page.screenshot({ path: testInfo.outputPath('reading.png') });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -240,11 +247,9 @@ test('TXT import, directory entry, progress, global navigation and unsupported P
   await reader.getByRole('button', { name: '画中画', exact: true }).click();
   await expect(reader.getByRole('status')).toContainText(/画中画.*失败|不支持/);
   await reader.getByRole('button', { name: '紧急隐藏' }).click();
-  await page
-    .getByRole('navigation', { name: '发现菜单' })
-    .filter({ visible: true })
-    .getByRole('link', { name: '游戏', exact: true })
-    .click();
+  if (page.viewportSize()!.width <= 760)
+    await page.getByRole('link', { name: '返回发现', exact: true }).tap();
+  await page.getByRole('link', { name: '游戏', exact: true }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/discover\/games/);
   await page.getByRole('button', { name: '恢复阅读窗口', exact: true }).click();
   await expect(viewport).toBeVisible();

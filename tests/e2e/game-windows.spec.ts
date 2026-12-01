@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { farmFixture } from './farm-fixture';
 import { fixture } from './stock-fixture';
+import { verifyWindowPin } from './window-pin-fixture';
 
 test.use({ hasTouch: true, actionTimeout: 10000 });
 for (const skin of builtinSkins)
@@ -33,6 +34,8 @@ for (const skin of builtinSkins)
         };
         let win = await play('人生重开模拟器');
         await win.getByRole('button', { name: '立即重开', exact: true }).click();
+        await expect(win.getByRole('heading', { name: '选择重开模式' })).toBeVisible();
+        await verifyWindowPin(page, win, page.getByRole('button', { name: '继续人生重开模拟器' }));
         await expect(win.getByRole('heading', { name: '选择重开模式' })).toBeVisible();
         await win.getByRole('button', { name: '收起游戏窗口' }).click();
         await expect(win).toBeHidden();
