@@ -47,17 +47,16 @@
   flex-shrink: 0;
   cursor: pointer;
 }
-.name {
-  display: inline;
-  border: 0;
-  padding: 0;
+.author button.name {
+  display: inline-block;
+  justify-content: flex-start;
   min-height: 44px;
+  max-width: 100%;
   color: var(--color-circle-text);
   font-weight: 600;
   font-size: 0.875rem;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
+  text-align: start;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 .private {
@@ -247,10 +246,10 @@
   min-height: 44px;
   align-items: center;
 }
-.card[data-variant='detail'] .name:hover {
-  text-decoration: underline;
-}
 @media (max-width: 760px) {
+  .author button.name {
+    min-width: 44px;
+  }
   .commentsPane,
   .card[data-variant='detail'] .commentsPane {
     margin-left: 0;

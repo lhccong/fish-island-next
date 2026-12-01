@@ -15,6 +15,7 @@ import styles from './MomentCard.module.css';
 import { MomentText } from './MomentText';
 import { MomentMusic } from './MomentMusic';
 import { MomentLikes } from './MomentLikes';
+import { CircleUserName } from './CircleUserName';
 import type { IslandMomentOverride } from './island-circle-context';
 interface Props {
   moment: Moment;
@@ -87,13 +88,7 @@ export function MomentCard({
             <CircleAvatar name={moment.userName} src={moment.avatar} />
           </button>
           <div>
-            <button
-              className={styles.name}
-              type="button"
-              onClick={() => onViewUser(moment.userId, moment.userName)}
-            >
-              {moment.userName}
-            </button>
+            <CircleUserName id={moment.userId} name={moment.userName} className={styles.name} />
             {moment.visibility === 1 && <span className={styles.private}>仅自己可见</span>}
           </div>
           {variant === 'island' && (
