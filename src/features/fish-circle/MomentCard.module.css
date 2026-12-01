@@ -126,7 +126,8 @@
   margin-top: var(--space-1);
   color: var(--color-circle-heart);
 }
-.likes span {
+.likerNames,
+.liker {
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -134,6 +135,16 @@
   display: inline-flex;
   max-width: 100%;
   align-items: baseline;
+}
+@media (max-width: 760px) {
+  .likerNames .liker button[aria-haspopup='dialog'] {
+    min-width: 0;
+    min-height: 0;
+    vertical-align: baseline;
+  }
+  .likerNames .liker button::before {
+    content: none;
+  }
 }
 .footer {
   display: flex;

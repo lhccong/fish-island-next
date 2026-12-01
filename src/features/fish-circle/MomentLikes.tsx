@@ -32,13 +32,19 @@ export function MomentLikes({
   return (
     <p className={styles.likes}>
       <Heart size={13} aria-hidden="true" fill="currentColor" />
-      <span>
-        {likers.map((liker, index) => (
-          <span className={styles.liker} key={liker.id ?? `legacy-${index}`}>
-            {liker.id ? <CircleUserName id={liker.id} name={liker.name} /> : liker.name}
-            {index < likers.length - 1 && ','}
-          </span>
-        ))}
+      <span className={styles.likerNames}>
+        {likers.map((liker, index) => {
+          const separator = index < likers.length - 1 ? ',' : '';
+          return (
+            <span className={styles.liker} key={liker.id ?? `legacy-${index}`}>
+              {liker.id ? (
+                <CircleUserName id={liker.id} name={liker.name} suffix={separator} />
+              ) : (
+                liker.name + separator
+              )}
+            </span>
+          );
+        })}
       </span>
     </p>
   );

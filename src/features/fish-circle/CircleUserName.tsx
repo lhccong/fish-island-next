@@ -7,10 +7,12 @@ export function CircleUserName({
   id,
   name,
   className = styles.name,
+  suffix = '',
 }: {
   id: string;
   name: string;
   className?: string | undefined;
+  suffix?: string;
 }) {
   const openUserCard = useContext(CircleUserCardContext);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -25,6 +27,7 @@ export function CircleUserName({
       onClick={() => openUserCard({ id, name, returnFocusRef: trigger })}
     >
       {name}
+      {suffix && <span>{suffix}</span>}
     </Button>
   );
 }

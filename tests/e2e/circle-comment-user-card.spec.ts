@@ -2,6 +2,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
 import { post } from './fish-circle-fixture';
+import { expectLikerLayout, syntheticLikers } from './circle-liker-layout';
 
 const name = '合成岛友';
 const replyName = '合成回复作者'.repeat(8);
@@ -37,12 +38,8 @@ const moment = {
   ...post,
   userName: '合成动态作者',
   commentNum: 3,
-  likeNum: 3,
-  likeUsers: [
-    { id: '410', name: '本人合成' },
-    { id: '411', name: '本人合成' },
-    { id: '412', name: '换行测试点赞者'.repeat(8) },
-  ],
+  likeNum: syntheticLikers.length,
+  likeUsers: syntheticLikers,
 };
 
 for (const skin of builtinSkins)
@@ -163,8 +160,12 @@ for (const skin of builtinSkins)
       const firstLiker = sameNameLikes.first();
       const likesColor = await originalColor(firstLiker);
       await expect(firstLiker).toHaveCSS('color', likesColor);
+      await expectLikerLayout(firstLiker, mobile);
+      if (skin.id === 'moyu-island' && mode === 'dark')
+        await firstLiker
+          .locator('xpath=ancestor::p[1]')
+          .screenshot({ path: info.outputPath('liker-layout.png') });
       if (mobile) {
-        await expect(firstLiker).toHaveCSS('min-height', '44px');
         await activate(firstLiker);
       } else {
         await firstLiker.hover();
@@ -175,9 +176,11 @@ for (const skin of builtinSkins)
       await expect(card.getByText('点赞资料 410')).toBeVisible();
       await activate(dismiss);
       await expect(firstLiker).toBeFocused();
-      await activate(article.getByRole('button', { name: '点赞 3', exact: true }));
+      await activate(article.getByRole('button', { name: `点赞 ${moment.likeNum}`, exact: true }));
       await expect(sameNameLikes).toHaveCount(3);
-      await activate(article.getByRole('button', { name: '取消点赞 4', exact: true }));
+      await activate(
+        article.getByRole('button', { name: `取消点赞 ${moment.likeNum + 1}`, exact: true }),
+      );
       await expect(sameNameLikes).toHaveCount(2);
 
       await activate(article.getByRole('button', { name: '评论 3' }));
