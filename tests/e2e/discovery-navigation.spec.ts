@@ -13,7 +13,7 @@ for (const skin of builtinSkins)
       await expect(nav.getByRole('link')).toHaveText([
         '朋友圈',
         '伙伴',
-        '文章',
+        '岛闻',
         '游戏',
         '阅读',
         '店铺',

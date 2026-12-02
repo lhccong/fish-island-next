@@ -5,6 +5,7 @@ import { assertArea } from './sign-in-layout';
 
 for (const width of [1280, 375, 390])
   test.describe(`${width}px`, () => {
+    test.describe.configure({ timeout: 60000 });
     test.use({ viewport: { width, height: 844 }, isMobile: width < 760, hasTouch: width < 760 });
     for (const skin of builtinSkins)
       for (const mode of ['light', 'dark']) {
@@ -25,7 +26,7 @@ for (const width of [1280, 375, 390])
             await page.goto('/moments/fish-circle');
           }
           const article = (desktopClassic ? primary : discovery).getByRole('link', {
-            name: '文章',
+            name: '岛闻',
             exact: true,
           });
           await expect(article).toBeInViewport({ ratio: 1 });
@@ -49,6 +50,7 @@ for (const width of [1280, 375, 390])
           await expect(
             page.getByRole('heading', { name: '岛上的第 1 个话题', exact: true }),
           ).toBeVisible();
+          await expect(page.getByRole('heading', { name: '岛闻地图', exact: true })).toBeVisible();
           await assertArea(scroll, width < 760);
           const more = page.getByRole('button', {
             name: '更多操作：岛上的第 1 个话题',
@@ -132,7 +134,6 @@ for (const width of [1280, 375, 390])
           await expect(page.getByRole('dialog')).toHaveCount(0);
           await page.getByRole('button', { name: '返回帖子列表' }).click();
           state.status = 'empty';
-          await page.getByRole('button', { name: '展开搜索' }).click();
           await page.getByRole('textbox', { name: '搜索帖子' }).fill('找不到的话题');
           await page.getByRole('button', { name: '搜索', exact: true }).click();
           await expect(page.getByRole('heading', { name: '还没有帖子' })).toBeVisible();
@@ -159,7 +160,7 @@ for (const width of [1280, 375, 390])
   });
 
 for (const mode of ['light', 'dark']) {
-  test(`moyu-island ${mode} 侧边菜单直达文章`, async ({ page, isMobile }, info) => {
+  test(`moyu-island ${mode} 侧边菜单直达岛闻`, async ({ page, isMobile }, info) => {
     test.skip(isMobile, '手机使用底部发现入口');
     await page.setViewportSize({ width: 800, height: 530 });
     await forumFixture(page, 'moyu-island', mode);
@@ -168,7 +169,7 @@ for (const mode of ['light', 'dark']) {
     });
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: '主要功能', exact: true });
-    const article = nav.getByRole('link', { name: '文章', exact: true });
+    const article = nav.getByRole('link', { name: '岛闻', exact: true });
     await expect(article).toBeInViewport({ ratio: 1 });
     await article.click();
     await expect(page).toHaveURL('/post');

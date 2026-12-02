@@ -54,6 +54,23 @@ async function verifyPreview(page: Page, image: Locator, id: number, mobile: boo
   await expect(image).toBeFocused();
 }
 
+async function verifyThumbnail(image: Locator) {
+  await expect(image).toHaveCSS('object-fit', 'contain');
+  await expect(image.locator('..')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const layout = await image.evaluate((img) => {
+    const rect = img.getBoundingClientRect();
+    const slot = img.parentElement!.getBoundingClientRect();
+    return {
+      widthError: Math.abs(rect.width - (rect.height * img.naturalWidth) / img.naturalHeight),
+      fits: rect.right <= slot.right && rect.bottom <= slot.bottom,
+      aligned: rect.left === slot.left && rect.top === slot.top,
+    };
+  });
+  expect(layout.widthError).toBeLessThan(1);
+  expect(layout.fits).toBe(true);
+  expect(layout.aligned).toBe(true);
+}
+
 for (const skin of builtinSkins) {
   for (const mode of ['light', 'dark']) {
     test(`${skin.id} ${mode}: images fit without cropping and preserve scrolling`, async ({
@@ -143,7 +160,7 @@ for (const skin of builtinSkins) {
         await expect(first.locator('img')).toHaveCSS('object-fit', 'contain');
         if (sidebar) {
           await expect(first.locator('img')).toHaveAttribute('decoding', 'async');
-          await expect(first.locator('img')).toHaveCSS('object-position', '50% 50%');
+          await verifyThumbnail(first.locator('img'));
           expect((await first.boundingBox())!.height).toBe(initialHeight);
         }
         expect(await first.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(
@@ -168,10 +185,13 @@ for (const skin of builtinSkins) {
         expect(await portraitImage.evaluate((image) => image.naturalHeight)).toBe(600);
         await expect(portraitImage).toHaveCSS('object-fit', 'contain');
         if (sidebar) {
+          await verifyThumbnail(portraitImage);
           const secondImage = viewport.getByRole('button', { name: '查看图片 2', exact: true });
           await secondImage.scrollIntoViewIfNeeded();
-          await expect(buttons.nth(3).locator('img')).toHaveCSS('object-fit', 'contain');
-          await expect(secondImage.locator('img')).toHaveCSS('object-fit', 'contain');
+          await expect(buttons.nth(3).getByRole('status')).toHaveCount(0);
+          await expect(secondImage.getByRole('status')).toHaveCount(0);
+          await verifyThumbnail(buttons.nth(3).locator('img'));
+          await verifyThumbnail(secondImage.locator('img'));
         }
         if (skin.id === 'moyu-island')
           await page.screenshot({ path: info.outputPath('circle-images.png') });

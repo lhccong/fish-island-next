@@ -294,8 +294,8 @@ for (const width of [1280, 375, 390]) {
             .getByRole('navigation', { name: '发现菜单' })
             .filter({ visible: true });
           await expect(navigation.getByRole('link', { name: '店铺', exact: true })).toBeVisible();
-          await navigation.getByRole('link', { name: '文章', exact: true }).click();
-          await expect(page.getByRole('heading', { name: '文章', exact: true })).toBeVisible();
+          await navigation.getByRole('link', { name: '岛闻', exact: true }).click();
+          await expect(page.getByRole('heading', { name: '岛闻地图', exact: true })).toBeVisible();
         });
       }
   });

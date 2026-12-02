@@ -139,7 +139,7 @@ export function configuredTitleAsset(entry: ChatTitle): TitleAsset | undefined {
       showLoading: legacy.src !== entry.artwork,
     };
   }
-  if (legacy?.src === entry.artwork) return legacy.name === entry.name ? legacy : undefined;
+  if (legacy?.src === entry.artwork) return { ...legacy, name: entry.name };
   return {
     src: entry.artwork,
     name: entry.name,

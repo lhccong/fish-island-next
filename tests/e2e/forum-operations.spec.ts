@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { forumFixture } from './forum-fixture';
+import { completeForumLocation, forumFixture } from './forum-fixture';
 import { builtinSkins } from '../../src/skins/builtin';
 
 for (const width of [1280, 375, 390])
@@ -8,6 +8,7 @@ for (const width of [1280, 375, 390])
     test('新建、上传、删除、评论与加精', async ({ page }) => {
       const state = await forumFixture(page, 'wechat', 'dark');
       await page.goto('/post/create');
+      await completeForumLocation(page);
       await page.getByRole('textbox', { name: '标题', exact: true }).fill('发帖测试');
       await page.getByRole('textbox', { name: '正文', exact: true }).fill('帖子正文');
       await page
@@ -80,18 +81,28 @@ for (const width of [1280, 375, 390])
 test('外观切换保留草稿和请求计数', async ({ page }) => {
   const state = await forumFixture(page, 'wechat', 'light');
   await page.goto('/post/create');
+  await completeForumLocation(page);
   const title = page.getByRole('textbox', { name: '标题', exact: true });
   await title.fill('切换主题也保留');
   await expect.poll(() => state.reads).toBeGreaterThan(0);
   const reads = state.reads;
-  await page.getByRole('button', { name: '切换主题', exact: true }).click();
   for (const skin of builtinSkins) {
-    await page.getByRole('button', { name: skin.name, exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
-    await page.getByRole('button', { name: '暗夜模式', exact: true }).click();
-    await page.getByRole('button', { name: '明亮模式', exact: true }).click();
+    for (const mode of ['dark', 'light']) {
+      await page.evaluate(
+        async ({ skinId, colorMode }) => {
+          // The modal focus trap makes the shell theme button inert while the editor is open.
+          const appearanceModule = '/src/features/appearance/index.ts';
+          const { useAppearanceStore } = await import(appearanceModule);
+          const appearance = useAppearanceStore.getState();
+          appearance.setSkinId(skinId);
+          appearance.setColorMode(colorMode);
+        },
+        { skinId: skin.id, colorMode: mode },
+      );
+      await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
+      await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
+      await expect(title).toHaveValue('切换主题也保留');
+    }
   }
-  await page.getByRole('button', { name: '关闭主题弹窗', exact: true }).click();
-  await expect(title).toHaveValue('切换主题也保留');
   expect(state.reads).toBe(reads);
 });

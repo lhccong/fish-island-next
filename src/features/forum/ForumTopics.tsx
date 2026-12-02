@@ -74,7 +74,7 @@ export function ForumTopics({
       </section>
       <section className={styles.panel}>
         <h2>论坛公告</h2>
-        <p className={styles.notice}>🎉 欢迎来到文章广场！</p>
+        <p className={styles.notice}>🎉 欢迎来到岛闻！</p>
         <p className={styles.notice}>分享有趣见闻，友善交流。</p>
       </section>
     </aside>

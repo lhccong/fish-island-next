@@ -21,6 +21,60 @@ test('SVG motion changes the glow and respects reduced motion', async ({ page })
 });
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
+    test(`${skin.id} ${mode}: configured assistant title uses its bundled badge`, async ({
+      page,
+      isMobile,
+    }) => {
+      const artwork = '/assets/chat-titles/title-25.svg';
+      const name = '摸鱼助手专属';
+      const sender = { id: '456', name: '合成岛友', titleId: '25' };
+      let releaseCatalog!: () => void;
+      const pendingCatalog = new Promise<void>((resolve) => {
+        releaseCatalog = resolve;
+      });
+      const fixture = await setupChatMenu(page, skin.id, mode, 'user', async () => {
+        await page.route('**/api/user/title/catalog', async (route) => {
+          await pendingCatalog;
+          await route.fulfill({
+            json: { code: 0, data: [{ titleId: '25', name, titleImg: artwork }] },
+          });
+        });
+        await page.route('**/api/user/get/vo?*', (route) =>
+          route.fulfill({ json: { code: 0, data: { ...sender, userName: sender.name } } }),
+        );
+      });
+      const artworkResponse = page.waitForResponse((response) => response.url().endsWith(artwork));
+      fixture.broadcast({ id: '25', sender, content: '合成称号消息', timestamp: 1794441600000 });
+      const row = page.locator('[data-message-id="25"]');
+      const author = row.getByRole('button', { name: '查看合成岛友的用户卡片' });
+      const card = page.getByRole('dialog', { name: '用户卡片' });
+      if (isMobile) await author.tap();
+      else await author.click();
+      const cardBadge = card.getByRole('list', { name: '称号' });
+      await expect(cardBadge.getByRole('img', { name: '划水新秀' })).toBeVisible();
+      const response = await artworkResponse;
+      expect(response.ok()).toBe(true);
+      expect(await response.text()).toContain('<title>划水新秀</title>');
+      releaseCatalog();
+      await expect(cardBadge.getByRole('img', { name }).locator('image')).toHaveAttribute(
+        'href',
+        artwork,
+      );
+      expect(await card.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      const close = card.getByRole('button', { name: '关闭用户卡片' });
+      if (isMobile) await close.tap();
+      else await close.click();
+      await expect(card).toHaveCount(0);
+      await expect(author).toBeFocused();
+      if (skin.id === 'wps') await expect(row.locator('[data-title-source]')).toHaveCount(0);
+      else
+        await expect(row.getByRole('img', { name }).locator('image')).toHaveAttribute(
+          'href',
+          artwork,
+        );
+      expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    });
+
     test(`${skin.id} ${mode}: personal title plays one sweep on interaction`, async ({
       page,
     }, info) => {

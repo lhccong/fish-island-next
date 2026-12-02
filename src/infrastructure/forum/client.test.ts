@@ -24,7 +24,7 @@ describe('论坛旧协议边界', () => {
       vi.fn(),
     );
     await client.list(
-      { tab: 'saved', search: '周末', tag: '闲聊' },
+      { tab: 'saved', search: '周末', tag: '闲聊', regionCode: '110000' },
       2,
       new AbortController().signal,
     );
@@ -33,6 +33,7 @@ describe('论坛旧协议边界', () => {
       current: 2,
       tags: ['闲聊'],
       searchText: '周末',
+      regionCode: '110000',
       sortField: 'createTime',
     });
     expect(fetchMock.mock.calls[0]![1].headers.get('synthetic-session')).toBe('synthetic-value');
@@ -71,5 +72,37 @@ describe('论坛旧协议边界', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     await expect(guest.detail('1', new AbortController().signal)).rejects.toThrow('登录已过期');
     expect(expired).toHaveBeenCalledOnce();
+  });
+  it('按原精度传输已授权发布的坐标，并兼容没有坐标的旧帖', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ code: 0, data: '12' })));
+    vi.stubGlobal('fetch', fetchMock);
+    const client = createForumClient(
+      '',
+      () => ({ name: 'synthetic-session', value: 'synthetic-value' }),
+      vi.fn(),
+    );
+    const coordinates = { latitude: 39.907241, longitude: 116.391373 };
+    await client.save(
+      {
+        title: '地图测试',
+        content: '公开地标',
+        tags: [],
+        coverImage: '',
+        regionCode: '110000',
+        coordinates,
+      },
+      null,
+      new AbortController().signal,
+    );
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toMatchObject({
+      regionCode: '110000',
+      ...coordinates,
+    });
+    expect(
+      post({ id: '12', userId: '17', regionCode: '110000', ...coordinates }).coordinates,
+    ).toEqual(coordinates);
+    expect(post({ id: '12', userId: '17' }).coordinates).toBeUndefined();
   });
 });

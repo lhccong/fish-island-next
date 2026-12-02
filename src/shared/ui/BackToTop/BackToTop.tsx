@@ -1,14 +1,16 @@
 import { ArrowUpToLine } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
 import { Button } from '@/shared/ui/Button';
-import styles from './Circle.module.css';
+import styles from './BackToTop.module.css';
 
 const showAfter = 320;
 
-export function CircleBackToTop({
+export function BackToTop({
   viewportRef,
+  className = '',
 }: {
   viewportRef: RefObject<HTMLDivElement | null>;
+  className?: string | undefined;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -25,7 +27,7 @@ export function CircleBackToTop({
   return (
     <Button
       variant="secondary"
-      className={styles.backToTop}
+      className={`${styles.button} ${className}`}
       aria-label="回到顶部"
       title="回到顶部"
       onClick={() => {

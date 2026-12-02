@@ -13,7 +13,7 @@ import { Camera, RefreshCw, Images, UserRound } from 'lucide-react';
 import { CircleNotifications } from './CircleNotifications';
 import { CircleCover } from './CircleCover';
 import { PinnedMoments } from './PinnedMoments';
-import { CircleBackToTop } from './CircleBackToTop';
+import { BackToTop } from '@/shared/ui/BackToTop';
 import { usePage } from './use-page';
 import styles from './Circle.module.css';
 interface Props {
@@ -190,7 +190,9 @@ export function CircleFeed({
     content: (
       <div className={styles.workspace}>
         <div className={styles.feedPane} hidden={selected !== null} data-has-moments={hasMoments}>
-          {!selected && hasMoments && <CircleBackToTop viewportRef={feedViewport} />}
+          {!selected && hasMoments && (
+            <BackToTop viewportRef={feedViewport} className={styles.backToTop} />
+          )}
           <ScrollArea label="鱼小圈列表滚动区" viewportRef={feedViewport}>
             {content}
             <PageFooterOutlet />

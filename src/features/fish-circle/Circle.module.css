@@ -15,14 +15,6 @@
   position: relative;
 }
 .feedPane .backToTop {
-  position: absolute;
-  z-index: 2;
-  inset-inline-end: var(--space-6);
-  inset-block-end: var(--circle-back-to-top-bottom);
-  width: var(--circle-back-to-top-size);
-  height: var(--circle-back-to-top-size);
-  padding: 0;
-  border-radius: 50%;
   box-shadow: var(--shadow-circle-card);
 }
 .feed {
@@ -295,9 +287,6 @@
 @media (max-width: 760px) {
   .feedPane {
     --circle-back-to-top-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
-  }
-  .feedPane .backToTop {
-    inset-inline-end: calc(var(--space-3) + env(safe-area-inset-right));
   }
   .feed {
     padding: var(--space-3);

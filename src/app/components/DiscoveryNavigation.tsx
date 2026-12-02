@@ -39,7 +39,7 @@ export function DiscoveryNavigation({
       </NavLink>
       <NavLink to="/post">
         <MessagesSquare size={19} aria-hidden="true" />
-        文章
+        岛闻
       </NavLink>
       <DiscoveryGameLink />
       <DiscoveryReaderLink />

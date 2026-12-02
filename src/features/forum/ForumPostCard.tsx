@@ -27,7 +27,7 @@ export function ForumPostCard({
   const [post, setPost] = useState(initial);
   const operation = useOperation();
   return (
-    <article className={styles.post}>
+    <article className={styles.post} data-post-id={post.id}>
       <div className={styles.meta}>
         <SourceAvatar name={post.author} src={post.avatar || null} />
         <span>{post.author}</span>

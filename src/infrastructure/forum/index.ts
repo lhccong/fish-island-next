@@ -1,6 +1,6 @@
 import { AuthError, type SessionToken } from '@/domain/auth';
-import type { ForumPort } from '@/domain/forum';
-import { record, text, id, safeUrl, post, comment, page } from './decode';
+import { getForumRegion, type ForumPort } from '@/domain/forum';
+import { record, text, id, safeUrl, post, comment, page, count, place } from './decode';
 
 export function createForumClient(
   baseUrl: string,
@@ -58,6 +58,8 @@ export function createForumClient(
             pageSize: 10,
             searchText: filter.search || undefined,
             tags: filter.tag ? [filter.tag] : undefined,
+            regionCode: filter.regionCode || undefined,
+            category: filter.category,
             isFeatured: filter.tab === 'featured' ? 1 : undefined,
             sortField: filter.tab === 'hot' ? 'thumbNum' : 'createTime',
             sortOrder: 'descend',
@@ -76,6 +78,30 @@ export function createForumClient(
     async detail(postId, signal) {
       return post(await request(`post/get/vo?id=${encodeURIComponent(postId)}`, signal));
     },
+    async regions(signal, category) {
+      const query = category ? '?' + new URLSearchParams({ category }) : '';
+      const data = await request('post/regions' + query, signal);
+      if (!Array.isArray(data)) throw new Error('地区统计格式异常，请重试');
+      return data.flatMap((item) => {
+        const row = record(item);
+        const code = text(row.regionCode);
+        return getForumRegion(code) ? [{ code, count: count(row.postCount) }] : [];
+      });
+    },
+    async suggestPlaces(keyword, signal) {
+      const query = new URLSearchParams({ keyword });
+      const data = await request('post/map-service/suggestions?' + query, signal, undefined, true);
+      if (!Array.isArray(data)) throw new Error('地点数据格式异常，请重试');
+      return data.map(place);
+    },
+    async resolvePlace({ latitude, longitude }, signal) {
+      const query = new URLSearchParams({
+        latitude: latitude.toFixed(6),
+        longitude: longitude.toFixed(6),
+      });
+      const data = await request('post/map-service/resolve?' + query, signal, undefined, true);
+      return data == null ? null : place(data);
+    },
     async save(draft, postId, signal) {
       if (draft.coverImage && !safeUrl(draft.coverImage))
         throw new Error('封面地址须使用 HTTP 或 HTTPS');
@@ -83,7 +109,12 @@ export function createForumClient(
         `post/${postId ? 'edit' : 'add'}`,
         signal,
         {
-          ...draft,
+          title: draft.title,
+          content: draft.content,
+          coverImage: draft.coverImage,
+          category: draft.category,
+          regionCode: draft.regionCode || undefined,
+          ...draft.coordinates,
           tags: [...new Set(draft.tags.map((tag) => tag.trim()).filter(Boolean))].slice(0, 5),
           ...(postId ? { id: postId } : {}),
         },

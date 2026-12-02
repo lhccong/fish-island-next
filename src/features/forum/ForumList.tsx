@@ -1,20 +1,38 @@
 import { PageFooterOutlet } from '@/shared/ui/PageFooter';
-import { useCallback, useState } from 'react';
-import { PenLine, ListFilter } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { List } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import { ForumPostCard } from './ForumPostCard';
-import type { ForumPort, ForumFilter } from '@/domain/forum';
+import {
+  forumRegions,
+  getForumRegion,
+  type ForumCategory,
+  type ForumPort,
+  type ForumFilter,
+  type ForumMapPort,
+} from '@/domain/forum';
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { InfiniteScroll, useInfinitePages } from '@/shared/ui/InfiniteScroll';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
+import { Select } from '@/shared/ui/Select';
 import { ForumTags } from './ForumTags';
-import { ForumTopics } from './ForumTopics';
 import { ForumTabs } from './ForumTabs';
+import { ForumMapCanvas, type ForumMapAppearance } from './ForumMapCanvas';
+import { useForumRegions } from './use-forum-regions';
+import { useForumMapMarkers } from './use-forum-map-markers';
+import { ForumMapToolbar } from './ForumMapToolbar';
+import { ForumMapPreview } from './ForumMapPreview';
 import styles from './Forum.module.css';
+import mapStyles from './ForumMap.module.css';
+
+const allRegions = 'all';
 
 export function ForumList({
   service,
+  map,
+  appearance,
+  active,
   user,
   onLogin,
   onOpen,
@@ -23,6 +41,9 @@ export function ForumList({
   revision,
 }: {
   service: ForumPort;
+  map: ForumMapPort<HTMLElement>;
+  appearance: ForumMapAppearance;
+  active: boolean;
   user: AuthUser | null;
   onLogin: () => void;
   onOpen: (id: string) => void;
@@ -31,9 +52,11 @@ export function ForumList({
   revision: number;
 }) {
   const [filter, setFilter] = useState<ForumFilter>({ tab: 'latest', search: '', tag: '' });
-  const [search, setSearch] = useState('');
   const [removed, setRemoved] = useState<string[]>([]);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [resultsOpen, setResultsOpen] = useState(true);
+  const [visited, setVisited] = useState(active);
+  if (active && !visited) setVisited(true);
+  const viewport = useRef<HTMLDivElement>(null);
   const load = useCallback(
     (page: number, signal: AbortSignal) => {
       void revision;
@@ -42,111 +65,201 @@ export function ForumList({
     [service, filter, revision],
   );
   const list = useInfinitePages(load);
+  const stats = useForumRegions(service, revision, visited, filter.category);
+  const regionOptions = useMemo(() => {
+    const counts = new Map(
+      stats.result.status === 'ready'
+        ? stats.result.items.map(({ code, count }) => [code, count])
+        : [],
+    );
+    return [
+      { value: allRegions, label: '全部地区' },
+      ...forumRegions.map(({ value, label }) => ({
+        value,
+        label: counts.has(value) ? `${label} · ${counts.get(value)} 篇` : label,
+      })),
+    ];
+  }, [stats.result]);
+  const region = getForumRegion(filter.regionCode ?? '');
+  const center = useMemo(
+    () => (region ? { latitude: region.lat, longitude: region.lng } : undefined),
+    [region],
+  );
+  const mapPins = useForumMapMarkers(
+    region?.value,
+    list.result.status === 'ready' ? list.result.data.items : undefined,
+    stats.result.status === 'ready' ? stats.result.items : undefined,
+    removed,
+  );
+  const preview = active ? mapPins.selected : undefined;
+  function updateFilter(update: (current: ForumFilter) => ForumFilter) {
+    mapPins.close();
+    setFilter(update);
+  }
+  function pickRegion(code: string) {
+    updateFilter((value) => ({ ...value, regionCode: code === allRegions ? '' : code }));
+    viewport.current?.scrollTo({ top: 0 });
+  }
+  function pickCategory(category: ForumCategory | undefined) {
+    if (category !== filter.category) {
+      updateFilter((value) => ({ ...value, category }));
+      viewport.current?.scrollTo({ top: 0 });
+    }
+    setResultsOpen(true);
+  }
+  const total =
+    stats.result.status === 'ready'
+      ? stats.result.items.reduce((sum, item) => sum + item.count, 0)
+      : null;
   return (
-    <ScrollArea label="论坛帖子" gutter="reserved" className={styles.scroll ?? ''}>
-      <div className={styles.forumGrid}>
-        <div className={styles.mainColumn}>
-          <section className={styles.panel} aria-label="论坛筛选">
-            <ForumTags
-              service={service}
-              value={filter.tag}
-              onChange={(tag) => setFilter((f) => ({ ...f, tag }))}
-            />
-            <div className={styles.searchToggle}>
-              <Button
-                variant="secondary"
-                aria-expanded={searchOpen}
-                onClick={() => setSearchOpen((v) => !v)}
-              >
-                <ListFilter size={15} aria-hidden="true" />
-                {searchOpen ? '收起搜索' : '展开搜索'}
-              </Button>
-            </div>
-            {searchOpen && (
-              <form
-                className={styles.search}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setFilter((f) => ({ ...f, search: search.trim() }));
-                }}
-              >
-                <input
-                  aria-label="搜索帖子"
-                  placeholder="搜索感兴趣的话题"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                <Button type="submit" variant="secondary">
-                  搜索
-                </Button>
-              </form>
-            )}
-          </section>
-          <section className={styles.panel} aria-label="帖子列表">
-            <div className={styles.listHeader}>
-              <ForumTabs
-                value={filter.tab}
-                onChange={(value) => {
-                  if ((value === 'my' || value === 'saved') && !user) onLogin();
-                  else setFilter((f) => ({ ...f, tab: value }));
-                }}
-              />
-              <Button onClick={user ? onCreate : onLogin}>
-                <PenLine size={15} aria-hidden="true" />
-                发布帖子
-              </Button>
-            </div>
-            {list.result.status === 'loading' ? (
-              <div className={styles.status}>
-                <LoadingIndicator>正在加载帖子…</LoadingIndicator>
-              </div>
-            ) : list.result.status === 'error' ? (
-              <div className={styles.status} role="alert">
-                <p>{list.result.message}</p>
-                <Button onClick={list.refresh}>重试帖子</Button>
-              </div>
-            ) : (
-              <>
-                {!list.result.data.items.length && (
-                  <div className={styles.status}>
-                    <h2>还没有帖子</h2>
-                    <p>
-                      {filter.search || filter.tag
-                        ? '换个关键词或标签试试。'
-                        : '来分享你的第一个话题吧。'}
-                    </p>
-                  </div>
-                )}
-                <div className={styles.posts}>
-                  {list.result.data.items
-                    .filter((post) => !removed.includes(post.id))
-                    .map((post) => (
-                      <ForumPostCard
-                        key={`${revision}:${post.id}`}
-                        initial={post}
-                        user={user}
-                        service={service}
-                        onLogin={onLogin}
-                        onOpen={() => onOpen(post.id)}
-                        onEdit={() => onEdit(post.id)}
-                        onDeleted={() => setRemoved((ids) => [...ids, post.id])}
-                      />
-                    ))}
-                </div>
-                <InfiniteScroll
-                  label="帖子"
-                  hasMore={list.hasMore}
-                  loading={list.loadingMore}
-                  error={list.error}
-                  onLoadMore={list.loadMore}
-                />
-              </>
-            )}
-          </section>
+    <div className={mapStyles.workspace} data-results-open={resultsOpen || Boolean(preview)}>
+      <ForumMapToolbar
+        category={filter.category}
+        onCategoryChange={pickCategory}
+        onSearch={(value) => {
+          updateFilter((current) => ({ ...current, search: value }));
+          setResultsOpen(true);
+          viewport.current?.scrollTo({ top: 0 });
+        }}
+        onPublish={user ? onCreate : onLogin}
+        onResetRegion={region ? () => pickRegion(allRegions) : undefined}
+      />
+      <div className={mapStyles.mapPane}>
+        {visited && (
+          <ForumMapCanvas
+            port={map}
+            appearance={appearance}
+            center={center}
+            markers={mapPins.markers}
+            onMarker={(id) => {
+              if (id.startsWith('region:')) {
+                pickRegion(id.slice(7));
+                setResultsOpen(true);
+              } else mapPins.open(id);
+            }}
+          />
+        )}
+        <div className={mapStyles.mapNotice}>
+          {stats.result.status === 'loading' && (
+            <LoadingIndicator compact>正在加载地区统计…</LoadingIndicator>
+          )}
+          {stats.result.status === 'error' && (
+            <Button variant="secondary" onClick={stats.retry}>
+              重试地区统计
+            </Button>
+          )}
+          {total !== null && `${total.toLocaleString('zh-CN')} 篇有位置的帖子`}
         </div>
-        <ForumTopics service={service} onOpen={onOpen} />
       </div>
-      <PageFooterOutlet />
-    </ScrollArea>
+      <div
+        className={mapStyles.results}
+        data-preview={preview ? (preview.posts.length === 1 ? 'single' : 'group') : undefined}
+      >
+        {preview && (
+          <ForumMapPreview
+            selection={preview}
+            onOpen={onOpen}
+            onClose={() => mapPins.close(true)}
+          />
+        )}
+        <div className={mapStyles.resultsBar} hidden={Boolean(preview)}>
+          <h2 className={mapStyles.resultsTitle}>{region ? `${region.label}帖子` : '全部帖子'}</h2>
+          <Button
+            className={mapStyles.resultsToggle ?? ''}
+            variant="secondary"
+            aria-expanded={resultsOpen}
+            aria-controls="forum-map-results"
+            onClick={() => setResultsOpen((open) => !open)}
+          >
+            <List size={16} aria-hidden="true" />
+            {resultsOpen ? '收起列表' : '查看帖子'}
+          </Button>
+        </div>
+        <div
+          className={mapStyles.resultsBody}
+          id="forum-map-results"
+          hidden={!resultsOpen || Boolean(preview)}
+        >
+          <ScrollArea label="论坛帖子" gutter="reserved" viewportRef={viewport}>
+            <div className={mapStyles.list}>
+              <section aria-label="论坛筛选" className={mapStyles.listFilters}>
+                <Select
+                  label="筛选地区"
+                  value={region?.value ?? allRegions}
+                  options={regionOptions}
+                  onValueChange={pickRegion}
+                />
+                <ForumTags
+                  service={service}
+                  value={filter.tag}
+                  onChange={(tag) => updateFilter((f) => ({ ...f, tag }))}
+                />
+              </section>
+              <section aria-label="帖子列表">
+                <div className={styles.listHeader}>
+                  <ForumTabs
+                    value={filter.tab}
+                    onChange={(value) => {
+                      if ((value === 'my' || value === 'saved') && !user) onLogin();
+                      else updateFilter((f) => ({ ...f, tab: value }));
+                    }}
+                  />
+                </div>
+                {list.result.status === 'loading' ? (
+                  <div className={styles.status}>
+                    <LoadingIndicator>正在加载帖子…</LoadingIndicator>
+                  </div>
+                ) : list.result.status === 'error' ? (
+                  <div className={styles.status} role="alert">
+                    <p>{list.result.message}</p>
+                    <Button onClick={list.refresh}>重试帖子</Button>
+                  </div>
+                ) : (
+                  <>
+                    {!list.result.data.items.length && (
+                      <div className={styles.status}>
+                        <h2>还没有帖子</h2>
+                        <p>
+                          {filter.search || filter.tag || filter.category || filter.regionCode
+                            ? '调整搜索或筛选条件后再试。'
+                            : '来分享你的第一个话题吧。'}
+                        </p>
+                      </div>
+                    )}
+                    <div className={mapStyles.posts}>
+                      {list.result.data.items
+                        .filter((post) => !removed.includes(post.id))
+                        .map((post) => (
+                          <ForumPostCard
+                            key={`${revision}:${post.id}`}
+                            initial={post}
+                            user={user}
+                            service={service}
+                            onLogin={onLogin}
+                            onOpen={() => onOpen(post.id)}
+                            onEdit={() => onEdit(post.id)}
+                            onDeleted={() => {
+                              setRemoved((ids) => [...ids, post.id]);
+                              stats.retry();
+                            }}
+                          />
+                        ))}
+                    </div>
+                    <InfiniteScroll
+                      label="帖子"
+                      hasMore={list.hasMore}
+                      loading={list.loadingMore}
+                      error={list.error}
+                      onLoadMore={list.loadMore}
+                    />
+                  </>
+                )}
+              </section>
+            </div>
+            <PageFooterOutlet />
+          </ScrollArea>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,22 +1,27 @@
 import { useEffect, useState } from 'react';
 import { PageFooterOutlet } from '@/shared/ui/PageFooter';
 import type { AuthUser } from '@/domain/auth';
-import type { ForumPost, ForumPort } from '@/domain/forum';
+import type { ForumPost, ForumPort, ForumMapPort } from '@/domain/forum';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { Button } from '@/shared/ui/Button';
 import { ForumList } from './ForumList';
 import { ForumEditor } from './ForumEditor';
 import { ForumDetail } from './ForumDetail';
+import type { ForumMapAppearance } from './ForumMapCanvas';
 import styles from './Forum.module.css';
 
 export function ForumWorkspace({
   service,
+  map,
+  appearance,
   user,
   path,
   onNavigate,
   onLogin,
 }: {
   service: ForumPort;
+  map: ForumMapPort<HTMLElement>;
+  appearance: ForumMapAppearance;
   user: AuthUser | null;
   path: string;
   onNavigate: (path: string) => void;
@@ -28,9 +33,12 @@ export function ForumWorkspace({
   const id = create ? '' : edit ? path.slice(5) : path;
   return (
     <div className={styles.workspace}>
-      <div className={styles.layer} hidden={Boolean(path)}>
+      <div className={styles.layer} hidden={Boolean(path) && !(create && user)}>
         <ForumList
           service={service}
+          map={map}
+          appearance={appearance}
+          active={!path || Boolean(create && user)}
           user={user}
           onLogin={onLogin}
           onOpen={(id) => onNavigate(`/post/${id}`)}
@@ -43,6 +51,8 @@ export function ForumWorkspace({
         user ? (
           <ForumEditor
             service={service}
+            map={map}
+            appearance={appearance}
             original={null}
             onSaved={(id) => {
               setRevision((n) => n + 1);
@@ -59,10 +69,12 @@ export function ForumWorkspace({
         )
       ) : id ? (
         <PostResource
-          key={`${id}:${edit}:${revision}`}
+          key={`${id}:${revision}`}
           id={id}
           edit={edit}
           service={service}
+          map={map}
+          appearance={appearance}
           user={user}
           onLogin={onLogin}
           onNavigate={onNavigate}
@@ -77,6 +89,8 @@ function PostResource({
   id,
   edit,
   service,
+  map,
+  appearance,
   user,
   onLogin,
   onNavigate,
@@ -85,6 +99,8 @@ function PostResource({
   id: string;
   edit: boolean;
   service: ForumPort;
+  map: ForumMapPort<HTMLElement>;
+  appearance: ForumMapAppearance;
   user: AuthUser | null;
   onLogin: () => void;
   onNavigate: (path: string) => void;
@@ -137,18 +153,8 @@ function PostResource({
         <PageFooterOutlet />
       </div>
     );
-  if (edit)
-    return user && (user.id === result.post.authorId || user.role === 'admin') ? (
-      <ForumEditor
-        service={service}
-        original={result.post}
-        onSaved={(id) => {
-          onChanged();
-          onNavigate(`/post/${id}`);
-        }}
-        onClose={() => onNavigate(`/post/${id}`)}
-      />
-    ) : (
+  if (edit && (!user || (user.id !== result.post.authorId && user.role !== 'admin')))
+    return (
       <div className={styles.status}>
         <p>仅作者和管理员可以编辑这篇帖子。</p>
         <Button onClick={() => onNavigate(`/post/${id}`)}>返回帖子</Button>
@@ -156,17 +162,32 @@ function PostResource({
       </div>
     );
   return (
-    <ForumDetail
-      initial={result.post}
-      service={service}
-      user={user}
-      onLogin={onLogin}
-      onEdit={() => onNavigate(`/post/edit/${id}`)}
-      onBack={() => onNavigate('/post')}
-      onDeleted={() => {
-        onChanged();
-        onNavigate('/post');
-      }}
-    />
+    <>
+      <ForumDetail
+        initial={result.post}
+        service={service}
+        user={user}
+        onLogin={onLogin}
+        onEdit={() => onNavigate(`/post/edit/${id}`)}
+        onBack={() => onNavigate('/post')}
+        onDeleted={() => {
+          onChanged();
+          onNavigate('/post');
+        }}
+      />
+      {edit && (
+        <ForumEditor
+          service={service}
+          map={map}
+          appearance={appearance}
+          original={result.post}
+          onSaved={(savedId) => {
+            onChanged();
+            onNavigate(`/post/${savedId}`);
+          }}
+          onClose={() => onNavigate(`/post/${id}`)}
+        />
+      )}
+    </>
   );
 }
