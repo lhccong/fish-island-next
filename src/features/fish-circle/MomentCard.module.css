@@ -175,13 +175,13 @@
   padding: var(--space-2);
   border: 0;
   background: transparent;
-  color: var(--color-circle-muted);
+  color: var(--moment-action-color, var(--color-circle-muted));
   cursor: pointer;
   border-radius: var(--radius-control);
   font-size: 0.75rem;
 }
 .actions > button[aria-pressed='true'] {
-  color: var(--color-circle-heart);
+  color: var(--color-danger);
 }
 .actions > button:hover {
   background: var(--color-circle-likes);
@@ -391,10 +391,10 @@
   gap: 4px;
 }
 .card[data-variant='island'] .actions > button {
+  --moment-action-color: var(--color-text);
   min-height: 32px;
   min-width: 40px;
   padding: 4px;
-  color: var(--color-text);
 }
 .card[data-variant='island'] .actions > button:last-child {
   margin-left: auto;
@@ -450,8 +450,8 @@
   margin-top: 2px;
 }
 .card[data-variant='island'] .actions > button:hover {
+  --moment-action-color: var(--color-accent-text);
   background: transparent;
-  color: var(--color-accent-text);
 }
 .card[data-variant='island'] .islandTime {
   right: 8px;
