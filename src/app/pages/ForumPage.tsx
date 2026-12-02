@@ -18,6 +18,7 @@ export function ForumPage() {
     <WorkspaceLayout
       sidebarLabel="发现导航"
       hideDesktopHeader
+      {...(!path || (path === 'create' && user) ? { centerContent: false } : {})}
       mobileHeader={path ? 'full' : 'back-only'}
       slots={{
         sidebar: <DiscoveryNavigation />,

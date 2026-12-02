@@ -1,7 +1,9 @@
 import { expect, test, type Route } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
+import { scrollChatUp } from './chat-scroll-actions';
 import { checkMbtiPalette, checkMbtiRow } from './user-card-mbti-layout';
+import { checkTitleLayout } from './user-card-title-layout';
 
 test.setTimeout(60_000);
 const data = {
@@ -54,6 +56,7 @@ for (const skin of builtinSkins)
           name: '合成岛友',
           country: '合成国家',
           region: '合成地区',
+          level: 4,
           titleId: 3,
           titleIdList: '["4",3]',
         },
@@ -68,7 +71,9 @@ for (const skin of builtinSkins)
       await click();
       const card = page.getByRole('dialog', { name: '用户卡片', exact: true });
       const mbti = card.locator('[data-mbti]');
+      const titles = card.getByRole('list', { name: '称号' });
       await expect(card.getByText('正在读取用户资料…')).toBeVisible();
+      await expect(titles).toHaveCount(0);
       await expect(mbti).toHaveCount(0);
       await expect.poll(() => Boolean(read)).toBe(true);
       await read!.fulfill({ json: { code: 50000, message: '合成读取失败' } });
@@ -77,6 +82,7 @@ for (const skin of builtinSkins)
       await expect.poll(() => reads).toBe(2);
       await read!.fulfill({ json: { code: 0, data: null } });
       await expect(card.getByText('该用户资料暂不可用')).toBeVisible();
+      await expect(titles).toHaveCount(0);
       await expect(mbti).toHaveCount(0);
       await card.getByRole('button', { name: '重新读取' }).click();
       await expect.poll(() => reads).toBe(3);
@@ -128,22 +134,8 @@ for (const skin of builtinSkins)
       expect(Math.abs(layout.top - reveal)).toBeLessThanOrEqual(1);
       expect(layout.avatarOverlap).toBeGreaterThan(16);
       expect(layout.overflow).toBeLessThanOrEqual(1);
-      const titles = card.getByRole('list', { name: '称号' });
       const badges = titles.getByRole('img');
-      await expect(badges).toHaveCount(4);
-      await expect(badges.nth(0)).toHaveAccessibleName('天使投资人');
-      await expect(badges.nth(1)).toHaveAccessibleName('首席摸鱼官');
-      await expect(badges.nth(2)).toHaveAccessibleName('电玩少女');
-      await expect(badges.nth(3)).toHaveAccessibleName('汉堡大王');
-      await expect(titles).toHaveCSS('list-style-type', 'none');
-      const firstBadge = (await badges.nth(0).boundingBox())!;
-      const secondBadge = (await badges.nth(1).boundingBox())!;
-      expect(secondBadge.x).toBeGreaterThan(firstBadge.x + firstBadge.width);
-      expect(Math.abs(secondBadge.y - firstBadge.y)).toBeLessThanOrEqual(1);
-      if (!mobile) {
-        const lastBadge = (await badges.nth(3).boundingBox())!;
-        expect(Math.abs(lastBadge.y - firstBadge.y)).toBeLessThanOrEqual(1);
-      }
+      await checkTitleLayout(titles, mobile);
       await scroll.hover();
       const scrollbar = scroll.locator('+ [data-orientation="vertical"]');
       if (mobile) await expect(scrollbar).toHaveCSS('visibility', 'hidden');
@@ -194,6 +186,7 @@ for (const skin of builtinSkins)
       await scroll.evaluate((el) => {
         el.scrollTop = el.scrollHeight;
       });
+      await scrollChatUp(page, scroll);
       const shortcuts = card.getByRole('group', { name: '用户空间' }).getByRole('button');
       await expect(shortcuts).toHaveText(['宠物', '农场', '卡片收藏', '动态']);
       const boxes = await shortcuts.evaluateAll((buttons) =>
@@ -246,6 +239,7 @@ for (const skin of builtinSkins)
       await expect(card.getByRole('button', { name: '关注', exact: true })).toBeDisabled();
       await expect(card.getByRole('button', { name: '重试关注状态' })).toBeVisible();
       await expect(region.locator('dd')).toHaveText('未提供');
+      await expect(titles).toHaveCount(0);
       await expect(mbti).toHaveCount(0);
       await expect(card.getByText('未提供', { exact: true })).toHaveCount(2);
       await expect(card.getByText('积分', { exact: true })).toHaveCount(0);
@@ -264,12 +258,17 @@ for (const skin of builtinSkins)
             userName: '合成岛友',
             userProfile: '在岛上摸鱼',
             level: 5,
+            titleId: '0',
+            titleIdList: ['0', 7, '0'],
             followingCount: '1',
             followerCount: '8',
           },
         },
       });
       await expect(card.getByRole('button', { name: '取消关注', exact: true })).toBeEnabled();
+      await expect(badges).toHaveCount(2);
+      await expect(badges.nth(0)).toHaveAccessibleName('摆烂大师');
+      await expect(badges.nth(1)).toHaveAccessibleName('电玩少女');
       await card.getByRole('button', { name: '动态', exact: true }).focus();
       await expect(card.getByRole('button', { name: '动态', exact: true })).toBeInViewport();
       const lastAction = (await card
@@ -298,8 +297,9 @@ for (const skin of builtinSkins)
       await click();
       await expect.poll(() => reads).toBe(7);
       await read!.fulfill({ json: { code: 0, data: { id: '456', userName: '合成岛友' } } });
-      await expect(badges).toHaveCount(2);
+      await expect(badges).toHaveCount(3);
       await expect(badges.nth(0)).toHaveAccessibleName('白金摸鱼官');
       await expect(badges.nth(1)).toHaveAccessibleName('梦幻摸鱼官');
+      await expect(badges.nth(2)).toHaveAccessibleName('摸鱼专家');
     });
   }

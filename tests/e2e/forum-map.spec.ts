@@ -36,7 +36,8 @@ const sdk = `
     getZoom() { return this.zoom; }
     setMapStyleId() {}
     projectToContainer(point) {
-      return {x: this.host.clientWidth * 0.76 + (point.lng - 116.391373) * 8,
+      const width = this.host.clientWidth;
+      return {x: width * (width < 600 ? 0.58 : 0.76) + (point.lng - 116.391373) * 65,
         y: this.host.clientHeight * 0.43 - (point.lat - 39.907241) * 8};
     }
     destroy() { this.host.replaceChildren(); }
@@ -45,7 +46,7 @@ const sdk = `
   window.fishIslandTencentMapReady?.();
 `;
 
-for (const width of [1440, 375, 390]) {
+for (const width of [1920, 375, 390]) {
   const mobile = width < 760;
   test.describe(`岛闻地图 ${width}px`, () => {
     test.use({ viewport: { width, height: 900 }, isMobile: mobile, hasTouch: mobile });
@@ -60,7 +61,15 @@ for (const width of [1440, 375, 390]) {
             route.fulfill({ status: available ? 204 : 503 }),
           );
           await page.route(/\/api\/post\/regions(?:\?|$)/, (route) =>
-            route.fulfill({ json: { code: 0, data: [{ regionCode: '110000', postCount: 11 }] } }),
+            route.fulfill({
+              json: {
+                code: 0,
+                data: [
+                  { regionCode: '110000', postCount: 11 },
+                  { regionCode: '120000', postCount: 5 },
+                ],
+              },
+            }),
           );
           await page.route('https://map.qq.com/api/gljs?*', (route) =>
             route.fulfill({ contentType: 'application/javascript', body: sdk }),
@@ -93,7 +102,14 @@ for (const width of [1440, 375, 390]) {
           }
           available = true;
           await activate(page.getByRole('button', { name: '重试地图' }));
-          const region = page.getByRole('button', { name: '查看北京的 11 篇帖子', exact: true });
+          const region = page.getByRole('button', {
+            name: '查看北京的 11 篇帖子',
+            exact: true,
+          });
+          const nearby = page.getByRole('button', {
+            name: '查看天津的 5 篇帖子',
+            exact: true,
+          });
           await expect(region).toBeVisible();
           await expect(region).toHaveText('11');
           const categoryFilters = page.getByRole('group', { name: '帖子分类筛选' });
@@ -107,7 +123,9 @@ for (const width of [1440, 375, 390]) {
           await expect.poll(() => fixture.query.category).toBe('life');
           await activate(categoryFilters.getByRole('button', { name: '全部', exact: true }));
           await expect.poll(() => fixture.query.category).toBeUndefined();
-          if (mobile) await activate(page.getByRole('button', { name: '收起列表' }));
+          const collapse = page.getByRole('button', { name: '收起列表' });
+          await activate(collapse);
+          await expect(list).toBeHidden();
           const canvas = page.getByRole('region', { name: '岛闻地图' });
           const search = page.getByRole('textbox', { name: '搜索帖子' });
           const [mapBox, searchBox] = await Promise.all([
@@ -117,7 +135,55 @@ for (const width of [1440, 375, 390]) {
           expect(searchBox!.x).toBeGreaterThan(mapBox!.x);
           expect(searchBox!.y).toBeGreaterThan(mapBox!.y);
           expect(mapBox!.height).toBeGreaterThan(550);
-          await activate(region);
+          if (classicDesktop) {
+            expect(mapBox!.x).toBe(0);
+            expect(mapBox!.width).toBe(width);
+          }
+          await expect(nearby).toBeVisible();
+          const firstRegionResponse = Promise.withResolvers<void>();
+          let waitForRegion = true;
+          await page.route('**/api/post/list/page/vo', async (route) => {
+            if (waitForRegion && route.request().postDataJSON().regionCode === '110000') {
+              waitForRegion = false;
+              await firstRegionResponse.promise;
+            }
+            await route.fallback();
+          });
+          if (mobile) await activate(region);
+          else await region.press('Enter');
+          await expect(list.getByText('正在加载帖子…')).toBeVisible();
+          fixture.status = 'error';
+          firstRegionResponse.resolve();
+          await expect(list.getByRole('alert')).toContainText('帖子读取失败，请重试');
+          fixture.status = 'ready';
+          await activate(list.getByRole('button', { name: '重试帖子' }));
+          await expect(canvas.locator('[data-map-center]')).toHaveAttribute(
+            'data-map-center',
+            '39.904,116.407',
+          );
+          await expect(canvas.locator('[data-map-zoom]')).toHaveAttribute('data-map-zoom', '7');
+          await expect(region).toHaveAttribute('aria-current', 'true');
+          await expect(nearby).toBeVisible();
+          const regionFilter = list.getByRole('combobox', { name: '筛选地区' });
+          await expect(regionFilter).toHaveText('全部地区');
+          await expect.poll(() => fixture.query.regionCode).toBe('110000');
+          await expect(page.getByRole('heading', { name: '北京帖子' })).toBeVisible();
+          await expect(list.getByRole('heading', { name: '岛上的第 1 个话题' })).toBeVisible();
+          if (skin.id === 'moyu-island')
+            await page.screenshot({ path: info.outputPath('forum-regions.png'), scale: 'css' });
+
+          fixture.status = 'empty';
+          await activate(nearby);
+          await expect(list.getByRole('heading', { name: '还没有帖子' })).toBeVisible();
+          await expect(page.getByRole('heading', { name: '天津帖子' })).toBeVisible();
+          await expect(nearby).toHaveAttribute('aria-current', 'true');
+          await expect(region).toBeVisible();
+          expect(fixture.query.regionCode).toBe('120000');
+          expect(fixture.query.current).toBe(1);
+
+          fixture.status = 'ready';
+          await activate(regionFilter);
+          await activate(page.getByRole('option', { name: '北京 · 11 篇', exact: true }));
           await expect.poll(() => fixture.query.regionCode).toBe('110000');
           await expect(page.getByRole('heading', { name: '北京帖子' })).toBeVisible();
           const marker = page.getByRole('button', {

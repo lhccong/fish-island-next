@@ -12,6 +12,7 @@ export function useForumMapMarkers(
   posts: readonly ForumPost[] | undefined,
   regions: readonly ForumRegionCount[] | undefined,
   removed: readonly string[],
+  selectedRegionCode?: string,
 ) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -33,11 +34,12 @@ export function useForumMapMarkers(
               accessibleLabel: `查看${area.label}的 ${count} 篇帖子`,
               latitude: area.lat,
               longitude: area.lng,
+              selected: code === selectedRegionCode,
             },
           ]
         : [];
     });
-  }, [groups, regionCode, regions, selectedId]);
+  }, [groups, regionCode, regions, selectedId, selectedRegionCode]);
 
   return {
     selected,

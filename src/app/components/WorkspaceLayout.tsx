@@ -13,7 +13,7 @@ export function WorkspaceLayout({
   slots,
   sidebarLabel,
   hideSidebar = false,
-  centerContent = false,
+  centerContent,
   mobileNavigation,
   sidebarVariant,
   sidebarPosition = 'left',
@@ -92,7 +92,7 @@ export function WorkspaceLayout({
         (skinId === 'moyu-island' && !adminPage && pathname !== '/admin' && pathname !== '/chat')
       }
       centerContent={
-        centerContent ||
+        centerContent ??
         (skinId === 'moyu-island' &&
           pathname !== '/' &&
           pathname !== '/chat' &&

@@ -1,5 +1,5 @@
 import { PageFooterOutlet } from '@/shared/ui/PageFooter';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { List } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import { ForumPostCard } from './ForumPostCard';
@@ -51,18 +51,30 @@ export function ForumList({
   onCreate: () => void;
   revision: number;
 }) {
-  const [filter, setFilter] = useState<ForumFilter>({ tab: 'latest', search: '', tag: '' });
+  const [filter, setFilter] = useState<Omit<ForumFilter, 'regionCode'>>({
+    tab: 'latest',
+    search: '',
+    tag: '',
+  });
+  const [regionSelection, setRegionSelection] = useState<{
+    code: string;
+    source: 'map' | 'filter';
+  }>();
   const [removed, setRemoved] = useState<string[]>([]);
   const [resultsOpen, setResultsOpen] = useState(true);
   const [visited, setVisited] = useState(active);
   if (active && !visited) setVisited(true);
   const viewport = useRef<HTMLDivElement>(null);
+  const regionCode = regionSelection?.code;
+  useLayoutEffect(() => {
+    viewport.current?.scrollTo({ top: 0 });
+  }, [regionCode]);
   const load = useCallback(
     (page: number, signal: AbortSignal) => {
       void revision;
-      return service.list(filter, page, signal);
+      return service.list({ ...filter, ...(regionCode ? { regionCode } : {}) }, page, signal);
     },
-    [service, filter, revision],
+    [service, filter, regionCode, revision],
   );
   const list = useInfinitePages(load);
   const stats = useForumRegions(service, revision, visited, filter.category);
@@ -80,25 +92,29 @@ export function ForumList({
       })),
     ];
   }, [stats.result]);
-  const region = getForumRegion(filter.regionCode ?? '');
+  const region = getForumRegion(regionCode ?? '');
+  const filterRegionCode = regionSelection?.source === 'filter' ? regionCode : undefined;
   const center = useMemo(
     () => (region ? { latitude: region.lat, longitude: region.lng } : undefined),
     [region],
   );
   const mapPins = useForumMapMarkers(
-    region?.value,
+    filterRegionCode,
     list.result.status === 'ready' ? list.result.data.items : undefined,
     stats.result.status === 'ready' ? stats.result.items : undefined,
     removed,
+    regionSelection?.source === 'map' ? regionCode : undefined,
   );
   const preview = active ? mapPins.selected : undefined;
-  function updateFilter(update: (current: ForumFilter) => ForumFilter) {
+  function updateFilter(update: (current: typeof filter) => typeof filter) {
     mapPins.close();
     setFilter(update);
   }
-  function pickRegion(code: string) {
-    updateFilter((value) => ({ ...value, regionCode: code === allRegions ? '' : code }));
-    viewport.current?.scrollTo({ top: 0 });
+  function pickRegion(code: string, source: 'map' | 'filter' = 'filter') {
+    const next = code === allRegions ? undefined : code;
+    if (next === regionCode && source === regionSelection?.source) return;
+    mapPins.close();
+    setRegionSelection(next ? { code: next, source } : undefined);
   }
   function pickCategory(category: ForumCategory | undefined) {
     if (category !== filter.category) {
@@ -131,11 +147,13 @@ export function ForumList({
             appearance={appearance}
             center={center}
             markers={mapPins.markers}
-            onMarker={(id) => {
-              if (id.startsWith('region:')) {
-                pickRegion(id.slice(7));
+            onMarker={(marker, view) => {
+              if (marker.id.startsWith('region:')) {
+                const code = marker.id.slice(7);
+                if (code === regionCode) view.focus(marker);
+                pickRegion(code, 'map');
                 setResultsOpen(true);
-              } else mapPins.open(id);
+              } else mapPins.open(marker.id);
             }}
           />
         )}
@@ -185,7 +203,7 @@ export function ForumList({
               <section aria-label="论坛筛选" className={mapStyles.listFilters}>
                 <Select
                   label="筛选地区"
-                  value={region?.value ?? allRegions}
+                  value={filterRegionCode ?? allRegions}
                   options={regionOptions}
                   onValueChange={pickRegion}
                 />
@@ -220,7 +238,7 @@ export function ForumList({
                       <div className={styles.status}>
                         <h2>还没有帖子</h2>
                         <p>
-                          {filter.search || filter.tag || filter.category || filter.regionCode
+                          {filter.search || filter.tag || filter.category || regionCode
                             ? '调整搜索或筛选条件后再试。'
                             : '来分享你的第一个话题吧。'}
                         </p>

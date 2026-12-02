@@ -12,6 +12,7 @@ export function UserCardTitles({
 }) {
   const primary = current && current !== '0' ? current : level !== undefined ? '0' : undefined;
   const titles = new Set(primary === undefined ? owned : [primary, ...(owned ?? [])]);
+  if (level !== undefined) titles.add('0');
   if (titles.size === 0) return null;
   return (
     <ul className={styles.titles} aria-label="称号">

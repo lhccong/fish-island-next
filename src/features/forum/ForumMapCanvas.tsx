@@ -23,7 +23,7 @@ export function ForumMapCanvas({
   appearance: ForumMapAppearance;
   center?: ForumCoordinates | undefined;
   markers: readonly ForumMapMarker[];
-  onMarker?: (id: string) => void;
+  onMarker?: (marker: ForumMapMarker, map: ForumMap) => void;
   pickerZoom?: number;
   onChoose?: (coordinates: ForumCoordinates) => void;
 }) {
@@ -32,7 +32,11 @@ export function ForumMapCanvas({
   const [result, setResult] = useState<
     { status: 'loading' | 'error' } | { status: 'ready'; map: ForumMap }
   >({ status: 'loading' });
-  const dispatchMarker = useEffectEvent((id: string) => onMarker?.(id));
+  const map = result.status === 'ready' ? result.map : null;
+  const dispatchMarker = useEffectEvent((id: string) => {
+    const marker = markers.find((item) => item.id === id);
+    if (map && marker) onMarker?.(marker, map);
+  });
   const dispatchPoint = useEffectEvent((coordinates: ForumCoordinates) => onChoose?.(coordinates));
   const picker = Boolean(onChoose);
   useEffect(() => {
@@ -70,7 +74,6 @@ export function ForumMapCanvas({
       mounted?.dispose();
     };
   }, [port, picker, attempt]);
-  const map = result.status === 'ready' ? result.map : null;
   useEffect(() => {
     map?.showMarkers(markers);
   }, [map, markers]);
