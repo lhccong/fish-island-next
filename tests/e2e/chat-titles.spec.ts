@@ -161,7 +161,7 @@ for (const skin of builtinSkins)
           pendingImage = route;
         });
         await openCard();
-        await expect(card.getByRole('img', { name: '犯困嫌疑人' })).toBeVisible();
+        await expect(card.getByText('加载称号…')).toBeVisible();
         await expect.poll(() => !!pendingImage).toBe(true);
         await expect(preview).toHaveCount(0);
         await pendingImage!.abort();
@@ -235,7 +235,7 @@ for (const skin of builtinSkins)
       });
       push(6, '19');
       const failed = page.locator('[data-message-id="6"]');
-      await expect(failed.getByRole('img', { name: '犯困嫌疑人' })).toBeVisible();
+      await expect(failed.getByText('加载称号…')).toBeVisible();
       await expect.poll(() => imageRoute!.request().url()).toContain('auxi.jpg');
       await imageRoute!.abort();
       await expect(failed.getByText('犯困嫌疑人', { exact: true })).toBeVisible();

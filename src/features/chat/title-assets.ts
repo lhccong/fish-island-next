@@ -2,16 +2,11 @@ import type { ChatTitle } from '@/domain/chat';
 
 const imageTitleHeight = 14;
 
-// Legacy artwork also provides exact dimensions for migrated badges.
-export interface TitleAsset {
+export type TitleAsset = {
   src: string;
   name: string;
-  remote: boolean;
-  personal?: boolean;
-  showLoading?: boolean;
-  width: number;
   height: number;
-}
+} & ({ remote: true; width?: number; personal?: boolean } | { remote: false; width: number });
 const svgTitles: Readonly<Record<string, readonly [string, number, number]>> = {
   '1': ['天使投资人', 71.4, 11.05],
   '2': ['首席摸鱼官', 71.4, 11.05],
@@ -131,21 +126,13 @@ export function titleAsset(
 export function configuredTitleAsset(entry: ChatTitle): TitleAsset | undefined {
   if (!entry.artwork) return undefined;
   const legacy = legacyAsset(entry.id, undefined);
-  if (legacy?.remote) {
-    return {
-      ...legacy,
-      src: entry.artwork,
-      name: entry.name,
-      showLoading: legacy.src !== entry.artwork,
-    };
-  }
-  if (legacy?.src === entry.artwork) return { ...legacy, name: entry.name };
+  if (legacy?.remote === false && legacy.src === entry.artwork)
+    return { ...legacy, name: entry.name };
   return {
     src: entry.artwork,
     name: entry.name,
-    width: 112,
     height: imageTitleHeight,
     remote: true,
-    showLoading: true,
+    personal: legacy?.remote === true && legacy.personal === true,
   };
 }

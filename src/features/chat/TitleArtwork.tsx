@@ -12,18 +12,23 @@ export function TitleArtwork({
   preview?: boolean;
   fallbackText?: string;
 }) {
-  const { src, name, remote, personal, width, height, showLoading } = asset;
+  const { src, name, remote, width, height } = asset;
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const loading = showLoading && status === 'loading';
+  const loading = remote && status === 'loading';
+  const reservedWidth = width ?? 72;
   return (
     <span
       className={styles.badge}
       data-title-source={remote ? 'image' : 'svg'}
       data-title-shine={
-        personal && status === 'ready' ? (preview ? 'preview' : 'interactive') : undefined
+        remote && asset.personal && status === 'ready'
+          ? preview
+            ? 'preview'
+            : 'interactive'
+          : undefined
       }
       title={name}
-      style={{ width, height }}
+      style={{ width: loading || !remote ? reservedWidth : undefined, height }}
     >
       {loading && <LoadingIndicator compact>加载称号…</LoadingIndicator>}
       {status === 'failed' ? (
@@ -38,7 +43,7 @@ export function TitleArtwork({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={personal || showLoading ? () => setStatus('ready') : undefined}
+          onLoad={() => setStatus('ready')}
           onError={() => setStatus('failed')}
         />
       ) : (

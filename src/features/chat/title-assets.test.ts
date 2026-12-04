@@ -32,8 +32,7 @@ it('uses only trusted HTTPS image entries and never accepts message URLs or prot
   for (let id = 13; id <= 41; id++) {
     if (id === 25) continue;
     const asset = titleAsset(String(id), undefined)!;
-    expect(asset.remote).toBe(true);
-    expect(asset.personal).toBe(![16, 17, 18].includes(id));
+    expect(asset).toMatchObject({ remote: true, personal: ![16, 17, 18].includes(id) });
     expect(new URL(asset.src).origin).toBe('https://oss.cqbo.com');
   }
   for (const id of ['toString', '__proto__', '999', 'https://untrusted.test/a.svg'])
@@ -42,7 +41,7 @@ it('uses only trusted HTTPS image entries and never accepts message URLs or prot
     expect(titleAsset('0', level)).toBeUndefined();
 });
 
-it('preserves legacy dimensions for catalogue image replacements and caps new image height', () => {
+it('uses the same height and intrinsic width for all configured images', () => {
   const legacy = titleAsset('31', undefined)!;
   const artwork = new URL(legacy.src).href + '?version=2';
   const catalog = new Map([
@@ -51,10 +50,11 @@ it('preserves legacy dimensions for catalogue image replacements and caps new im
   ]);
   expect(titleAsset('31', undefined, catalog)).toMatchObject({
     src: artwork,
-    width: 81.6,
     height: 14,
     personal: true,
   });
-  expect(titleAsset('92', undefined, catalog)).toMatchObject({ height: 14, showLoading: true });
+  expect(titleAsset('92', undefined, catalog)).toMatchObject({ height: 14, remote: true });
+  for (const id of ['31', '92'])
+    expect(titleAsset(id, undefined, catalog)).not.toHaveProperty('width');
   expect(titleAsset('0', 3, catalog)).toEqual(titleAsset('0', 3));
 });

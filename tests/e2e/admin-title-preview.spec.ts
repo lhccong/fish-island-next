@@ -4,7 +4,7 @@ import { setupAdmin } from './admin-fixture';
 
 const artworkUrl = 'https://titles.test/synthetic.svg';
 const artwork =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="408" height="70"><rect width="408" height="70" rx="35" fill="#315bd6"/><text x="60" y="52" fill="white" font-size="49">合成徽章</text></svg>';
+  '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="140"><rect width="720" height="140" rx="70" fill="#315bd6"/><text x="90" y="100" fill="white" font-size="90">合成徽章</text></svg>';
 const records = [
   { titleId: '1', name: '天使投资人', titleImg: '/assets/chat-titles/title-1.svg' },
   { titleId: '31', name: '闪耀永恒岛民', titleImg: artworkUrl },
@@ -56,7 +56,7 @@ for (const skin of builtinSkins)
       const badge = remote.locator('[data-title-source="image"]');
       await expect(badge.getByRole('img', { name: '闪耀永恒岛民' })).toBeVisible();
       const size = (await badge.boundingBox())!;
-      expect(size.width).toBeCloseTo(81.6, 1);
+      expect(size.width).toBeCloseTo(72, 1);
       expect(size.height).toBe(14);
       await expect(failed.getByText('图片不可用')).toBeVisible();
       await expect(text.getByText('文字称号')).toBeVisible();
