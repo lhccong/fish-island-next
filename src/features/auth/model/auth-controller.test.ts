@@ -154,6 +154,8 @@ function setup(initial: SessionToken | null = token) {
     subscribe: () => () => {},
   };
   const service: AuthPort = {
+    birthday: vi.fn().mockResolvedValue(null),
+    registerBirthday: vi.fn(),
     invitation: vi.fn().mockResolvedValue('89ABCDEF01234567'),
     register: vi.fn().mockResolvedValue(undefined),
     sendRegistrationCode: vi.fn().mockResolvedValue(undefined),

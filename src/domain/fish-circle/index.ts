@@ -1,4 +1,5 @@
 export const TOURNAMENT_CHALLENGE_REMINDER = 'tournament_challenge';
+export const BIRTHDAY_WISH_REMINDER = 'birthday_wish';
 
 export interface Media {
   type: 'image' | 'video';

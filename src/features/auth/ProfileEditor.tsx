@@ -10,6 +10,7 @@ import { ProfileImageField } from './ProfileImageField';
 import { EmailBinding } from './EmailBinding';
 import { ProfileTitles } from './ProfileTitles';
 import { ProfileMilestones } from './ProfileMilestones';
+import { ProfileBirthday } from './ProfileBirthday';
 import { useAuth } from './use-auth';
 import { formatNextRenameTime } from './profile-date';
 import styles from './ui/Profile.module.css';
@@ -124,6 +125,7 @@ export function ProfileEditor({ user, onCancel, onSaved }: ProfileEditorProps) {
             </label>
             <EmailBinding boundEmail={user.email ?? ''} disabled={busy} />
           </div>
+          <ProfileBirthday disabled={busy} />
           <ProfileImageField
             label="头像"
             value={avatarUrl}

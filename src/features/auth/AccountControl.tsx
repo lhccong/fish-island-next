@@ -25,6 +25,7 @@ export function AccountControl({
     <div className={styles.account}>
       {session.status === 'authenticated' ? (
         <AccountDialog
+          key={session.user.id}
           accountActions={accountActions}
           menuItems={menuItems}
           user={session.user}

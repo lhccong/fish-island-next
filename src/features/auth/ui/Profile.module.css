@@ -31,6 +31,8 @@
   min-height: 0;
 }
 .editorScroll {
+  --scroll-area-reserved-gutter: 24px;
+
   flex: 1;
   min-height: 0;
 }
@@ -595,6 +597,9 @@
   }
   .editorBody {
     gap: 22px;
+  }
+  .editorScroll {
+    --scroll-area-reserved-gutter: 20px;
   }
   .mbtiField {
     inline-size: 100%;

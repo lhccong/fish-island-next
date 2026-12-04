@@ -12,6 +12,8 @@ export function useAuth() {
   const emailCodeTarget = useStore(controller.store, (state) => state.emailCodeTarget);
   return {
     register: controller.register,
+    birthday: controller.birthday,
+    registerBirthday: controller.registerBirthday,
     sendRegistrationCode: controller.sendRegistrationCode,
     refreshUser: controller.refreshUser,
     avatarFrames: controller.avatarFrames,

@@ -1,5 +1,5 @@
 import { AuthError, invitationCodePattern, type AuthPort, type SessionToken } from '@/domain/auth';
-import { asRecord, decodeToken, decodeUser, safeImageUrl, unwrap } from './decode';
+import { asRecord, decodeBirthday, decodeToken, decodeUser, safeImageUrl, unwrap } from './decode';
 import { avatarFrameMethods } from './avatar-frames';
 
 export function createAuthClient(baseUrl: string): AuthPort {
@@ -39,6 +39,13 @@ export function createAuthClient(baseUrl: string): AuthPort {
     }
   }
   return {
+    async birthday(token, signal) {
+      const data = await request('/birthday', 'GET', signal, token);
+      return data === null ? null : decodeBirthday(data);
+    },
+    async registerBirthday(birthday, token, signal) {
+      return decodeBirthday(await request('/birthday', 'POST', signal, token, birthday));
+    },
     async invitation(token, signal) {
       const code = await request('/invitation', 'POST', signal, token);
       if (typeof code !== 'string' || !invitationCodePattern.test(code))

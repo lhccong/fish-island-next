@@ -1,5 +1,5 @@
-import { Heart, MessageCircle } from 'lucide-react';
-import type { CircleReminder } from '@/domain/fish-circle';
+import { Cake, Heart, MessageCircle } from 'lucide-react';
+import { BIRTHDAY_WISH_REMINDER, type CircleReminder } from '@/domain/fish-circle';
 import { CircleAvatar } from './CircleAvatar';
 import { formatMomentTime } from './format-time';
 import styles from './CircleNotifications.module.css';
@@ -21,6 +21,9 @@ export function NotificationRow({
   onSelected: (selected: boolean) => void;
   onOpen: () => void;
 }) {
+  const birthdayWish = item.action === BIRTHDAY_WISH_REMINDER;
+  const like = item.action === 'like' || item.action === 'comment-like';
+  const Icon = birthdayWish ? Cake : like ? Heart : MessageCircle;
   return (
     <div className={styles.row}>
       {deleting && (
@@ -53,20 +56,8 @@ export function NotificationRow({
             <time>{formatMomentTime(item.createdAt)}</time>
           </span>
           <span className={styles.action}>
-            {item.action === 'like' || item.action === 'comment-like' ? (
-              <Heart size={14} aria-hidden="true" />
-            ) : (
-              <MessageCircle size={14} aria-hidden="true" />
-            )}
-            {item.action === 'comment-like'
-              ? '赞了你的评论'
-              : item.action === 'like'
-                ? '赞了你的动态'
-                : item.action === 'comment'
-                  ? '评论了你的动态'
-                  : item.action === 'mention'
-                    ? '提到了你'
-                    : '发来一条通知'}
+            <Icon size={14} aria-hidden="true" />
+            {birthdayWish ? '送来生日祝福' : (actionLabels.get(item.action) ?? '发来一条通知')}
           </span>
           {item.action !== 'like' && item.content && (
             <span className={styles.preview}>{item.content}</span>
@@ -84,3 +75,10 @@ export function NotificationRow({
     </div>
   );
 }
+
+const actionLabels = new Map([
+  ['like', '赞了你的动态'],
+  ['comment-like', '赞了你的评论'],
+  ['comment', '评论了你的动态'],
+  ['mention', '提到了你'],
+]);

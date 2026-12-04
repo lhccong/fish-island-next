@@ -1,4 +1,11 @@
-import { AuthError, readMbti, type AuthUser, type SessionToken } from '@/domain/auth';
+import {
+  AuthError,
+  daysInBirthdayMonth,
+  readMbti,
+  type AuthUser,
+  type Birthday,
+  type SessionToken,
+} from '@/domain/auth';
 
 export function asRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -21,6 +28,23 @@ export function decodeToken(value: unknown): SessionToken {
   )
     throw new AuthError('invalid-response', '登录凭证无效，请重新登录');
   return { name, value: content };
+}
+
+export function decodeBirthday(value: unknown): Birthday {
+  const { month, day } = asRecord(value);
+  if (
+    typeof month !== 'number' ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    typeof day !== 'number' ||
+    !Number.isInteger(day) ||
+    day < 1 ||
+    day > daysInBirthdayMonth(month)
+  ) {
+    throw new AuthError('invalid-response', '生日资料格式异常，请稍后重试');
+  }
+  return { month, day };
 }
 
 export function decodeUser(value: unknown): AuthUser {

@@ -3,6 +3,7 @@ import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useCallback, useEffect, useRef } from 'react';
 import type { AuthUser } from '@/domain/auth';
 import {
+  BIRTHDAY_WISH_REMINDER,
   TOURNAMENT_CHALLENGE_REMINDER,
   type CircleReminder,
   type FishCirclePort,
@@ -124,6 +125,7 @@ export function ReminderDetail({
               )}
               {!followUserId &&
                 !reminder.scriptUserId &&
+                reminder.action !== BIRTHDAY_WISH_REMINDER &&
                 reminder.action !== TOURNAMENT_CHALLENGE_REMINDER && (
                   <p>此类消息的关联详情尚未迁移。</p>
                 )}

@@ -8,6 +8,7 @@ import {
   type SessionVault,
   type ProfileUpdate,
   type AvatarFrame,
+  type Birthday,
 } from '@/domain/auth';
 import { createInvitationController } from './invitation-controller';
 
@@ -235,6 +236,9 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
 
   return {
     register: service.register,
+    birthday: (signal: AbortSignal) => withCredential((token) => service.birthday(token, signal)),
+    registerBirthday: (birthday: Birthday, signal: AbortSignal) =>
+      withCredential((token) => service.registerBirthday(birthday, token, signal)),
     invitationStore: invitation.store,
     loadInvitation: async () => {
       if (store.getState().session.status === 'authenticated') await invitation.load();

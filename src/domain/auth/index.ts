@@ -46,6 +46,16 @@ export interface ProfileTitle {
   id: string;
   name: string;
 }
+export interface Birthday {
+  month: number;
+  day: number;
+}
+
+export function daysInBirthdayMonth(month: number): number {
+  if (month === 2) return 29;
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
 export interface AvatarFrame {
   id: string;
   name: string;
@@ -91,6 +101,8 @@ export interface AuthResult {
   token: SessionToken;
 }
 export interface AuthPort {
+  birthday(token: SessionToken, signal: AbortSignal): Promise<Birthday | null>;
+  registerBirthday(birthday: Birthday, token: SessionToken, signal: AbortSignal): Promise<Birthday>;
   invitation(token: SessionToken, signal: AbortSignal): Promise<string>;
   register(values: RegistrationValues, signal: AbortSignal): Promise<void>;
   sendRegistrationCode(email: string, signal: AbortSignal): Promise<void>;
