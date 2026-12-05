@@ -1,9 +1,12 @@
+import { useStore } from 'zustand';
 import { Switch } from '@/shared/ui/Switch';
 import { useChatRealtime } from './realtime-context';
 import styles from './ChatDisplaySettings.module.css';
 
 export function ChatDisplaySettings() {
-  const { avatarPreference, bubblePreference, imagePreference } = useChatRealtime();
+  const { controller, avatarPreference, bubblePreference, imagePreference, bigFishPreference } =
+    useChatRealtime();
+  const showBigFish = useStore(controller.store, (state) => state.showBigFish);
   return (
     <section aria-label="消息显示设置" className={styles.settings}>
       <div className={styles.setting}>
@@ -43,6 +46,15 @@ export function ChatDisplaySettings() {
         />
       </div>
       {bubblePreference.notice && <p role="status">{bubblePreference.notice}</p>}
+      <div className={styles.setting}>
+        <span>显示大肥鱼对话</span>
+        <Switch
+          label="显示大肥鱼对话"
+          checked={showBigFish}
+          onCheckedChange={bigFishPreference.change}
+        />
+      </div>
+      {bigFishPreference.notice && <p role="status">{bigFishPreference.notice}</p>}
     </section>
   );
 }

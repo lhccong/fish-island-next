@@ -1,5 +1,5 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { Button } from '@/shared/ui/Button';
 import { useChatRealtime } from './realtime-context';
@@ -13,6 +13,7 @@ export function RedPacketMessage({ id }: { id: string }) {
   useEffect(() => entry.retain(), [entry]);
   const state = useStore(entry.store);
   const [answer, setAnswer] = useState('');
+  const composing = useRef(false);
   const quiz = state.detail?.type === 3;
   const ended = state.detail && (state.detail.status !== 0 || state.detail.remainingCount === 0);
   const status = !state.detail
@@ -26,6 +27,11 @@ export function RedPacketMessage({ id }: { id: string }) {
     state.amount !== null
       ? `恭喜你抢到 ${state.amount} 积分！`
       : state.grabError || (state.loading ? '红包加载中…' : status);
+  const claim = () => {
+    void entry.grab(answer).then(() => {
+      if (entry.store.getState().amount !== null) setAnswer('');
+    });
+  };
   return (
     <span
       className={styles.card}
@@ -89,10 +95,29 @@ export function RedPacketMessage({ id }: { id: string }) {
             答案
             <input
               aria-label="红包答案"
+              enterKeyHint="send"
               value={answer}
               maxLength={100}
               disabled={state.grabbing || !!ended || state.amount !== null}
               onChange={(event) => setAnswer(event.target.value)}
+              onCompositionStart={() => {
+                composing.current = true;
+              }}
+              onCompositionEnd={() => {
+                composing.current = false;
+              }}
+              onKeyDown={(event) => {
+                if (
+                  event.key !== 'Enter' ||
+                  event.defaultPrevented ||
+                  composing.current ||
+                  event.nativeEvent.isComposing ||
+                  event.nativeEvent.keyCode === 229
+                )
+                  return;
+                event.preventDefault();
+                if (!event.repeat) claim();
+              }}
             />
           </label>
         )}
@@ -101,11 +126,7 @@ export function RedPacketMessage({ id }: { id: string }) {
             disabled={
               !state.detail || state.loading || state.grabbing || !!ended || state.amount !== null
             }
-            onClick={() => {
-              void entry.grab(answer).then(() => {
-                if (entry.store.getState().amount !== null) setAnswer('');
-              });
-            }}
+            onClick={claim}
           >
             {state.grabbing ? (
               <LoadingIndicator compact>{'领取中…'}</LoadingIndicator>

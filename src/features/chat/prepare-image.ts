@@ -1,14 +1,29 @@
+import {
+  convertHeicToJpeg,
+  detectImageType,
+  imageFileSizeLimit,
+  normalizeImageFile,
+} from '@/shared/lib/image-file';
 import { isAnimatedImage } from './animated-image';
 
 const MiB = 1024 * 1024;
 const targetBytes = 256 * 1024;
-const imageTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-export const chatImageAccept = imageTypes.join(',');
+export const chatImageAccept =
+  'image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.heic,.heif';
 
-export async function prepareChatImage(file: File, signal: AbortSignal): Promise<File> {
-  if (!imageTypes.includes(file.type)) throw new Error('仅支持 PNG、JPEG、WebP、GIF 图片');
-  if (!file.size || file.size > 10 * MiB) throw new Error('图片需在 10MB 以内且不能为空');
+export async function prepareChatImage(source: File, signal: AbortSignal): Promise<File> {
+  if (!source.size || source.size > imageFileSizeLimit)
+    throw new Error('图片需在 10MB 以内且不能为空');
   signal.throwIfAborted();
+  const type = await detectImageType(source);
+  signal.throwIfAborted();
+  if (!type) throw new Error('仅支持 PNG、JPEG、WebP、GIF 或 HEIC 图片');
+  if (type === 'image/heic') {
+    const jpeg = await convertHeicToJpeg(source, signal);
+    return normalizeImageFile(source, 'image/jpeg', jpeg);
+  }
+
+  const file = source.type === type ? source : normalizeImageFile(source, type);
   if (file.size <= 5 * MiB) return file;
   if (await isAnimatedImage(file)) {
     signal.throwIfAborted();

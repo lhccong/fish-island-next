@@ -40,12 +40,16 @@ describe('legacy chat images', () => {
       { kind: 'text', text: 'https://images.test/a.png' },
     ]);
     expect(parseMessageContent('')).toEqual([]);
+    expect(parseMessageContent(String.raw`[img]https\://images.test/legacy.jpg[/img]`)).toEqual([
+      { kind: 'image', url: 'https://images.test/legacy.jpg' },
+    ]);
   });
   it('keeps malformed and unsafe tags as text and limits image requests', () => {
     for (const content of [
       '[img]javascript:alert(1)[/img]',
       '[img]data:image/png;base64,a[/img]',
       '[img]https://user:password@example.test/a[/img]',
+      String.raw`[img]https\://user:password@example.test/a[/img]`,
       '[img]https://images.test/a.png',
     ])
       expect(parseMessageContent(content)).toEqual([{ kind: 'text', text: content }]);

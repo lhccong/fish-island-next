@@ -5,21 +5,30 @@ import { Button } from '@/shared/ui/Button';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { ImageToolbar } from './ImageToolbar';
 import { useImageTransform } from './use-image-transform';
+import { useImageRecovery, type ImageRecovery } from './use-image-recovery';
 import { useViewerSize } from './use-viewer-size';
 import styles from './ImageViewer.module.css';
 
 export interface PreviewImage {
   url: string;
   alt: string;
+  previewUrl?: string;
 }
 interface Props {
   images: readonly PreviewImage[];
   initialIndex?: number;
   onClose: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
+  recoverImage?: ImageRecovery;
 }
 
-export function ImageViewer({ images, initialIndex = 0, onClose, returnFocusRef }: Props) {
+export function ImageViewer({
+  images,
+  initialIndex = 0,
+  onClose,
+  returnFocusRef,
+  recoverImage,
+}: Props) {
   const [index, setIndex] = useState(Math.max(0, Math.min(initialIndex, images.length - 1)));
   const [thumbnails, setThumbnails] = useState(false);
   const image = images[index];
@@ -46,6 +55,7 @@ export function ImageViewer({ images, initialIndex = 0, onClose, returnFocusRef 
       <ImageCanvas
         key={`${index}:${image?.url ?? ''}`}
         image={image}
+        recoverImage={recoverImage}
         index={index}
         count={images.length}
         thumbnails={thumbnails}
@@ -67,7 +77,12 @@ export function ImageViewer({ images, initialIndex = 0, onClose, returnFocusRef 
                   aria-pressed={index === i}
                   onClick={() => setIndex(i)}
                 >
-                  <img src={item.url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  <img
+                    src={item.previewUrl ?? item.url}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
                   <span>{i + 1}</span>
                 </button>
               ))}
@@ -81,6 +96,7 @@ export function ImageViewer({ images, initialIndex = 0, onClose, returnFocusRef 
 
 function ImageCanvas({
   image,
+  recoverImage,
   index,
   count,
   thumbnails,
@@ -90,6 +106,7 @@ function ImageCanvas({
   onImageSize,
 }: {
   image: PreviewImage | undefined;
+  recoverImage: ImageRecovery | undefined;
   index: number;
   count: number;
   thumbnails: boolean;
@@ -99,6 +116,9 @@ function ImageCanvas({
   onImageSize: (width: number, height: number) => void;
 }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const recovery = useImageRecovery(image?.previewUrl ?? image?.url ?? '', recoverImage, () =>
+    setStatus('error'),
+  );
   const [attempt, setAttempt] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
   const t = useImageTransform(viewport);
@@ -176,7 +196,7 @@ function ImageCanvas({
         {image && status !== 'error' && (
           <img
             key={attempt}
-            src={image.url}
+            src={recovery.src}
             alt={image.alt}
             className={styles.image}
             style={t.imageStyle}
@@ -191,7 +211,7 @@ function ImageCanvas({
               onImageSize(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
               setStatus('ready');
             }}
-            onError={() => setStatus('error')}
+            onError={recovery.onError}
           />
         )}
         {!image && (
@@ -212,6 +232,7 @@ function ImageCanvas({
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => {
                 t.reset();
+                recovery.reset();
                 setStatus('loading');
                 setAttempt((n) => n + 1);
               }}

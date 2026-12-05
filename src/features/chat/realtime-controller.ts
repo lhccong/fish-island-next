@@ -103,6 +103,7 @@ export function createChatRealtimeController(
     },
     history,
     store: model.store,
+    setShowBigFish: model.setShowBigFish,
     setBlockedSenders: model.setBlockedSenders,
     start() {
       if (connection) return stop;

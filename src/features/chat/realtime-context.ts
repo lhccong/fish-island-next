@@ -10,6 +10,7 @@ import type { RedPacketController } from './red-packet-controller';
 import type { RedPacketCreation } from './red-packet-creation';
 import type { ChatRealtimeController } from './realtime-controller';
 import type { useAvatarPreference } from './use-avatar-preference';
+import type { useBigFishPreference } from './use-big-fish-preference';
 import type { useBubblePreference } from './use-bubble-preference';
 import type { useImagePreference } from './use-image-preference';
 
@@ -26,6 +27,7 @@ export const ChatRealtimeContext = createContext<{
   user?: AuthUser | undefined;
   avatarPreference: ReturnType<typeof useAvatarPreference>;
   bubblePreference: ReturnType<typeof useBubblePreference>;
+  bigFishPreference: ReturnType<typeof useBigFishPreference>;
   imagePreference: ReturnType<typeof useImagePreference>;
   imageGeometry: ImageGeometry;
   draft: ChatDraft;

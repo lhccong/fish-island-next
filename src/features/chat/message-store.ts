@@ -4,19 +4,29 @@ import type { ChatConnectionState, ChatEvent, ReceivedMessage } from '@/domain/c
 
 interface MessageState extends RepetitionView {
   blockedSenders: ReadonlySet<string>;
+  showBigFish: boolean;
   firstItemIndex: number;
   ids: readonly string[];
   messages: Readonly<Record<string, ReceivedMessage>>;
   connection: ChatConnectionState;
   revokeState: Readonly<Record<string, 'pending' | 'error'>>;
 }
+export function isMessageHidden(
+  state: Pick<MessageState, 'blockedSenders' | 'showBigFish'>,
+  message: ReceivedMessage,
+) {
+  return (
+    state.blockedSenders.has(message.senderId) || (!state.showBigFish && message.bigFish === true)
+  );
+}
+
 function projectMessages(
   ids: readonly string[],
   messages: MessageState['messages'],
   state: MessageState,
 ) {
   return projectRepetitions(
-    ids.filter((id) => !state.blockedSenders.has(messages[id]!.senderId)),
+    ids.filter((id) => !isMessageHidden(state, messages[id]!)),
     messages,
     state,
   );
@@ -25,6 +35,7 @@ export function createMessageStore() {
   const store = createStore<MessageState>(() => ({
     ...projectRepetitions([], {}),
     blockedSenders: new Set(),
+    showBigFish: true,
     firstItemIndex: 1000000,
     ids: [],
     messages: Object.create(null),
@@ -35,6 +46,14 @@ export function createMessageStore() {
   const evictedIds = new Set<string>();
   return {
     store,
+    setShowBigFish(showBigFish: boolean) {
+      const state = store.getState();
+      if (state.showBigFish === showBigFish) return;
+      store.setState({
+        showBigFish,
+        ...projectMessages(state.ids, state.messages, { ...state, showBigFish }),
+      });
+    },
     setBlockedSenders(ids: readonly string[]) {
       const state = store.getState();
       const blockedSenders = new Set(ids);

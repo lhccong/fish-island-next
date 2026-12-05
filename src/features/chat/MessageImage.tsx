@@ -2,8 +2,10 @@ import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronsUp } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
+import { useImageRecovery } from '@/shared/ui/ImageViewer';
 import styles from './MessageMedia.module.css';
 import ImagePreview from './ChatImagePreview';
+import { recoverChatImage } from './legacy-image';
 import { useChatRealtime } from './realtime-context';
 
 export function MessageImage({ url }: { url: string }) {
@@ -55,6 +57,7 @@ function DeferredMessageImage({ url }: { url: string }) {
 function LoadedMessageImage({ url, onCollapse }: { url: string; onCollapse?: () => void }) {
   const { imageGeometry } = useChatRealtime();
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const recovery = useImageRecovery(url, recoverChatImage, () => setState('error'));
   const [ratio, setRatio] = useState(() => imageGeometry.read(url));
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState(false);
@@ -91,7 +94,7 @@ function LoadedMessageImage({ url, onCollapse }: { url: string; onCollapse?: () 
           {state !== 'error' && (
             <img
               key={attempt}
-              src={url}
+              src={recovery.src}
               alt="聊天图片"
               width={320}
               height={240}
@@ -104,7 +107,7 @@ function LoadedMessageImage({ url, onCollapse }: { url: string; onCollapse?: () 
                 setRatio(imageGeometry.read(url));
                 setState('ready');
               }}
-              onError={() => setState('error')}
+              onError={recovery.onError}
             />
           )}
         </button>
@@ -119,6 +122,7 @@ function LoadedMessageImage({ url, onCollapse }: { url: string; onCollapse?: () 
             <Button
               variant="secondary"
               onClick={() => {
+                recovery.reset();
                 setAttempt((value) => value + 1);
                 setState('loading');
               }}
@@ -146,7 +150,12 @@ function LoadedMessageImage({ url, onCollapse }: { url: string; onCollapse?: () 
         )}
       </span>
       {preview && (
-        <ImagePreview url={url} onClose={() => setPreview(false)} returnFocusRef={trigger} />
+        <ImagePreview
+          url={url}
+          displayUrl={recovery.src}
+          onClose={() => setPreview(false)}
+          returnFocusRef={trigger}
+        />
       )}
     </>
   );

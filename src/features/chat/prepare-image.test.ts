@@ -3,8 +3,17 @@ import { prepareChatImage } from './prepare-image';
 
 afterEach(() => vi.unstubAllGlobals());
 const MiB = 1024 * 1024;
-const file = (size = 5 * MiB + 1) =>
-  new File([new Uint8Array(size)], 'image.jpg', { type: 'image/jpeg' });
+const headers = {
+  'image/jpeg': Uint8Array.of(0xff, 0xd8, 0xff),
+  'image/png': Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a),
+  'image/webp': Uint8Array.of(82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80),
+  'image/gif': new TextEncoder().encode('GIF89a'),
+};
+const file = (size = 5 * MiB + 1, type: keyof typeof headers = 'image/jpeg') => {
+  const bytes = new Uint8Array(size);
+  if (size) bytes.set(headers[type]);
+  return new File([bytes], 'original', { type, lastModified: 123 });
+};
 function canvasFixture(sizes: number[]) {
   const bitmap = { width: 2400, height: 1200, close: vi.fn() };
   const drawImage = vi.fn();
@@ -25,7 +34,7 @@ it('reduces resolution after quality attempts exceed the target budget', async (
   expect(drawImage).toHaveBeenLastCalledWith(bitmap, 0, 0, 1500, 750);
   expect(bitmap.close).toHaveBeenCalledOnce();
 });
-it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])(
+it.each(Object.keys(headers) as (keyof typeof headers)[])(
   'preserves %s originals through 5 MiB without decoding or using canvas',
   async (type) => {
     const decode = vi.fn();
@@ -33,13 +42,37 @@ it.each(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])(
     vi.stubGlobal('createImageBitmap', decode);
     vi.stubGlobal('document', { createElement });
     for (const size of [1000, 5 * MiB - 1, 5 * MiB]) {
-      const original = new File([new Uint8Array(size)], 'original', { type, lastModified: 123 });
+      const original = file(size, type);
       expect(await prepareChatImage(original, new AbortController().signal)).toBe(original);
     }
     expect(decode).not.toHaveBeenCalled();
     expect(createElement).not.toHaveBeenCalled();
   },
 );
+
+it.each(['image/jpeg', 'image/heic', ''])('converts HEIC bytes declared as %s', async (type) => {
+  const original = new File(
+    [Uint8Array.of(0, 0, 0, 24), 'ftypheic', Uint8Array.of(0, 0, 0, 0), 'heicmif1'],
+    'original.jpg',
+    { type },
+  );
+  const jpeg = Uint8Array.of(0xff, 0xd8, 0xff, 0xd9);
+  const terminate = vi.fn();
+  class DecoderWorker {
+    onmessage?: (event: { data: Blob }) => void;
+    terminate = terminate;
+    postMessage(input: Blob) {
+      expect(input).toBe(original);
+      this.onmessage?.({ data: new Blob([jpeg], { type: 'image/jpeg' }) });
+    }
+  }
+  vi.stubGlobal('Worker', DecoderWorker);
+  const converted = await prepareChatImage(original, new AbortController().signal);
+  expect(converted.name).toBe('original.jpg');
+  expect(converted.type).toBe('image/jpeg');
+  expect(new Uint8Array(await converted.arrayBuffer())).toEqual(jpeg);
+  expect(terminate).toHaveBeenCalledOnce();
+});
 it('validates small files and cancellation before returning the original', async () => {
   const signal = new AbortController().signal;
   await expect(prepareChatImage(file(0), signal)).rejects.toThrow('不能为空');

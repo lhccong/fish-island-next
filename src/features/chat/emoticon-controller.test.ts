@@ -58,7 +58,7 @@ it('does not save a local image if the account leaves before the upload complete
       }),
   );
   const controller = createEmoticonController(port, 'synthetic-owner', { upload });
-  const pending = controller.upload(new File(['gif'], 'sticker.gif', { type: 'image/gif' }));
+  const pending = controller.upload(new File(['GIF89a'], 'sticker.gif', { type: 'image/gif' }));
   await vi.waitFor(() => expect(upload).toHaveBeenCalledOnce());
   controller.dispose();
   finish('https://image.test/sticker.gif');

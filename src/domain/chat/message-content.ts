@@ -65,7 +65,7 @@ export function parseMessageContent(content: string): readonly MessageContentPar
   for (const match of content.matchAll(/\[(img|redpacket|luckybag)\]([\s\S]*?)\[\/\1\]/gi)) {
     const image = match[1]!.toLowerCase() === 'img';
     const value = match[2]!.trim();
-    const url = image ? chatImageUrl(value) : null;
+    const url = image ? chatImageUrl(value.replace(/^(https?)\\:/i, '$1:')) : null;
     if (image ? !url || images >= 12 : packets >= 12 || !/^[a-z0-9_-]{1,128}$/i.test(value))
       continue;
     if (match.index > position)

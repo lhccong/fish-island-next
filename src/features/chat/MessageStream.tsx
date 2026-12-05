@@ -15,6 +15,7 @@ import type { ChatPresentation } from './chat-presentation';
 import { useMessageLocation } from './use-message-location';
 import { useMessageViewport } from './use-message-viewport';
 import { useMessageScrollIntent } from './use-message-scroll-intent';
+import { isMessageHidden } from './message-store';
 import {
   captureReadingAnchor,
   readingAnchorOffset,
@@ -89,7 +90,7 @@ export function MessageStream({
         if (
           !followingRef.current &&
           !message.delivery &&
-          !controller.store.getState().blockedSenders.has(message.senderId)
+          !isMessageHidden(controller.store.getState(), message)
         )
           setNewMessageCount((count) => count + 1);
       }),

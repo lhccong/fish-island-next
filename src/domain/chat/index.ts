@@ -100,6 +100,8 @@ export interface ChatPreferencesPort {
   writeDeferImages(value: boolean): void;
   readHideBubbleDecorations(): boolean;
   writeHideBubbleDecorations(value: boolean): void;
+  readShowBigFish(): boolean;
+  writeShowBigFish(value: boolean): void;
   readShowAvatars(): boolean;
   writeShowAvatars(value: boolean): void;
   readGroupName(): string | null;

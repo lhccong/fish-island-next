@@ -1,6 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import { parseMessageContent, type ReceivedMessage } from '@/domain/chat';
 import type { ChatRealtimeController } from './realtime-controller';
+import { isMessageHidden } from './message-store';
 
 export function mentionsUser(message: ReceivedMessage, userId: string, name: string) {
   if (!name.trim() || message.poke || message.revoked || message.senderId === userId) return false;
@@ -50,11 +51,14 @@ export function createMessageNavigation(chat: ChatRealtimeController) {
       const state = chat.store.getState();
       const key = state.ids.find((key) => state.messages[key]?.id === id);
       if (key) {
-        if (state.blockedSenders.has(state.messages[key]!.senderId)) {
+        const message = state.messages[key]!;
+        if (isMessageHidden(state, message)) {
           store.setState({
             target: null,
             pending: null,
-            feedback: '该消息来自黑名单用户，无法定位',
+            feedback: state.blockedSenders.has(message.senderId)
+              ? '该消息来自黑名单用户，无法定位'
+              : '大肥鱼对话已隐藏，无法定位',
           });
           return;
         }
@@ -125,10 +129,7 @@ export function createMessageNavigation(chat: ChatRealtimeController) {
     },
     start(userId: string, name: string) {
       const unsubscribe = chat.subscribeIncoming((message) => {
-        if (
-          !chat.store.getState().blockedSenders.has(message.senderId) &&
-          mentionsUser(message, userId, name)
-        )
+        if (!isMessageHidden(chat.store.getState(), message) && mentionsUser(message, userId, name))
           store.setState((state) => ({
             mentions: state.mentions.includes(message.id)
               ? state.mentions
@@ -140,7 +141,7 @@ export function createMessageNavigation(chat: ChatRealtimeController) {
         if (!current.length) return;
         const valid = new Set(
           Object.values(state.messages)
-            .filter((message) => !message.revoked && !state.blockedSenders.has(message.senderId))
+            .filter((message) => !message.revoked && !isMessageHidden(state, message))
             .map((message) => message.id),
         );
         const mentions = current.filter((id) => valid.has(id));

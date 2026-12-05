@@ -14,6 +14,7 @@ import { createRedPacketCreation } from './red-packet-creation';
 import type { ChatRealtimeController } from './realtime-controller';
 import { ChatRealtimeContext } from './realtime-context';
 import { useAvatarPreference } from './use-avatar-preference';
+import { useBigFishPreference } from './use-big-fish-preference';
 import { useBubblePreference } from './use-bubble-preference';
 import { useImagePreference } from './use-image-preference';
 import type { BlacklistPort } from '@/domain/account-tools';
@@ -44,6 +45,7 @@ export function ChatRealtimeProvider({
 }) {
   const avatarPreference = useAvatarPreference(preferences);
   const bubblePreference = useBubblePreference(preferences);
+  const bigFishPreference = useBigFishPreference(preferences, controller);
   const luckyBags = useMemo(
     () => createLuckyBagController(luckyBagPort, userId),
     [luckyBagPort, userId],
@@ -119,6 +121,7 @@ export function ChatRealtimeProvider({
         userId,
         avatarPreference,
         bubblePreference,
+        bigFishPreference,
         imagePreference,
         imageGeometry: geometryScope.cache,
         draft,
