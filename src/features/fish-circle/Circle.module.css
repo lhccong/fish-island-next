@@ -152,7 +152,6 @@
 }
 .media[data-compact][data-count='2'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  --circle-image-ratio: 1.4;
 }
 .media[data-after-song='true'] {
   margin-block-start: 0;

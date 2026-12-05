@@ -31,7 +31,7 @@ export function MomentLikes({
   if (likers.length === 0) return null;
   return (
     <p className={styles.likes}>
-      <Heart size={13} aria-hidden="true" fill="currentColor" />
+      <Heart size={13} aria-hidden="true" fill={liked ? 'currentColor' : 'none'} />
       <span className={styles.likerNames}>
         {likers.map((liker, index) => {
           const separator = index < likers.length - 1 ? ',' : '';
