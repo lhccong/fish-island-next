@@ -30,6 +30,7 @@ export function GamesPage() {
             onStock={() => navigate('/game/stock')}
             onFarm={() => navigate('/game/farm')}
             onGomoku={() => navigate('/game/piece')}
+            onXiangqi={() => navigate('/game/chineseChess')}
             onDraw={() => navigate('/game/draw')}
             onLandlords={() => navigate('/game/landlords')}
             onUndercover={() => navigate('/game/undercover')}

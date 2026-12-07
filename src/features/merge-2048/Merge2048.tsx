@@ -16,7 +16,7 @@ const directionControls = [
 const scoreFormat = new Intl.NumberFormat('zh-CN');
 
 export function Merge2048({ session }: { session: Merge2048Session }) {
-  const { round, bestScore, notice, spawned, merged } = useSyncExternalStore(
+  const { round, bestScore, notice, motion } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
   );
@@ -63,8 +63,7 @@ export function Merge2048({ session }: { session: Merge2048Session }) {
           <Board
             board={round.board}
             moveNumber={round.moves}
-            spawned={spawned}
-            merged={merged}
+            motion={motion}
             boardRef={boardRef}
             hintId={hintId}
             onMove={move}

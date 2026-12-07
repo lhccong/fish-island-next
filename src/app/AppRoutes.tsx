@@ -152,6 +152,7 @@ export function AppRoutes() {
             <Route path="/rank/other" element={<AboutPage section="other" />} />
             <Route path="/discover/games" element={<GamesPage />} />
             <Route path="/game/2048" element={<PublicGamePage game="2048" />} />
+            <Route path="/game/chineseChess" element={<PublicGamePage game="xiangqi" />} />
             <Route path="/game/darkRoom" element={<PublicGamePage game="darkRoom" />} />
             <Route path="/game/undercover" element={<PublicGamePage game="undercover" />} />
             <Route path="/game/draw/:roomId?" element={<PublicGamePage game="draw" />} />

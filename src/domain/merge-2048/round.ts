@@ -9,6 +9,16 @@ export interface Round {
   goalAcknowledged: boolean;
 }
 
+interface TileSource {
+  index: number;
+  value: number;
+}
+
+export interface TurnMotion {
+  spawned: number;
+  arrivals: readonly { to: number; sources: readonly TileSource[] }[];
+}
+
 type Random = () => number;
 
 function spawn(board: number[], random: Random): number {
@@ -54,30 +64,38 @@ function lineIndex(direction: Direction, line: number, offset: number): number {
 export function moveRound(round: Round, direction: Direction, random: Random) {
   if (roundStatus(round) !== 'playing') return null;
   const board = Array<number>(boardSize ** 2).fill(0);
-  const merged: number[] = [];
+  const arrivals: TurnMotion['arrivals'][number][] = [];
   let score = round.score;
 
   for (let line = 0; line < boardSize; line++) {
     const positions = Array.from({ length: boardSize }, (_, offset) =>
       lineIndex(direction, line, offset),
     );
-    const values = positions.map((index) => round.board[index]!).filter((value) => value !== 0);
+    const sources = positions
+      .map((index) => ({ index, value: round.board[index]! }))
+      .filter(({ value }) => value !== 0);
     let output = 0;
-    for (let input = 0; input < values.length; input++) {
-      const index = positions[output++]!;
-      const value = values[input]!;
-      if (value === values[input + 1]) {
-        board[index] = value * 2;
+    for (let input = 0; input < sources.length; input++) {
+      const to = positions[output++]!;
+      const source = sources[input]!;
+      const next = sources[input + 1];
+      const { value } = source;
+      if (next && value === next.value) {
+        board[to] = value * 2;
         score += value * 2;
-        merged.push(index);
+        arrivals.push({ to, sources: [source, next] });
         input++;
       } else {
-        board[index] = value;
+        board[to] = value;
+        if (source.index !== to) arrivals.push({ to, sources: [source] });
       }
     }
   }
 
   if (board.every((value, index) => value === round.board[index])) return null;
   const spawned = spawn(board, random);
-  return { round: { ...round, board, score, moves: round.moves + 1 }, spawned, merged };
+  return {
+    round: { ...round, board, score, moves: round.moves + 1 },
+    motion: { spawned, arrivals },
+  };
 }

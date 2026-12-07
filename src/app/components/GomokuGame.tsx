@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { gomokuController, gomokuSocial } from '@/app/config/gomoku';
+import { gomokuController } from '@/app/config/gomoku';
+import { publicGameChat } from '@/app/config/public-game-chat';
 import { chatRealtime } from '@/app/config/chat';
 import { GomokuWorkspace } from '@/features/gomoku';
 import { useAuth } from '@/features/auth';
@@ -25,7 +26,7 @@ export function GomokuGame() {
       controller={gomokuController}
       user={session.user}
       profiles={accountTools}
-      social={gomokuSocial}
+      social={publicGameChat}
       initialRoom={room}
       initialIntent={mode === 'spectator' ? 'watch' : mode === 'join' ? 'join' : 'enter'}
       renderInvitation={renderInvitation}

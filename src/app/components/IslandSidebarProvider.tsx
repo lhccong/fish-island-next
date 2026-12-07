@@ -12,6 +12,7 @@ import { chatEmoticons } from '@/app/config/chat';
 import { IslandSidebarContext } from './island-sidebar-context';
 import { useAppearanceStore } from '@/features/appearance';
 import { CircleMusicBridge } from './CircleMusicBridge';
+import { CircleShareBridge } from './CircleShareBridge';
 
 export function IslandSidebarProvider({ user, children }: { user: AuthUser; children: ReactNode }) {
   const [tab, setTab] = useState<'notebook' | 'circle'>('circle');
@@ -53,20 +54,24 @@ export function IslandSidebarProvider({ user, children }: { user: AuthUser; chil
         activate: () => setVisited(true),
       }}
     >
-      <CircleUserCardProvider value={openUserCard}>
-        <CircleMusicBridge>
-          <CommentEmoticonsProvider value={chatEmoticons}>
-            <IslandCircleProvider
-              user={user}
-              service={fishCircleService}
-              active={visited}
-              onViewUser={(id) => navigate(`/moments/fish-circle?userId=${encodeURIComponent(id)}`)}
-            >
-              {children}
-            </IslandCircleProvider>
-          </CommentEmoticonsProvider>
-        </CircleMusicBridge>
-      </CircleUserCardProvider>
+      <CircleShareBridge>
+        <CircleUserCardProvider value={openUserCard}>
+          <CircleMusicBridge>
+            <CommentEmoticonsProvider value={chatEmoticons}>
+              <IslandCircleProvider
+                user={user}
+                service={fishCircleService}
+                active={visited}
+                onViewUser={(id) =>
+                  navigate(`/moments/fish-circle?userId=${encodeURIComponent(id)}`)
+                }
+              >
+                {children}
+              </IslandCircleProvider>
+            </CommentEmoticonsProvider>
+          </CircleMusicBridge>
+        </CircleUserCardProvider>
+      </CircleShareBridge>
     </IslandSidebarContext.Provider>
   );
 }

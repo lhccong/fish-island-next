@@ -8,6 +8,8 @@ import { CircleAvatar } from './CircleAvatar';
 import styles from './Circle.module.css';
 interface Props {
   initialUserId?: string;
+  sharedMomentId?: string;
+  onCloseSharedMoment?: () => void;
   user: AuthUser;
   service: FishCirclePort;
   onExit: () => void;
@@ -29,6 +31,8 @@ export function FishCircleWorkspace({
   onExit,
   reminderActions,
   initialUserId = '',
+  sharedMomentId = '',
+  onCloseSharedMoment,
 }: Props) {
   const [view, setView] = useState({ id: initialUserId, name: initialUserId ? '岛友' : '' });
   return (
@@ -40,7 +44,11 @@ export function FishCircleWorkspace({
       reminderActions={reminderActions}
       userId={view.id}
       name={view.name}
-      onViewUser={(id, name) => setView({ id, name })}
+      sharedMoment={{ id: sharedMomentId, close: onCloseSharedMoment }}
+      onViewUser={(id, name) => {
+        if (sharedMomentId) onCloseSharedMoment?.();
+        setView({ id, name });
+      }}
       renderLayout={({ header, content, contentScroll }) =>
         renderLayout({
           sidebar: renderDiscoveryNavigation(
@@ -49,7 +57,10 @@ export function FishCircleWorkspace({
               type="button"
               aria-label="全部动态"
               aria-pressed={!view.id}
-              onClick={() => setView({ id: '', name: '' })}
+              onClick={() => {
+                if (sharedMomentId) onCloseSharedMoment?.();
+                setView({ id: '', name: '' });
+              }}
             >
               <Aperture size={19} aria-hidden="true" />
               <span>朋友圈</span>

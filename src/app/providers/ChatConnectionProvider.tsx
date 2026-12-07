@@ -8,6 +8,7 @@ import {
   RemarksProvider,
   ChatWindowProvider,
   ChatReportProvider,
+  ChatImageOcrProvider,
   ChatBlacklistProvider,
 } from '@/features/chat';
 import { ChatUserCards } from '@/app/components/ChatUserCards';
@@ -20,6 +21,7 @@ import {
   chatLuckyBags,
   chatEmoticons,
   chatImageUpload,
+  chatImageOcr,
   chatReport,
   chatTitleCatalog,
 } from '@/app/config/chat';
@@ -53,22 +55,24 @@ export function ChatConnectionProvider({ children }: { children: ReactNode }) {
       imageUploadPort={chatImageUpload}
     >
       <ChatReportProvider key={userId} port={chatReport}>
-        <ChatBlacklistProvider>
-          <RemarksProvider key={userId} port={chatRemarks} userId={userId}>
-            <ChatTitleCatalogProvider port={chatTitleCatalog} userId={userId}>
-              <ChatUserCards user={session.status === 'authenticated' ? session.user : undefined}>
-                <ChatWindowProvider
-                  key={userId}
-                  suspended={location.pathname === '/user/login'}
-                  onOpen={() => void navigate('/')}
-                  onRestore={() => void navigate('/chat')}
-                >
-                  <MusicSession>{children}</MusicSession>
-                </ChatWindowProvider>
-              </ChatUserCards>
-            </ChatTitleCatalogProvider>
-          </RemarksProvider>
-        </ChatBlacklistProvider>
+        <ChatImageOcrProvider port={chatImageOcr}>
+          <ChatBlacklistProvider>
+            <RemarksProvider key={userId} port={chatRemarks} userId={userId}>
+              <ChatTitleCatalogProvider port={chatTitleCatalog} userId={userId}>
+                <ChatUserCards user={session.status === 'authenticated' ? session.user : undefined}>
+                  <ChatWindowProvider
+                    key={userId}
+                    suspended={location.pathname === '/user/login'}
+                    onOpen={() => void navigate('/')}
+                    onRestore={() => void navigate('/chat')}
+                  >
+                    <MusicSession>{children}</MusicSession>
+                  </ChatWindowProvider>
+                </ChatUserCards>
+              </ChatTitleCatalogProvider>
+            </RemarksProvider>
+          </ChatBlacklistProvider>
+        </ChatImageOcrProvider>
       </ChatReportProvider>
     </ChatRealtimeProvider>
   );

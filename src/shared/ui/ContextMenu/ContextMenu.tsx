@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type RefObject } from 'react';
+import { useRef, useState, type ReactElement, type RefObject } from 'react';
 import * as Context from '@radix-ui/react-context-menu';
 import type { DropdownMenuItem } from '@/shared/ui/DropdownMenu';
 import styles from './ContextMenu.module.css';
@@ -21,17 +21,28 @@ export function ContextMenu({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const touchTrigger = useRef<HTMLElement | null>(null);
   return (
     <Context.Root open={open && !disabled} onOpenChange={setOpen} modal={false}>
       <Context.Trigger
         asChild
         disabled={disabled}
+        onPointerDown={(event) => {
+          touchTrigger.current = event.pointerType === 'touch' ? event.currentTarget : null;
+        }}
         onKeyDown={(event) => {
-          if (disabled || (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')))
+          const { currentTarget, target } = event;
+          if (
+            disabled ||
+            !(target instanceof Node) ||
+            !currentTarget.contains(target) ||
+            (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10'))
+          )
             return;
           event.preventDefault();
-          const box = event.currentTarget.getBoundingClientRect();
-          event.currentTarget.dispatchEvent(
+          touchTrigger.current = null;
+          const box = currentTarget.getBoundingClientRect();
+          target.dispatchEvent(
             new MouseEvent('contextmenu', {
               bubbles: true,
               cancelable: true,
@@ -49,7 +60,13 @@ export function ContextMenu({
           aria-label={label}
           collisionPadding={8}
           hideWhenDetached
+          onFocusOutside={(event) => {
+            // Releasing a long press can focus the image button that opened the menu.
+            if (event.target instanceof Node && touchTrigger.current?.contains(event.target))
+              event.preventDefault();
+          }}
           onCloseAutoFocus={(event) => {
+            touchTrigger.current = null;
             if (onCloseFocus) {
               event.preventDefault();
               onCloseFocus();

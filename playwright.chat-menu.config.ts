@@ -7,6 +7,7 @@ export default defineConfig({
   testMatch: [
     'chat-blacklist.spec.ts',
     'chat-menu.spec.ts',
+    'chat-image-ocr.spec.ts',
     'chat-history.spec.ts',
     'chat-media.spec.ts',
     'chat-realtime.spec.ts',

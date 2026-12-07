@@ -1,0 +1,61 @@
+.dialog {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dialog > h2 {
+  margin: 0 0 var(--space-3);
+  padding-inline-end: 32px;
+  font-size: 1.125rem;
+}
+.scroll {
+  height: min(320px, 48dvh);
+  flex-shrink: 1;
+}
+.result,
+.feedback {
+  margin: 0;
+  padding: 4px 4px 8px;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.result {
+  color: var(--color-text);
+  white-space: pre-wrap;
+  user-select: text;
+}
+.feedback {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  text-align: center;
+  color: var(--color-muted);
+}
+.feedback[role='alert'] {
+  color: var(--color-danger);
+}
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.actions:has(button) {
+  margin-top: var(--space-3);
+}
+.actions button {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .dialog {
+    padding: var(--space-5) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  }
+  .result {
+    font-size: 1rem;
+  }
+}

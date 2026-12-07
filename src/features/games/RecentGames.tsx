@@ -8,11 +8,21 @@ import {
   Spade,
   Flame,
   Layers2,
+  Crown,
 } from 'lucide-react';
 import styles from './GameCatalog.module.css';
 
 export type CatalogGame =
-  'farm' | 'life' | 'stock' | 'gomoku' | 'undercover' | 'draw' | 'landlords' | 'dark-room' | '2048';
+  | 'farm'
+  | 'life'
+  | 'stock'
+  | 'gomoku'
+  | 'xiangqi'
+  | 'undercover'
+  | 'draw'
+  | 'landlords'
+  | 'dark-room'
+  | '2048';
 const catalogGames = [
   '2048',
   'farm',
@@ -20,6 +30,7 @@ const catalogGames = [
   'dark-room',
   'stock',
   'gomoku',
+  'xiangqi',
   'undercover',
   'draw',
   'landlords',
@@ -50,6 +61,7 @@ export function RecentGames({
                 'dark-room': Flame,
                 stock: ChartCandlestick,
                 gomoku: Grid3X3,
+                xiangqi: Crown,
                 undercover: ScanFace,
                 draw: Pencil,
                 landlords: Spade,
@@ -73,6 +85,7 @@ export function RecentGames({
                         'dark-room': '小黑屋模拟器',
                         stock: '摸鱼股市',
                         gomoku: '五子棋',
+                        xiangqi: '中国象棋',
                         undercover: '谁是卧底',
                         draw: '你画我猜',
                         landlords: '斗地主',

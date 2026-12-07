@@ -4,14 +4,15 @@ import {
   startRound,
   type Direction,
   type Merge2048Storage,
+  type Round,
   type SavedGame,
   type StorageNotice,
+  type TurnMotion,
 } from '@/domain/merge-2048';
 
 interface GameSnapshot extends SavedGame {
   notice: StorageNotice;
-  spawned?: number;
-  merged: readonly number[];
+  motion: TurnMotion | null;
 }
 
 export function create2048Session(storage: Merge2048Storage, random = Math.random) {
@@ -20,13 +21,13 @@ export function create2048Session(storage: Merge2048Storage, random = Math.rando
     round: saved?.round ?? startRound(random),
     bestScore: Math.max(bestScore, saved?.bestScore ?? 0),
     notice,
-    merged: [],
+    motion: null,
   };
   const listeners = new Set<() => void>();
 
-  const commit = (game: Pick<GameSnapshot, 'round' | 'spawned' | 'merged'>) => {
-    const next = { round: game.round, bestScore: Math.max(game.round.score, snapshot.bestScore) };
-    snapshot = { ...game, ...next, notice: storage.save(next) };
+  const commit = (round: Round, motion: TurnMotion | null = null) => {
+    const next = { round, bestScore: Math.max(round.score, snapshot.bestScore) };
+    snapshot = { ...next, motion, notice: storage.save(next) };
     listeners.forEach((listener) => listener());
   };
 
@@ -40,14 +41,14 @@ export function create2048Session(storage: Merge2048Storage, random = Math.rando
     },
     move(direction: Direction) {
       const result = moveRound(snapshot.round, direction, random);
-      if (result) commit(result);
+      if (result) commit(result.round, result.motion);
     },
     restart() {
-      commit({ round: startRound(random), merged: [] });
+      commit(startRound(random));
     },
     continuePlaying() {
       if (roundStatus(snapshot.round) === 'goal') {
-        commit({ round: { ...snapshot.round, goalAcknowledged: true }, merged: [] });
+        commit({ ...snapshot.round, goalAcknowledged: true });
       }
     },
   };

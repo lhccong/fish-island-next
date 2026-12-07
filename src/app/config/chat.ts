@@ -13,12 +13,14 @@ import {
   createChatEmoticons,
   createCachedChatEmoticons,
   createChatImageUpload,
+  createChatImageOcr,
 } from '@/infrastructure/chat';
 import { createChatRealtimeController } from '@/features/chat';
 import { createBrowserSessionVault } from '@/infrastructure/auth';
 import { authController } from '@/app/config/auth';
 import { apiBaseUrl } from '@/app/config/api';
 import { gameRealtime } from '@/app/config/game-realtime';
+import { xiangqiRealtime } from '@/app/config/xiangqi-realtime';
 import { drawChannel } from '@/app/config/draw';
 import { landlordsChannel } from '@/app/config/landlords';
 import { undercoverChannel } from '@/app/config/undercover';
@@ -48,6 +50,13 @@ export const chatRemarks = createChatRemarks(
   },
 );
 export const chatImageUpload = createChatImageUpload(
+  apiBaseUrl,
+  () => vault.read(),
+  () => {
+    void authController.restore(true);
+  },
+);
+export const chatImageOcr = createChatImageOcr(
   apiBaseUrl,
   () => vault.read(),
   () => {
@@ -100,12 +109,14 @@ export const chatRealtime = createChatRealtimeController(
       receive(raw) {
         broadcastChannel.receive(raw);
         gameRealtime.receive(raw);
+        xiangqiRealtime.receive(raw);
         undercoverChannel.receive(raw);
         drawChannel.receive(raw);
         landlordsChannel.receive(raw);
       },
       connection(state, send) {
         gameRealtime.connection(state, send);
+        xiangqiRealtime.connection(state === 'connected', send);
         undercoverChannel.connection(state, send);
         landlordsChannel.connection(state, send);
         drawChannel.connection(state);

@@ -1,0 +1,19 @@
+.icon {
+  flex: 0 0 auto;
+  inline-size: 44px;
+  block-size: 44px;
+  padding-inline: 0;
+}
+
+.icon[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.icon[data-presentation='inline'] {
+  color: var(--color-muted);
+}
+
+.icon[data-presentation='inline']:hover:not([aria-disabled='true']) {
+  color: var(--color-accent-text);
+}

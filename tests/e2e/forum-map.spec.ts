@@ -195,6 +195,11 @@ for (const width of [1920, 375, 390]) {
           await activate(marker);
           const preview = page.getByRole('region', { name: '帖子预览', exact: true });
           await expect(preview.getByRole('heading', { name: '岛上的第 1 个话题' })).toBeVisible();
+          const share = preview.getByRole('button', { name: '分享到聊天室', exact: true });
+          await expect(share).toBeVisible();
+          const shareBox = (await share.boundingBox())!;
+          expect(shareBox.width).toBeGreaterThanOrEqual(44);
+          expect(shareBox.height).toBeGreaterThanOrEqual(44);
           await expect(
             preview.getByText('这是一条用于验证论坛布局和真实交互的合成内容。'),
           ).toBeVisible();

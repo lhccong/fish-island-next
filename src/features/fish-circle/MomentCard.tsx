@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { Heart, MessageCircle, MapPin, Pin } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import type { FishCirclePort, Moment, MomentAction } from '@/domain/fish-circle';
@@ -16,6 +16,7 @@ import { MomentText } from './MomentText';
 import { MomentMusic } from './MomentMusic';
 import { MomentLikes } from './MomentLikes';
 import { CircleUserName } from './CircleUserName';
+import { CircleShareContext } from './circle-share-context';
 import type { IslandMomentOverride } from './island-circle-context';
 interface Props {
   moment: Moment;
@@ -44,6 +45,7 @@ export function MomentCard({
   onCommentDelta,
 }: Props) {
   const [localLikes, setLikes] = useState({ liked: moment.liked, count: moment.likes });
+  const renderShare = useContext(CircleShareContext);
   const likes =
     variant === 'island' && onLikeChange
       ? { liked: override?.liked ?? moment.liked, count: override?.likes ?? moment.likes }
@@ -164,6 +166,7 @@ export function MomentCard({
                 <MessageCircle size={16} aria-hidden="true" />
                 <span>{commentCount}</span>
               </button>
+              {moment.visibility === 0 && renderShare(moment)}
               <MomentMenu
                 triggerRef={moreRef}
                 owner={owner}

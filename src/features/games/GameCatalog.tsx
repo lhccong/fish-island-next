@@ -7,6 +7,7 @@ import { DrawEntry } from './DrawEntry';
 import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
 import { Merge2048Entry } from './Merge2048Entry';
+import { XiangqiEntry } from './XiangqiEntry';
 export function GameCatalog({
   onPlay,
   onMerge2048,
@@ -14,6 +15,7 @@ export function GameCatalog({
   onStock,
   onFarm,
   onGomoku,
+  onXiangqi,
   onUndercover,
   onDraw,
   onLandlords,
@@ -25,6 +27,7 @@ export function GameCatalog({
   onStock: () => void;
   onFarm: () => void;
   onGomoku: () => void;
+  onXiangqi: () => void;
   onUndercover: () => void;
   onDraw: () => void;
   onLandlords: () => void;
@@ -45,6 +48,7 @@ export function GameCatalog({
       'dark-room': read('dark-room'),
       stock: read('stock'),
       gomoku: read('gomoku'),
+      xiangqi: read('xiangqi'),
       undercover: read('undercover'),
       draw: read('draw'),
       landlords: read('landlords'),
@@ -67,6 +71,7 @@ export function GameCatalog({
       'dark-room': onDarkRoom,
       stock: onStock,
       gomoku: onGomoku,
+      xiangqi: onXiangqi,
       undercover: onUndercover,
       draw: onDraw,
       landlords: onLandlords,
@@ -88,6 +93,7 @@ export function GameCatalog({
           <span>发现另一种可能</span>
         </div>
         <div className={styles.cards}>
+          <XiangqiEntry onPlay={() => playGame('xiangqi')} onWindow={() => openWindow('xiangqi')} />
           <Merge2048Entry onPlay={() => playGame('2048')} onWindow={() => openWindow('2048')} />
           <div className={styles.entry}>
             <button

@@ -244,7 +244,8 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.row[data-self='true'] .bubble:not([data-bubble-style], [data-image-only='true']) {
+.row[data-self='true']
+  .bubble:not([data-bubble-style], [data-image-only='true'], [data-content-share='true']) {
   background: var(--color-message-outgoing);
 }
 .bubble[data-bubble-style] {
@@ -264,7 +265,7 @@
 :global([data-chat-decoration='island'])
   .bubble:not([data-bubble-style]):not([data-image-only='true']):not(
     [data-red-packet-content='true']
-  ):not([data-music-only='true']):not([data-revoked='true']) {
+  ):not([data-music-only='true']):not([data-content-share='true']):not([data-revoked='true']) {
   --color-muted: var(--color-pixel-muted);
   --color-border: var(--color-pixel-border);
   color: var(--color-pixel-ink);
@@ -285,7 +286,7 @@
   .row[data-self='true']
   .bubble:not([data-bubble-style]):not([data-image-only='true']):not(
     [data-red-packet-content='true']
-  ):not([data-music-only='true']):not([data-revoked='true']) {
+  ):not([data-music-only='true']):not([data-content-share='true']):not([data-revoked='true']) {
   border-color: var(--color-accent-text);
   background-color: var(--color-pixel-paper-inset);
 }
@@ -299,6 +300,11 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+.row .bubble[data-content-share='true'] {
+  --chat-bubble-padding: 4px;
+  padding: 4px;
+  background: transparent;
 }
 .row[data-self='true'] .bubble[data-image-only='true'] {
   --chat-image-position: right center;
@@ -690,7 +696,7 @@
 :global([data-chat-decoration='classic'])
   .bubble:not([data-bubble-style]):not([data-image-only='true']):not(
     [data-red-packet-content='true']
-  ):not([data-revoked='true']) {
+  ):not([data-content-share='true']):not([data-revoked='true']) {
   border-radius: 14px;
   box-shadow: 0 1px 4px color-mix(in srgb, var(--color-text) 6%, transparent);
 }

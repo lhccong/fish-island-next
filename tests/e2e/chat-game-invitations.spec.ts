@@ -25,13 +25,13 @@ for (const skin of builtinSkins)
       );
       const button = page.getByRole('button', { name: '进入谁是卧底房间 spy_5', exact: true });
       await expect(button).toBeVisible();
-      await expect(page.getByText('中国象棋暂未接入', { exact: true })).toBeVisible();
       await expect(page.getByText('[invite/unknown]6[/invite]', { exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: '观战五子棋房间 Room-1' })).toBeDisabled();
       for (const name of [
         '加入五子棋房间 Room-1',
         '进入你画我猜房间 draw_2',
         '进入斗地主房间 table_3',
+        '加入中国象棋房间 4',
       ]) {
         const entry = page.getByRole('button', { name, exact: true });
         await entry.scrollIntoViewIfNeeded();

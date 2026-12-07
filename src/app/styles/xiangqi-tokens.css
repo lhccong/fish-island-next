@@ -1,0 +1,21 @@
+:root {
+  --color-xiangqi-board: #ecdbb8;
+  --color-xiangqi-line: #927449;
+  --color-xiangqi-ink: #5e4729;
+  --color-xiangqi-piece: #fff1d3;
+  --color-xiangqi-red: #982c26;
+  --color-xiangqi-black: #2d2821;
+  --color-xiangqi-shadow: #4732134d;
+  --color-xiangqi-last: #80582832;
+}
+
+[data-color-mode='dark'] {
+  --color-xiangqi-board: #3d3226;
+  --color-xiangqi-line: #a58862;
+  --color-xiangqi-ink: #e1c49a;
+  --color-xiangqi-piece: #ebd6b3;
+  --color-xiangqi-red: #8b251e;
+  --color-xiangqi-black: #29221a;
+  --color-xiangqi-shadow: #17100bb3;
+  --color-xiangqi-last: #e1bb7650;
+}

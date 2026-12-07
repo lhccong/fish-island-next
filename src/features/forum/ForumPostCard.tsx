@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { MessageSquare, ThumbsUp, Eye } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import type { ForumPort, ForumPost } from '@/domain/forum';
 import { SourceAvatar } from '@/shared/ui/SourceAvatar';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ForumPostMenu } from './ForumPostMenu';
+import { ForumShareContext } from './forum-share-context';
 import { useOperation } from './use-operation';
 import styles from './Forum.module.css';
 export function ForumPostCard({
@@ -25,6 +26,7 @@ export function ForumPostCard({
   onDeleted: () => void;
 }) {
   const [post, setPost] = useState(initial);
+  const renderShare = useContext(ForumShareContext);
   const operation = useOperation();
   return (
     <article className={styles.post} data-post-id={post.id}>
@@ -74,6 +76,7 @@ export function ForumPostCard({
           <MessageSquare size={14} aria-hidden="true" />
           评论 {post.comments}
         </button>
+        {renderShare(post, 'inline')}
         <ForumPostMenu
           post={post}
           user={user}

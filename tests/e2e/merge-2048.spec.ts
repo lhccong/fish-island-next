@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
+import { observeTileAnimation, swipe } from './merge-2048-motion';
 import { assertTilePalette } from './merge-2048-palette';
 
 const gameKey = 'fish-island:2048';
@@ -27,7 +28,7 @@ const window2048 = (page: Page) => page.getByRole('dialog', { name: '2048', exac
 const launcher = (page: Page) =>
   page.getByRole('button', { name: '独立窗口打开2048', exact: true });
 
-test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' });
 
 async function writeSave(page: Page, values: number[], version = 2) {
   await page.evaluate(
@@ -57,26 +58,6 @@ function savedRound(page: Page) {
         })
       : null;
   }, gameKey);
-}
-
-async function swipe(page: Page, x: number, y: number, dx: number, dy: number) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x, y }],
-  });
-  await cdp.send('Input.dispatchTouchEvent', {
-    type: 'touchMove',
-    touchPoints: [{ x: x + dx / 2, y: y + dy / 2 }],
-  });
-  await cdp.send('Input.dispatchTouchEvent', {
-    type: 'touchMove',
-    touchPoints: [{ x: x + dx, y: y + dy }],
-  });
-  // Complete the drag before releasing so the next tap is a separate gesture.
-  await page.waitForTimeout(120);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
 }
 
 async function swipeLeft(page: Page, target: Locator) {
@@ -195,11 +176,17 @@ for (const skin of builtinSkins)
               );
             }),
           ).toBe(true);
+          const motion = await observeTileAnimation(board(window));
           if (mobile) await swipeLeft(page, board(window));
           else await board(window).press('ArrowLeft');
           const snapshot = await savedRound(page);
           expect(snapshot).toMatchObject({ moves: 2, score: 4 });
           expect(snapshot?.board.slice(0, 2)).toEqual([4, 4]);
+          await motion.assertLeftMove();
+          await page.emulateMedia({ reducedMotion: 'reduce' });
+          await expect
+            .poll(() => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
+            .toBe(true);
           await assertWindowScroll(page, window, width, height);
           const minimize = window.getByRole('button', { name: '收起游戏窗口' });
           if (mobile) await minimize.tap();
@@ -210,6 +197,7 @@ for (const skin of builtinSkins)
           if (mobile) await resume.tap();
           else await resume.press('Enter');
           await expect(board(window)).toBeVisible();
+          await motion.assertNoMoreAnimations();
           expect(await savedRound(page)).toEqual(snapshot);
           const close = window.getByRole('button', { name: '关闭游戏窗口' });
           if (mobile) await close.tap();
@@ -263,7 +251,8 @@ for (const skin of builtinSkins)
           await expect(page.getByRole('link', { name: '返回游戏' })).toBeVisible();
           expect(await savedRound(page)).toEqual(afterRight);
           if (width === 1440 && skin.id === 'moyu-island' && mode === 'light') {
-            const tiles = await board(page).getByRole('listitem').allTextContents();
+            const cellDescriptions = board(page).getByText(/^第 \d+ 行第 \d+ 列，/);
+            const tiles = await cellDescriptions.allTextContents();
             await page.getByRole('button', { name: '切换主题', exact: true }).click();
             const picker = page.getByRole('dialog', { name: '主题模式' });
             await picker.getByRole('button', { name: 'WPS 表格' }).click();
@@ -271,7 +260,7 @@ for (const skin of builtinSkins)
             await expect(root).toHaveAttribute('data-skin', 'wps');
             await expect(root).toHaveAttribute('data-color-mode', 'dark');
             await picker.getByRole('button', { name: '关闭', exact: true }).click();
-            expect(await board(page).getByRole('listitem').allTextContents()).toEqual(tiles);
+            expect(await cellDescriptions.allTextContents()).toEqual(tiles);
             expect(await savedRound(page)).toEqual(afterRight);
           }
 
@@ -288,6 +277,8 @@ for (const skin of builtinSkins)
           await expect(right).toBeDisabled();
           const goalTile = board(page).locator('[data-level="11"]');
           await expect(goalTile).toHaveText('2048');
+          await expect(goalTile).toHaveCSS('animation-name', 'none');
+          await expect(board(page).locator('[data-effect]')).toHaveCount(0);
           await assertTilePalette(goalTile, 1);
           const continuePlay = page.getByRole('button', { name: '继续挑战' });
           if (mobile) await continuePlay.tap();

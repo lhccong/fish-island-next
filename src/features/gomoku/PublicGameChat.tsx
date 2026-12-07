@@ -1,6 +1,7 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GomokuSocialPort, PublicGameMessage } from '@/domain/gomoku';
+import { parseInvitationText } from '@/domain/chat';
 import { Button } from '@/shared/ui/Button';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import styles from './Gomoku.module.css';
@@ -8,9 +9,11 @@ import styles from './Gomoku.module.css';
 export function PublicGameChat({
   port,
   renderInvitation,
+  game = 'chess',
 }: {
   port: GomokuSocialPort;
   renderInvitation: (roomId: string) => ReactNode;
+  game?: 'chess' | 'chineseChess';
 }) {
   const [messages, setMessages] = useState<PublicGameMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -70,13 +73,15 @@ export function PublicGameChat({
           {messages.length ? (
             <ul>
               {messages.map((message) => {
-                const invite = /^\[invite\/chess\]([a-z0-9_-]{1,64})\[\/invite\]$/i.exec(
-                  message.content,
-                );
+                const parts = parseInvitationText(message.content);
+                const invite =
+                  parts.length === 1 && parts[0]?.kind === 'invitation' && parts[0].game === game
+                    ? parts[0]
+                    : null;
                 return (
                   <li key={message.id}>
                     <strong>{message.sender}</strong>
-                    {invite ? renderInvitation(invite[1]!) : message.content}
+                    {invite ? renderInvitation(invite.roomId) : message.content}
                   </li>
                 );
               })}

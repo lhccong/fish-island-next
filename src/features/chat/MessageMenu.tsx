@@ -1,4 +1,12 @@
-import { useRef, type ReactElement, type RefObject } from 'react';
+import {
+  cloneElement,
+  useContext,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import {
   MapPin,
   Pencil,
@@ -11,25 +19,23 @@ import {
   Ban,
   Flag,
   Hand,
+  ScanText,
 } from 'lucide-react';
 import { useChatReport } from './report-context';
-import {
-  hasRewardMessageContent,
-  messageClipboardText,
-  parseMessageContent,
-  type ReceivedMessage,
-} from '@/domain/chat';
+import { messageClipboardText, type MessageContentPart, type ReceivedMessage } from '@/domain/chat';
 import { useChatRealtime } from './realtime-context';
 import { useRemarks } from './remarks-context';
 import { ContextMenu } from '@/shared/ui/ContextMenu';
 import { MessageActionBar, type MessageAction } from './MessageActionBar';
 import { useBlacklistConfirmation } from './blacklist-confirmation-context';
+import { ChatImageOcrContext } from './image-ocr-context';
 
 interface Props {
   message: ReceivedMessage;
+  parts: readonly MessageContentPart[];
   self: boolean;
   presentation: 'context' | 'button';
-  children?: ReactElement;
+  children?: ReactElement<HTMLAttributes<HTMLElement>>;
   connected: boolean;
   status: 'pending' | 'error' | undefined;
   onRevoke: () => void;
@@ -37,6 +43,7 @@ interface Props {
 }
 export function MessageMenu({
   message,
+  parts,
   self,
   presentation,
   children,
@@ -49,7 +56,20 @@ export function MessageMenu({
   const remarks = useRemarks();
   const report = useChatReport();
   const confirmBlacklist = useBlacklistConfirmation();
-  const reward = !message.bigFish && hasRewardMessageContent(message.content);
+  const extractImageText = useContext(ChatImageOcrContext);
+  const [pointedImage, setPointedImage] = useState<string | null>(null);
+  const images = parts.filter((part) => part.kind === 'image');
+  const selectedImage = images.find((image) => image.url === pointedImage);
+  const ocrImages = selectedImage ? [selectedImage] : images;
+  const reward = parts.some((part) => part.kind === 'red-packet' || part.kind === 'lucky-bag');
+  const trackImage = (target: EventTarget) => {
+    if (images.length < 2) return;
+    setPointedImage(
+      target instanceof Element
+        ? (target.closest<HTMLElement>('[data-chat-image-url]')?.dataset.chatImageUrl ?? null)
+        : null,
+    );
+  };
   const nextFocus = useRef<'draft' | 'dialog' | null>(null);
   const closeFocus = () => {
     const destination = nextFocus.current;
@@ -128,15 +148,22 @@ export function MessageMenu({
           },
         ]
       : []),
-    ...(message.bigFish ? [] : parseMessageContent(message.content))
-      .filter((part) => part.kind === 'image')
-      .map((part, index, images) => ({
-        label: images.length === 1 ? '添加表情包' : `添加表情包（图片 ${index + 1}）`,
-        icon: <ImagePlus size={16} aria-hidden="true" />,
-        onSelect: () => {
-          void emoticons.add(part.url);
-        },
-      })),
+    ...ocrImages.map((part, index) => ({
+      label: ocrImages.length === 1 ? '提取图中文字' : `提取图中文字（图片 ${index + 1}）`,
+      icon: <ScanText size={16} aria-hidden="true" />,
+      disabled: !user,
+      onSelect: () => {
+        nextFocus.current = 'dialog';
+        extractImageText({ url: part.url, returnFocusRef });
+      },
+    })),
+    ...images.map((part, index) => ({
+      label: images.length === 1 ? '添加表情包' : `添加表情包（图片 ${index + 1}）`,
+      icon: <ImagePlus size={16} aria-hidden="true" />,
+      onSelect: () => {
+        void emoticons.add(part.url);
+      },
+    })),
     ...(!reward
       ? [
           {
@@ -195,7 +222,12 @@ export function MessageMenu({
         returnFocusRef={returnFocusRef}
         onCloseFocus={closeFocus}
       >
-        {children}
+        {cloneElement(children, {
+          onContextMenu: (event) => trackImage(event.target),
+          onPointerDown: (event) => {
+            if (event.pointerType === 'touch') trackImage(event.target);
+          },
+        })}
       </ContextMenu>
     );
   if (message.revoked) return null;

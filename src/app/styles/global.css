@@ -1,5 +1,6 @@
 @import './excel-tokens.css';
 @import './merge-2048-tokens.css';
+@import './xiangqi-tokens.css';
 
 :root {
   font-size: calc(100% * var(--ui-font-scale, 1));

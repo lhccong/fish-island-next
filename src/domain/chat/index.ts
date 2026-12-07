@@ -3,6 +3,7 @@ import type { ChatBubbleArtwork } from './bubble-style';
 import type { BigFishEmoticonKeyword } from './big-fish-emoticon';
 
 export { encodeMusicMessage, parseMusicMessage } from './music-message';
+export { formatContentShare, parseContentShare } from './content-share';
 export { parseBubbleStyle } from './bubble-style';
 export type { ChatBubbleArtwork } from './bubble-style';
 export type { ChatMusicSong } from './music-message';
@@ -19,6 +20,7 @@ export { parseEmojiText } from './emoji';
 export { parseInvitationText } from './game-invitation';
 export type { InvitationGame } from './game-invitation';
 export type { ChatImageUploadPort } from './image-upload';
+export type { ChatImageOcrPort } from './image-ocr';
 export {
   decodeTitleId,
   decodeTitleIds,

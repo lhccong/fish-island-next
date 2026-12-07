@@ -2,6 +2,7 @@ export { ChatWorkspace } from './ChatWorkspace';
 export { ActiveLuckyBagsLauncher } from './ActiveLuckyBagsLauncher';
 export { ChatMusicProvider } from './ChatMusicProvider';
 export { ChatReportProvider } from './ChatReportProvider';
+export { ChatImageOcrProvider } from './ChatImageOcrProvider';
 export { ChatBlacklistProvider } from './ChatBlacklistProvider';
 export { ChatListProvider } from './ChatListProvider';
 export { useLocalGroupName } from './use-local-group-name';

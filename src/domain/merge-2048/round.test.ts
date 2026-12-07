@@ -31,8 +31,14 @@ describe('2048 rules', () => {
     );
     const result = moveRound(initial, direction, () => 0)!;
     expect(targets.map((index) => result.round.board[index])).toEqual(values);
-    expect(result.merged.toSorted((a, b) => a - b)).toEqual(
+    const merges = result.motion.arrivals.filter(({ sources }) => sources.length === 2);
+    expect(merges.map(({ to }) => to).toSorted((a, b) => a - b)).toEqual(
       targets.filter((_, index) => values[index] === 4),
+    );
+    const inputOrder =
+      direction === 'right' || direction === 'down' ? indexes.toReversed() : indexes;
+    expect(merges.flatMap(({ sources }) => sources.map(({ index }) => index))).toEqual(
+      inputOrder.slice(0, 4),
     );
     expect(result.round.board.filter(Boolean)).toHaveLength(4);
     expect(result.round.score).toBe(8);
@@ -44,6 +50,19 @@ describe('2048 rules', () => {
     const gapped = moveRound(round(2, 0, 2, 4), 'left', () => 0)!;
     expect(gapped.round.board.slice(0, 2)).toEqual([4, 4]);
     expect(gapped.round.score).toBe(4);
+    expect(gapped.motion).toEqual({
+      spawned: 2,
+      arrivals: [
+        {
+          to: 0,
+          sources: [
+            { index: 0, value: 2 },
+            { index: 2, value: 2 },
+          ],
+        },
+        { to: 1, sources: [{ index: 3, value: 4 }] },
+      ],
+    });
     expect(moveRound(round(2, 2, 2), 'right', () => 0)!.round.board.slice(3, 5)).toEqual([2, 4]);
   });
 

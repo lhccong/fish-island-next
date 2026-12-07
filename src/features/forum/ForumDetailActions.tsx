@@ -1,6 +1,7 @@
 import { Bookmark, MessageSquare, ThumbsUp } from 'lucide-react';
 import type { ForumPost } from '@/domain/forum';
 import { Button } from '@/shared/ui/Button';
+import { ForumShareContext } from './forum-share-context';
 import styles from './Forum.module.css';
 
 export function ForumDetailActions({
@@ -14,6 +15,7 @@ export function ForumDetailActions({
   onReact: (kind: 'like' | 'save') => void;
   onComments: () => void;
 }) {
+  const renderShare = useContext(ForumShareContext);
   return (
     <div className={styles.detailRail} role="group" aria-label="帖子互动">
       <Button
@@ -50,6 +52,8 @@ export function ForumDetailActions({
         <span className={styles.railLabel}>{post.saved ? '已收藏' : '收藏'}</span>
         <span className={styles.railCount}>{post.favourites > 999 ? '999+' : post.favourites}</span>
       </Button>
+      {renderShare(post)}
     </div>
   );
 }
+import { useContext } from 'react';

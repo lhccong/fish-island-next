@@ -67,6 +67,7 @@ function LoadedMessageImage({ url, onCollapse }: { url: string; onCollapse?: () 
     <>
       <span
         className={styles.imageFrame}
+        data-chat-image-url={url}
         data-image-state={state}
         data-collapsible={!!onCollapse}
         style={ratio ? { width: Math.min(214, 160.5 * ratio), aspectRatio: ratio } : undefined}

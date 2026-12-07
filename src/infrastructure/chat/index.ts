@@ -2,6 +2,7 @@ export { createChatClient } from './client';
 export { createChatTitleCatalog } from './title-catalog';
 export { createChatReport } from './report';
 export { createChatImageUpload } from './image-upload';
+export { createChatImageOcr } from './image-ocr';
 export { createLocalChatPreferences } from './preferences';
 export { createChatListPreferences } from './list-preferences';
 export { createChatRealtime } from './realtime';

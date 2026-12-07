@@ -16,9 +16,13 @@ const DarkRoomPage = lazy(() =>
 const Merge2048Page = lazy(() =>
   import('@/app/pages/Merge2048Page').then((m) => ({ default: m.Merge2048Page })),
 );
+const XiangqiPage = lazy(() =>
+  import('@/app/pages/XiangqiPage').then((m) => ({ default: m.XiangqiPage })),
+);
 
 const publicGames = {
   '2048': Merge2048Page,
+  xiangqi: XiangqiPage,
   darkRoom: DarkRoomPage,
   undercover: UndercoverPage,
   draw: DrawPage,
@@ -29,11 +33,13 @@ export function PublicGamePage({ game }: { game: keyof typeof publicGames }) {
   const Page = publicGames[game];
   return (
     <GameErrorBoundary key={game}>
-      {game === '2048' ? (
+      {game === '2048' || game === 'xiangqi' ? (
         <Suspense
           fallback={
             <main className={styles.loading}>
-              <LoadingIndicator>正在打开 2048…</LoadingIndicator>
+              <LoadingIndicator>
+                正在打开{game === 'xiangqi' ? '中国象棋' : ' 2048'}…
+              </LoadingIndicator>
             </main>
           }
         >

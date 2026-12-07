@@ -92,7 +92,11 @@ export function decodeGomokuEvent(raw: unknown): GomokuEvent | null {
   if (frame.type === 'error' && typeof frame.data === 'string')
     return { type: 'error', message: frame.data.slice(0, 200) };
   const roomId = id(data?.roomId ?? frame.data);
-  if (!validRoomId(roomId) || (data?.gameType !== undefined && data.gameType !== 'normal'))
+  if (
+    !validRoomId(roomId) ||
+    roomId.startsWith('x-') ||
+    (data?.gameType !== undefined && data.gameType !== 'normal')
+  )
     return null;
   const capability = data?.spectatable === true ? { spectatable: true as const } : {};
   if (frame.type === 'createChessRoom') return { type: 'created', roomId, ...capability };

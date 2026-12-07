@@ -17,16 +17,16 @@ import { ScriptReminderAction } from './ScriptReminderAction';
 import type { ReminderActions } from './reminder-actions';
 import { usePage } from './use-page';
 import styles from './ReminderDetail.module.css';
-interface Props {
-  reminder: CircleReminder;
+type Props = {
   service: FishCirclePort;
   user: AuthUser;
   onClose: () => void;
   onViewUser: (id: string, name: string) => void;
   reminderActions: ReminderActions;
-}
+} & ({ reminder: CircleReminder; momentId?: never } | { reminder?: never; momentId: string });
 export function ReminderDetail({
   reminder,
+  momentId = reminder?.momentId,
   service,
   user,
   onClose,
@@ -35,20 +35,20 @@ export function ReminderDetail({
 }: Props) {
   const load = useCallback(
     async (_page: number, signal: AbortSignal) => ({
-      items: reminder.momentId ? [await service.detail(reminder.momentId, signal)] : [],
-      total: reminder.momentId ? 1 : 0,
+      items: momentId ? [await service.detail(momentId, signal)] : [],
+      total: momentId ? 1 : 0,
     }),
-    [service, reminder.momentId],
+    [service, momentId],
   );
   const { result, refresh } = usePage(load);
-  const followUserId = reminder.followUserId === user.id ? undefined : reminder.followUserId;
+  const followUserId = reminder?.followUserId === user.id ? undefined : reminder?.followUserId;
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const frame = requestAnimationFrame(() => back.current?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <section className={styles.panel} aria-label={reminder.momentId ? '动态详情' : '通知详情'}>
+    <section className={styles.panel} aria-label={momentId ? '动态详情' : '通知详情'}>
       <div className={styles.header}>
         <button
           ref={back}
@@ -62,12 +62,12 @@ export function ReminderDetail({
         <h2>详情</h2>
       </div>
       <ScrollArea
-        label={reminder.momentId ? '动态详情内容' : '通知详情内容'}
+        label={momentId ? '动态详情内容' : '通知详情内容'}
         gutter="reserved"
         className={styles.scroll || ''}
       >
         <div className={styles.content}>
-          {reminder.momentId && result.status === 'loading' && (
+          {momentId && result.status === 'loading' && (
             <LoadingIndicator>正在加载动态详情…</LoadingIndicator>
           )}
           {result.status === 'error' && (
@@ -85,7 +85,9 @@ export function ReminderDetail({
                 moment={moment}
                 variant="detail"
                 commentTarget={
-                  reminder.commentId || reminder.action === 'comment' ? reminder : null
+                  reminder && (reminder.commentId || reminder.action === 'comment')
+                    ? reminder
+                    : null
                 }
                 user={user}
                 service={service}
@@ -93,7 +95,7 @@ export function ReminderDetail({
                 onViewUser={onViewUser}
               />
             ))}
-          {!reminder.momentId && (
+          {!momentId && reminder && (
             <div className={styles.state}>
               <div className={styles.message}>
                 <p>{reminder.content || '收到一条互动通知'}</p>

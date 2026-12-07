@@ -9,12 +9,13 @@ import { SenderTitle } from './SenderTitle';
 import { RepeatButton } from './RepeatButton';
 import { RepetitionParticipants } from './RepetitionParticipants';
 import { Button } from '@/shared/ui/Button';
-import { parseMessageContent, parseMusicMessage } from '@/domain/chat';
+import { parseContentShare, parseMessageContent, parseMusicMessage } from '@/domain/chat';
 import { memo, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
 import { useChatRealtime } from './realtime-context';
 import { MessageAvatar } from './MessageAvatar';
 import { MessageContent } from './MessageContent';
+import { ContentShareCard } from './ContentShareCard';
 import { MessageMenu } from './MessageMenu';
 import { BigFishEmoticon } from './BigFishEmoticon';
 import styles from './MessageStream.module.css';
@@ -54,6 +55,13 @@ export const MessageRow = memo(function MessageRow({
     () => !message?.bigFish && Boolean(parseMusicMessage(message?.content ?? '')),
     [message?.content, message?.bigFish],
   );
+  const share = useMemo(
+    () =>
+      message?.bigFish || message?.poke || message?.revoked
+        ? null
+        : parseContentShare(message?.content ?? '', window.location.origin),
+    [message?.content, message?.bigFish, message?.poke, message?.revoked],
+  );
   if (!message) return null;
   const self = message.senderId === userId;
   if (message.poke)
@@ -67,6 +75,7 @@ export const MessageRow = memo(function MessageRow({
     );
   const menuProps = {
     message,
+    parts,
     self,
     connected,
     status: revoke,
@@ -83,8 +92,14 @@ export const MessageRow = memo(function MessageRow({
     parts.some((part) => part.kind === 'image') &&
     parts.every((part) => part.kind === 'image' || (part.kind === 'text' && !part.text.trim()));
   const standaloneMusic = !message.revoked && !message.quote && musicOnly;
+  const standaloneShare = Boolean(share && !message.quote);
   const canDecorateBubble =
-    !message.bigFish && !message.revoked && !hasReward && !imageOnly && !standaloneMusic;
+    !message.bigFish &&
+    !message.revoked &&
+    !hasReward &&
+    !imageOnly &&
+    !standaloneMusic &&
+    !standaloneShare;
   const bubbleId =
     canDecorateBubble && !bubblePreference.hideBubbleDecorations ? message.bubbleId : undefined;
   const fishInWorksheet = message.bigFish && presentation === 'worksheet';
@@ -109,6 +124,7 @@ export const MessageRow = memo(function MessageRow({
       {...bubbleArtworkProps(bubbleId ? message.bubbleArtwork : undefined)}
       data-revoked={message.revoked}
       data-music-only={standaloneMusic}
+      data-content-share={standaloneShare || undefined}
       data-red-packet-content={hasReward}
       data-image-only={imageOnly}
       tabIndex={0}
@@ -134,7 +150,11 @@ export const MessageRow = memo(function MessageRow({
       ) : (
         <>
           {message.quote && <MessageQuote quote={message.quote} />}
-          <MessageContent parts={parts} accountId={userId} compactImages={compactWorksheet} />
+          {share ? (
+            <ContentShareCard share={share} />
+          ) : (
+            <MessageContent parts={parts} accountId={userId} compactImages={compactWorksheet} />
+          )}
         </>
       )}
     </div>

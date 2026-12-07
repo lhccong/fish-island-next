@@ -29,6 +29,7 @@ interface Props {
   onExit: () => void;
   onViewUser: (id: string, name: string) => void;
   reminderActions: ReminderActions;
+  sharedMoment: { id: string; close: (() => void) | undefined };
 }
 export function CircleFeed({
   service,
@@ -39,6 +40,7 @@ export function CircleFeed({
   renderLayout,
   onExit,
   reminderActions,
+  sharedMoment,
 }: Props) {
   const load = useCallback(
     (p: number, signal: AbortSignal) => service.list(p, userId, signal),
@@ -48,12 +50,18 @@ export function CircleFeed({
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState('');
   const [selected, setSelected] = useState<CircleReminder | null>(null);
+  const detail = sharedMoment.id
+    ? { momentId: sharedMoment.id }
+    : selected
+      ? { reminder: selected }
+      : null;
+  const showingDetail = detail !== null;
   const feedViewport = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const hasMoments = result.status === 'ready' && result.data.items.length > 0;
   useLayoutEffect(() => {
-    if (!selected) returnFocus.current?.focus({ preventScroll: true });
-  }, [selected]);
+    if (!showingDetail) returnFocus.current?.focus({ preventScroll: true });
+  }, [showingDetail]);
   const content = (
     <div className={styles.feed}>
       <CircleCover
@@ -154,7 +162,7 @@ export function CircleFeed({
                 <p className={styles.state}>还没有动态，分享第一条摸鱼日常吧</p>
               )}
               <InfiniteScroll
-                enabled={!selected}
+                enabled={!showingDetail}
                 label="动态"
                 hasMore={hasMore}
                 loading={loadingMore}
@@ -189,8 +197,8 @@ export function CircleFeed({
     contentScroll: false,
     content: (
       <div className={styles.workspace}>
-        <div className={styles.feedPane} hidden={selected !== null} data-has-moments={hasMoments}>
-          {!selected && hasMoments && (
+        <div className={styles.feedPane} hidden={showingDetail} data-has-moments={hasMoments}>
+          {!showingDetail && hasMoments && (
             <BackToTop viewportRef={feedViewport} className={styles.backToTop} />
           )}
           <ScrollArea label="鱼小圈列表滚动区" viewportRef={feedViewport}>
@@ -198,13 +206,16 @@ export function CircleFeed({
             <PageFooterOutlet />
           </ScrollArea>
         </div>
-        {selected && (
+        {detail && (
           <ReminderDetail
-            key={selected.id}
-            reminder={selected}
+            key={sharedMoment.id ? `share:${sharedMoment.id}` : selected?.id}
+            {...detail}
             service={service}
             user={user}
-            onClose={() => setSelected(null)}
+            onClose={() => {
+              if (sharedMoment.id) sharedMoment.close?.();
+              else setSelected(null);
+            }}
             onViewUser={onViewUser}
             reminderActions={reminderActions}
           />

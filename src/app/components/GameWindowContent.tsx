@@ -20,6 +20,7 @@ const StockWorkspace = lazy(() =>
   import('@/features/stock').then((m) => ({ default: m.StockWorkspace })),
 );
 const GomokuGame = lazy(() => import('./GomokuGame').then((m) => ({ default: m.GomokuGame })));
+const XiangqiGame = lazy(() => import('./XiangqiGame').then((m) => ({ default: m.XiangqiGame })));
 const DrawGame = lazy(() => import('./DrawGame').then((m) => ({ default: m.DrawGame })));
 const LandlordsGame = lazy(() =>
   import('./LandlordsGame').then((m) => ({ default: m.LandlordsGame })),
@@ -42,6 +43,7 @@ export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: 
   const [detailCode, setDetailCode] = useState<string | null>(null);
   if (game === 'life') return <LifeGame />;
   if (game === '2048') return <Merge2048Game />;
+  if (game === 'xiangqi') return <XiangqiGame />;
   if (game === 'dark-room') return <DarkRoomGame onEscape={onEscape} />;
   if (game === 'draw') return <DrawGame />;
   if (game === 'undercover') return <UndercoverGame />;

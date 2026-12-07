@@ -71,16 +71,18 @@
 }
 
 .cells {
+  --board-gap: clamp(4px, 1.3cqi, var(--space-2));
   display: grid;
   grid-template: repeat(var(--board-size), minmax(0, 1fr)) / repeat(
       var(--board-size),
       minmax(0, 1fr)
     );
-  gap: clamp(4px, 1.3cqi, var(--space-2));
+  gap: var(--board-gap);
   height: 100%;
   padding: 0;
   margin: 0;
   list-style: none;
+  isolation: isolate;
 }
 
 .cell,
@@ -146,21 +148,56 @@
   text-align: center;
 }
 
+.tile:is([data-effect='slide'], [data-effect='merge-source']) {
+  --slide-from: translate(
+    calc(var(--shift-x) * (100% + var(--board-gap))),
+    calc(var(--shift-y) * (100% + var(--board-gap)))
+  );
+  animation: slide var(--slide-time) cubic-bezier(0.2, 0.65, 0.35, 1) both;
+}
+.tile:is([data-effect='slide'], [data-effect='spawn'], [data-effect='merge']) {
+  position: relative;
+  z-index: 1;
+}
+.tile[data-effect='merge-source'] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  animation-name: slide, hide-merge-source;
+  animation-timing-function: cubic-bezier(0.2, 0.65, 0.35, 1), step-end;
+}
 .tile[data-effect='spawn'] {
-  animation: appear 150ms ease-out;
+  animation: appear var(--feedback-time) ease-out var(--slide-time) both;
 }
 .tile[data-effect='merge'] {
-  animation: merge 170ms ease-out;
+  animation: merge var(--feedback-time) ease-out var(--slide-time) both;
+}
+@keyframes slide {
+  from {
+    transform: var(--slide-from);
+  }
+}
+@keyframes hide-merge-source {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes appear {
   from {
-    opacity: 0.45;
-    transform: scale(0.76);
+    opacity: 0;
+    transform: scale(0.68);
   }
 }
 @keyframes merge {
-  50% {
-    transform: scale(1.07);
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  18% {
+    opacity: 1;
+  }
+  48% {
+    transform: scale(1.1);
   }
 }
 
@@ -251,5 +288,8 @@
 @media (prefers-reduced-motion: reduce) {
   .tile[data-effect] {
     animation: none;
+  }
+  .tile[data-effect='merge-source'] {
+    display: none;
   }
 }

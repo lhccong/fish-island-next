@@ -6,7 +6,7 @@ import styles from './CompactMessageImage.module.css';
 export function CompactMessageImage({ url }: { url: string }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <span className={styles.cell}>
+    <span className={styles.cell} data-chat-image-url={url}>
       <Button
         variant="secondary"
         className={styles.toggle}

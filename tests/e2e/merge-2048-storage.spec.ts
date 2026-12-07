@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block' });
 test('本机存档缺失、损坏及写入失败时仍可游玩和重开', async ({ page }) => {
   const gameKey = 'fish-island:2048';
   const board = page.getByRole('group', { name: '2048 棋盘' });
-  const tiles = board.getByRole('listitem');
+  const tiles = board.getByText(/^第 \d+ 行第 \d+ 列，/);
   await page.route('https://**/*', (route) => route.abort());
   await page.route('**/api/**', (route) => route.abort());
   await page.goto('/game/2048', { waitUntil: 'domcontentloaded' });

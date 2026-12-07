@@ -4,6 +4,7 @@ import {
   Dices,
   Grid3X3,
   LampDesk,
+  Crown,
   Layers2,
   PawPrint,
   Pencil,
@@ -18,6 +19,7 @@ export type GameId =
   | 'life'
   | 'stock'
   | 'gomoku'
+  | 'xiangqi'
   | 'undercover'
   | 'draw'
   | 'landlords'
@@ -30,6 +32,7 @@ export const gameTitles: Record<GameId, string> = {
   life: '人生重开模拟器',
   stock: '摸鱼股市',
   gomoku: '五子棋',
+  xiangqi: '中国象棋',
   undercover: '谁是卧底',
   draw: '你画我猜',
   landlords: '斗地主',
@@ -42,6 +45,7 @@ export const gameIcons = {
   life: Dices,
   stock: ChartNoAxesCombined,
   gomoku: Grid3X3,
+  xiangqi: Crown,
   undercover: UsersRound,
   draw: Pencil,
   landlords: Spade,

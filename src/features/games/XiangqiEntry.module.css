@@ -1,0 +1,58 @@
+.entry .art {
+  display: grid;
+  place-items: center;
+  color: var(--color-xiangqi-ink);
+  background: var(--color-xiangqi-board);
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.grid {
+  display: grid;
+  grid-template: repeat(5, 1fr) / repeat(7, 1fr);
+  width: min(72%, 280px);
+  height: 84%;
+  background:
+    linear-gradient(to right, var(--color-xiangqi-line) 1px, transparent 1px) left / calc(100% / 7)
+      100%,
+    linear-gradient(to bottom, var(--color-xiangqi-line) 1px, transparent 1px) top / 100% 20%;
+  box-shadow: inset -1px -1px var(--color-xiangqi-line);
+}
+
+.river {
+  display: flex;
+  grid-area: 3 / 1 / 4 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-inline: 1px;
+  border-block: 1px solid var(--color-xiangqi-line);
+  background: var(--color-xiangqi-board);
+  color: var(--color-xiangqi-ink);
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+}
+
+.black,
+.red {
+  display: grid;
+  width: clamp(2.5rem, 5vw, 3.5rem);
+  aspect-ratio: 1;
+  place-self: center;
+  place-items: center;
+  border: 3px double currentColor;
+  border-radius: 50%;
+  background: var(--color-xiangqi-piece);
+  box-shadow: 0 3px 4px var(--color-xiangqi-shadow);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.black {
+  grid-area: 1 / 5 / 3 / 7;
+  color: var(--color-xiangqi-black);
+}
+
+.red {
+  grid-area: 4 / 2 / 6 / 4;
+  color: var(--color-xiangqi-red);
+}

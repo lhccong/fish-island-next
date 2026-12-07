@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import type { ForumMarkerGroup } from './forum-post-markers';
+import { ForumShareContext } from './forum-share-context';
 import styles from './ForumMapPreview.module.css';
 
 export function ForumMapPreview({
@@ -15,6 +16,7 @@ export function ForumMapPreview({
   onClose: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const renderShare = useContext(ForumShareContext);
   const title = selection.posts.length === 1 ? '帖子预览' : '同一位置的帖子';
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -50,13 +52,16 @@ export function ForumMapPreview({
               <article className={styles.post} key={post.id}>
                 <h3>{name}</h3>
                 {excerpt && <p>{excerpt}</p>}
-                <Button
-                  variant="secondary"
-                  aria-label={`查看全文：${name}`}
-                  onClick={() => onOpen(post.id)}
-                >
-                  查看全文
-                </Button>
+                <div className={styles.actions}>
+                  <Button
+                    variant="secondary"
+                    aria-label={`查看全文：${name}`}
+                    onClick={() => onOpen(post.id)}
+                  >
+                    查看全文
+                  </Button>
+                  {renderShare(post)}
+                </div>
               </article>
             );
           })}
