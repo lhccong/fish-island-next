@@ -8,11 +8,18 @@
 .slot[data-compact] {
   aspect-ratio: var(--circle-image-ratio, 1);
   max-height: var(--circle-image-max-height, none);
+  contain: layout paint;
 }
-.slot[data-compact] img {
+.slot[data-compact] :is(img, canvas) {
   position: absolute;
   inset: 0;
+  width: 100%;
   height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.slot[data-compact] [hidden] {
+  display: none;
 }
 .state {
   position: absolute;

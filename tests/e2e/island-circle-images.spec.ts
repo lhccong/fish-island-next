@@ -4,11 +4,13 @@ import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
 
 test.setTimeout(90_000);
+test.use({ serviceWorkers: 'block' });
 
 const largeImage = readFileSync(
   new URL('../../public/skins/pixel-island/harbor.png', import.meta.url),
 );
 const imageUrl = (id: number) => `https://circle-images.test/${id}.png`;
+const cors = { 'access-control-allow-origin': '*' };
 const records = Array.from({ length: 12 }, (_, index) => ({
   id: String(index + 1),
   userId: '456',
@@ -105,10 +107,12 @@ for (const skin of builtinSkins) {
         await page.route('https://circle-images.test/*.png', async (route) => {
           const url = route.request().url();
           requested.add(url);
+          if (url === imageUrl(13) && route.request().resourceType() === 'fetch')
+            return route.abort('failed');
           if (url === imageUrl(1)) await firstImageDelay;
-          if (url === imageUrl(2)) return route.fulfill({ status: 404 });
+          if (url === imageUrl(2)) return route.fulfill({ status: 404, headers: cors });
           if (url === imageUrl(1) || url === imageUrl(records.length))
-            return route.fulfill({ contentType: 'image/png', body: largeImage });
+            return route.fulfill({ headers: cors, contentType: 'image/png', body: largeImage });
           const height = [imageUrl(3), imageUrl(4)].includes(url) ? 600 : 200;
           return route.fulfill({
             contentType: 'image/svg+xml',
@@ -153,7 +157,7 @@ for (const skin of builtinSkins) {
             }),
           );
           expect(unseen).toBeGreaterThan(0);
-          await expect(buttons.nth(unseen).locator('img')).toHaveCount(0);
+          await expect(buttons.nth(unseen).locator('canvas')).toHaveCount(0);
           expect(requested.has(imageUrl(unseen + 1))).toBe(false);
           expect(initialHeight).toBeLessThanOrEqual(160);
         } else {
@@ -163,15 +167,14 @@ for (const skin of builtinSkins) {
         releaseFirstImage();
         await expect(first.getByRole('status')).toHaveCount(0);
         if (sidebar) {
-          await expect(first.locator('img')).toHaveAttribute('decoding', 'async');
-          await verifyThumbnail(first.locator('img'));
+          await verifyThumbnail(first.getByRole('img'));
           expect((await first.boundingBox())!.height).toBe(initialHeight);
         } else {
           await expect(first.locator('img')).toHaveCSS('object-fit', 'contain');
+          expect(await first.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(
+            2000,
+          );
         }
-        expect(await first.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(
-          2000,
-        );
         const scrollTop = await viewport.evaluate((node) => node.scrollTop);
         await scrollFromImage(page, first, mobile);
         await expect
@@ -185,16 +188,21 @@ for (const skin of builtinSkins) {
         const portrait = buttons.nth(2);
         await portrait.scrollIntoViewIfNeeded();
         await expect(portrait.getByRole('status')).toHaveCount(0);
-        const portraitImage = portrait.locator('img');
-        expect(await portraitImage.evaluate((image) => image.naturalHeight)).toBe(600);
-        if (sidebar) await verifyThumbnail(portraitImage);
-        else await expect(portraitImage).toHaveCSS('object-fit', 'contain');
+        const portraitImage = portrait.getByRole('img');
+        if (sidebar) {
+          await verifyThumbnail(portraitImage);
+        } else {
+          await expect(portraitImage).toHaveCSS('object-fit', 'contain');
+          expect(await portrait.locator('img').evaluate((image) => image.naturalHeight)).toBe(600);
+        }
         const secondImage = viewport.getByRole('button', { name: '查看图片 2', exact: true });
         await secondImage.scrollIntoViewIfNeeded();
         await expect(buttons.nth(3).getByRole('status')).toHaveCount(0);
         await expect(secondImage.getByRole('status')).toHaveCount(0);
-        await verifyThumbnail(buttons.nth(3).locator('img'), true);
-        await verifyThumbnail(secondImage.locator('img'), true);
+        await verifyThumbnail(buttons.nth(3).getByRole('img'), true);
+        await verifyThumbnail(secondImage.getByRole('img'), true);
+        if (sidebar)
+          await expect(secondImage.getByRole('img')).toHaveAttribute('src', imageUrl(13));
         const beforePairPreview = await viewport.evaluate((node) => node.scrollTop);
         await verifyPreview(page, secondImage, 13, mobile);
         expect(await viewport.evaluate((node) => node.scrollTop)).toBeCloseTo(beforePairPreview, 0);
@@ -220,6 +228,82 @@ for (const skin of builtinSkins) {
       } finally {
         releaseList();
         releaseFirstImage();
+      }
+    });
+
+    if (!['moyu-island', 'pixel-island'].includes(skin.id)) continue;
+    test(`${skin.id} ${mode}: compact thumbnails use file size and bound concurrent work`, async ({
+      page,
+    }) => {
+      test.skip(page.viewportSize()!.width <= 760, 'The compact chat sidebar is desktop only');
+      const requested = new Set<string>();
+      let releaseImages!: () => void;
+      const imageDelay = new Promise<void>((resolve) => {
+        releaseImages = resolve;
+      });
+      const media = [21, 22, 23].map((id) => ({ type: 'image', url: imageUrl(id) }));
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><rect width="480" height="240" fill="teal"/></svg>';
+      const atThreshold = svg.padEnd(1024 * 1024);
+      try {
+        const fixture = await setupChatMenu(page, skin.id, mode, 'user', async () => {
+          await page.route('**/api/moments/list', (route) =>
+            route.fulfill({
+              json: {
+                code: 0,
+                data: {
+                  records: [{ ...records[0], mediaJson: media }, ...records.slice(1)],
+                  total: records.length,
+                },
+              },
+            }),
+          );
+          await page.route('https://circle-images.test/*.png', async (route) => {
+            const url = route.request().url();
+            if (!media.some((item) => item.url === url))
+              return route.fulfill({ status: 404, headers: cors });
+            requested.add(url);
+            await imageDelay;
+            if (url === imageUrl(21))
+              return route.fulfill({ contentType: 'image/png', headers: cors, body: largeImage });
+            return route.fulfill({
+              contentType: 'image/svg+xml',
+              headers: cors,
+              body: url === imageUrl(22) ? atThreshold : `${atThreshold} `,
+            });
+          });
+        });
+        const draft = page.getByRole('textbox', { name: '消息草稿', exact: true });
+        const initialChat = fixture.stats();
+        await draft.fill('合成聊天草稿');
+        const viewport = page.getByRole('region', { name: '海岛动态滚动区', exact: true });
+        const post = viewport.getByRole('article', { name: '合成岛友 1的动态', exact: true });
+        const tiles = post.getByRole('button', { name: /查看图片/ });
+        await expect(tiles.getByRole('status')).toHaveCount(3);
+        await expect.poll(() => requested.size).toBe(2);
+        await draft.pressSequentially('12345');
+        fixture.push('1001', '大图等待时收到的合成消息');
+        await expect(page.getByText('大图等待时收到的合成消息', { exact: true })).toBeVisible();
+        await expect(draft).toHaveText('合成聊天草稿12345');
+        expect(requested.size).toBe(2);
+        releaseImages();
+        await expect(tiles.getByRole('img')).toHaveCount(3);
+        await expect(tiles.first().locator('canvas')).toHaveAttribute('width', '384');
+        expect(
+          await tiles
+            .nth(1)
+            .locator('img')
+            .evaluate((img) => img.naturalWidth),
+        ).toBe(480);
+        await expect(tiles.nth(2).locator('canvas')).toHaveAttribute('width', '384');
+        await expect(tiles.nth(2).locator('canvas')).toHaveAttribute('height', '192');
+        await verifyPreview(page, tiles.first(), 21, false);
+        await viewport.getByRole('article').last().scrollIntoViewIfNeeded();
+        await expect(tiles.locator('canvas')).toHaveCount(0);
+        expect(fixture.stats().connections).toBe(initialChat.connections);
+        expect(fixture.stats().historyRequests).toBe(initialChat.historyRequests);
+      } finally {
+        releaseImages();
       }
     });
   }
