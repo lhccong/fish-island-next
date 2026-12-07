@@ -180,9 +180,12 @@ export function GameWindowsProvider({
                   <ScrollArea
                     label={`${gameTitles[id]}内容`}
                     gutter="reserved"
-                    fillContent={id === 'dark-room'}
+                    fillContent={id === 'dark-room' || id === '2048'}
                   >
-                    <div className={styles.content} data-fill={id === 'dark-room'}>
+                    <div
+                      className={styles.content}
+                      data-fill={id === '2048' ? 'minimum' : id === 'dark-room'}
+                    >
                       <GameErrorBoundary>
                         <Suspense fallback={<LoadingIndicator>正在打开游戏…</LoadingIndicator>}>
                           <GameWindowContent

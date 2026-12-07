@@ -30,6 +30,9 @@ const UndercoverGame = lazy(() =>
 const DarkRoomGame = lazy(() =>
   import('./DarkRoomGame').then((m) => ({ default: m.DarkRoomGame })),
 );
+const Merge2048Game = lazy(() =>
+  import('./Merge2048Game').then((m) => ({ default: m.Merge2048Game })),
+);
 
 export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: () => void }) {
   const { session, restore, refreshUser } = useAuth();
@@ -38,6 +41,7 @@ export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: 
   const location = useLocation();
   const [detailCode, setDetailCode] = useState<string | null>(null);
   if (game === 'life') return <LifeGame />;
+  if (game === '2048') return <Merge2048Game />;
   if (game === 'dark-room') return <DarkRoomGame onEscape={onEscape} />;
   if (game === 'draw') return <DrawGame />;
   if (game === 'undercover') return <UndercoverGame />;

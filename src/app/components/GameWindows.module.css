@@ -16,6 +16,11 @@
 .content[data-fill='true'] > [data-loading-indicator='region'] {
   height: 100%;
 }
+.content[data-fill='minimum'] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
 .toolSurface {
   container: tool-surface / inline-size;
   min-width: 0;

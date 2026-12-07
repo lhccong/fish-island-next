@@ -7,12 +7,14 @@ import {
   Pencil,
   Spade,
   Flame,
+  Layers2,
 } from 'lucide-react';
 import styles from './GameCatalog.module.css';
 
 export type CatalogGame =
-  'farm' | 'life' | 'stock' | 'gomoku' | 'undercover' | 'draw' | 'landlords' | 'dark-room';
+  'farm' | 'life' | 'stock' | 'gomoku' | 'undercover' | 'draw' | 'landlords' | 'dark-room' | '2048';
 const catalogGames = [
+  '2048',
   'farm',
   'life',
   'dark-room',
@@ -42,6 +44,7 @@ export function RecentGames({
             .filter((game) => recent[game])
             .map((game) => {
               const Icon = {
+                '2048': Layers2,
                 farm: Sprout,
                 life: RotateCcw,
                 'dark-room': Flame,
@@ -64,6 +67,7 @@ export function RecentGames({
                   <span>
                     {
                       {
+                        '2048': '2048',
                         farm: '摸鱼农场',
                         life: '人生重开模拟器',
                         'dark-room': '小黑屋模拟器',

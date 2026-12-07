@@ -25,6 +25,7 @@ export function GamesPage() {
         content: (
           <GameCatalog
             onPlay={() => navigate('/game/life')}
+            onMerge2048={() => navigate('/game/2048')}
             onDarkRoom={() => navigate('/game/darkRoom')}
             onStock={() => navigate('/game/stock')}
             onFarm={() => navigate('/game/farm')}

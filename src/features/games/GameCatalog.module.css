@@ -411,3 +411,41 @@
 .entry > button:first-child {
   flex: 1;
 }
+
+.stockArt.mergeArt {
+  display: grid;
+  place-items: center;
+  background: var(--color-game-sky);
+  color: var(--color-game-ink);
+}
+.mergeIllustration {
+  display: grid;
+  grid-template: repeat(5, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 7px;
+  width: 184px;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  background: var(--color-game-shadow);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-game-ink) 22%, transparent);
+  transform: rotate(-8deg);
+}
+.mergeIllustration > div {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-game-frame);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mergeIllustration > [data-tone='empty'] {
+  background: var(--color-game-sky);
+}
+.mergeIllustration > [data-tone='high'] {
+  background: var(--color-game-sun);
+}
+.mergeIllustration > [data-tone='goal'] {
+  background: var(--color-game-ink);
+  color: var(--color-game-frame);
+}

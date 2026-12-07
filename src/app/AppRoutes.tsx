@@ -15,6 +15,7 @@ import { GameErrorBoundary } from '@/app/components/GameErrorBoundary';
 import { GameWindowsProvider } from '@/app/components/GameWindowsProvider';
 import { SiteFooter } from '@/app/components/SiteFooter';
 import { PageFooterOutlet } from '@/shared/ui/PageFooter';
+import { PublicGamePage } from '@/app/components/PublicGamePage';
 const ForumPage = lazy(() =>
   import('@/app/pages/ForumPage').then((m) => ({ default: m.ForumPage })),
 );
@@ -52,12 +53,8 @@ const GlobalReader = lazy(() =>
 const GamesPage = lazy(() =>
   import('@/app/pages/GamesPage').then((module) => ({ default: module.GamesPage })),
 );
-const DrawPage = lazy(() => import('@/app/pages/DrawPage').then((m) => ({ default: m.DrawPage })));
 const LandlordsPage = lazy(() =>
   import('@/app/pages/LandlordsPage').then((m) => ({ default: m.LandlordsPage })),
-);
-const UndercoverPage = lazy(() =>
-  import('@/app/pages/UndercoverPage').then((module) => ({ default: module.UndercoverPage })),
 );
 const StockPage = lazy(() =>
   import('@/app/pages/StockPage').then((module) => ({ default: module.StockPage })),
@@ -67,12 +64,6 @@ const FarmPage = lazy(() =>
 );
 const GomokuPage = lazy(() =>
   import('@/app/pages/GomokuPage').then((module) => ({ default: module.GomokuPage })),
-);
-const LifeGamePage = lazy(() =>
-  import('@/app/pages/LifeGamePage').then((module) => ({ default: module.LifeGamePage })),
-);
-const DarkRoomPage = lazy(() =>
-  import('@/app/pages/DarkRoomPage').then((module) => ({ default: module.DarkRoomPage })),
 );
 const FishCirclePage = lazy(() =>
   import('@/app/pages/FishCirclePage').then((module) => ({ default: module.FishCirclePage })),
@@ -160,30 +151,10 @@ export function AppRoutes() {
             <Route path="/rank/welfare" element={<AboutPage section="welfare" />} />
             <Route path="/rank/other" element={<AboutPage section="other" />} />
             <Route path="/discover/games" element={<GamesPage />} />
-            <Route
-              path="/game/darkRoom"
-              element={
-                <GameErrorBoundary>
-                  <DarkRoomPage />
-                </GameErrorBoundary>
-              }
-            />
-            <Route
-              path="/game/undercover"
-              element={
-                <GameErrorBoundary>
-                  <UndercoverPage />
-                </GameErrorBoundary>
-              }
-            />
-            <Route
-              path="/game/draw/:roomId?"
-              element={
-                <GameErrorBoundary>
-                  <DrawPage />
-                </GameErrorBoundary>
-              }
-            />
+            <Route path="/game/2048" element={<PublicGamePage game="2048" />} />
+            <Route path="/game/darkRoom" element={<PublicGamePage game="darkRoom" />} />
+            <Route path="/game/undercover" element={<PublicGamePage game="undercover" />} />
+            <Route path="/game/draw/:roomId?" element={<PublicGamePage game="draw" />} />
             <Route
               path="/game/piece"
               element={
@@ -228,14 +199,7 @@ export function AppRoutes() {
               element={<Navigate to="/pet?challenge=tournament" replace />}
             />
             <Route path="/reader" element={<ReaderPage onOpen={() => setReaderEnabled(true)} />} />
-            <Route
-              path="/game/life"
-              element={
-                <GameErrorBoundary>
-                  <LifeGamePage />
-                </GameErrorBoundary>
-              }
-            />
+            <Route path="/game/life" element={<PublicGamePage game="life" />} />
             <Route
               path="/oauth2/authorize"
               element={

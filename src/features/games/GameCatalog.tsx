@@ -6,8 +6,10 @@ import { RecentGames, type CatalogGame } from './RecentGames';
 import { DrawEntry } from './DrawEntry';
 import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
+import { Merge2048Entry } from './Merge2048Entry';
 export function GameCatalog({
   onPlay,
+  onMerge2048,
   onDarkRoom,
   onStock,
   onFarm,
@@ -18,6 +20,7 @@ export function GameCatalog({
   onWindow,
 }: {
   onPlay: () => void;
+  onMerge2048: () => void;
   onDarkRoom: () => void;
   onStock: () => void;
   onFarm: () => void;
@@ -36,6 +39,7 @@ export function GameCatalog({
       }
     };
     return {
+      '2048': read('2048'),
       farm: read('farm'),
       life: read('life'),
       'dark-room': read('dark-room'),
@@ -57,6 +61,7 @@ export function GameCatalog({
   const playGame = (game: CatalogGame) => {
     remember(game);
     ({
+      '2048': onMerge2048,
       farm: onFarm,
       life: onPlay,
       'dark-room': onDarkRoom,
@@ -83,6 +88,7 @@ export function GameCatalog({
           <span>发现另一种可能</span>
         </div>
         <div className={styles.cards}>
+          <Merge2048Entry onPlay={() => playGame('2048')} onWindow={() => openWindow('2048')} />
           <div className={styles.entry}>
             <button
               type="button"

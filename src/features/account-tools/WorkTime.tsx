@@ -37,6 +37,8 @@ export function WorkTime({ visible }: { visible: boolean }) {
   const working = isWorkDay(now, saved);
   const holiday = getHolidayCountdown(now);
   const progress = working ? Math.min(1, Math.max(0, (current - start) / (end - start))) : 0;
+  const income =
+    saved.salary > 0 ? `¥${((progress * saved.salary) / saved.days).toFixed(2)}` : null;
   const status = !working ? '今天休息' : remaining ? `距${label}` : '已下班';
   const clock = remaining
     ? [Math.floor(remaining / 3600), Math.floor((remaining % 3600) / 60), remaining % 60]
@@ -50,6 +52,7 @@ export function WorkTime({ visible }: { visible: boolean }) {
         holiday={holiday}
         label={status}
         time={!working ? '好好放松' : clock}
+        income={income}
         progress={progress}
         suspended={open}
         phase={
@@ -118,11 +121,7 @@ export function WorkTime({ visible }: { visible: boolean }) {
                     下班<b>{saved.end}</b>
                   </span>
                 </div>
-                {saved.salary > 0 && (
-                  <p className={workStyles.income}>
-                    今日收入估算 ¥{((progress * saved.salary) / saved.days).toFixed(2)}
-                  </p>
-                )}
+                {income && <p className={workStyles.income}>今日收入估算 {income}</p>}
               </section>
               <div className={workStyles.holiday}>
                 <HolidaySummary holiday={holiday} />

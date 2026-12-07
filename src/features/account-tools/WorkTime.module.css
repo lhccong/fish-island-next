@@ -35,6 +35,10 @@
 .orb[data-dragging='true'] {
   transition: none;
 }
+.orb[data-has-income='true'][data-collapsed='false'] {
+  gap: 1px;
+  padding-block: 5px;
+}
 .peek {
   display: none;
 }
@@ -58,6 +62,7 @@
 .orb[data-collapsed='true'] .frame,
 .orb[data-collapsed='true'] .orbLabel,
 .orb[data-collapsed='true'] .orbTime,
+.orb[data-collapsed='true'] .orbIncome,
 .orb[data-collapsed='true'] .meter {
   display: none;
 }
@@ -97,6 +102,7 @@
 .pixelIcon,
 .orbLabel,
 .orbTime,
+.orbIncome,
 .meter {
   position: relative;
   pointer-events: none;
@@ -129,6 +135,20 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
+}
+.orbIncome {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orb[data-has-income='true'] .orbTime {
+  line-height: 1.2;
 }
 .overview {
   grid-column: 1 / -1;

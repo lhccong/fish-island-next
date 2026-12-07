@@ -1,0 +1,255 @@
+.game {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.layout {
+  display: grid;
+  grid-template-areas: 'scores' 'board' 'controls';
+  gap: var(--space-3);
+  width: min(100%, 504px);
+  margin-inline: auto;
+  padding: var(--space-4);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+.scores {
+  grid-area: scores;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.scores > div {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+.scores > div + div {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.scores dt,
+.hint,
+.notice {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.scores dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.playfield {
+  grid-area: board;
+  min-width: 0;
+}
+
+.board {
+  container-type: inline-size;
+  aspect-ratio: 1;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-accent-text) 8%, var(--color-surface));
+  touch-action: none;
+  user-select: none;
+}
+
+.board:focus-visible {
+  outline: 2px var(--focus-outline-style, solid) var(--color-accent-text);
+  outline-offset: 3px;
+}
+
+.cells {
+  display: grid;
+  grid-template: repeat(var(--board-size), minmax(0, 1fr)) / repeat(
+      var(--board-size),
+      minmax(0, 1fr)
+    );
+  gap: clamp(4px, 1.3cqi, var(--space-2));
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cell,
+.tile {
+  border-radius: var(--radius-control);
+}
+
+.cell {
+  position: relative;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.tile {
+  --tile-fill: var(--color-2048-tile-2);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--tile-fill) 82%, var(--color-text));
+  background: var(--tile-fill);
+  font-size: min(7.5cqi, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile[data-level='2'] {
+  --tile-fill: var(--color-2048-tile-4);
+}
+.tile[data-level='3'] {
+  --tile-fill: var(--color-2048-tile-8);
+}
+.tile[data-level='4'] {
+  --tile-fill: var(--color-2048-tile-16);
+}
+.tile[data-level='5'] {
+  --tile-fill: var(--color-2048-tile-32);
+}
+.tile[data-level='6'] {
+  --tile-fill: var(--color-2048-tile-64);
+}
+.tile[data-level='7'] {
+  --tile-fill: var(--color-2048-tile-128);
+}
+.tile[data-level='8'] {
+  --tile-fill: var(--color-2048-tile-256);
+}
+.tile[data-level='9'] {
+  --tile-fill: var(--color-2048-tile-512);
+}
+.tile[data-level='10'] {
+  --tile-fill: var(--color-2048-tile-1024);
+}
+.tile[data-level='11'] {
+  background: var(--color-action, var(--color-accent-text));
+  border-color: var(--color-action, var(--color-accent-text));
+  color: var(--color-on-accent);
+}
+.tile:not([data-digits='1'], [data-digits='2'], [data-digits='3']) {
+  font-size: min(4.9cqi, 1.625rem);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.tile[data-effect='spawn'] {
+  animation: appear 150ms ease-out;
+}
+.tile[data-effect='merge'] {
+  animation: merge 170ms ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0.45;
+    transform: scale(0.76);
+  }
+}
+@keyframes merge {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.controls {
+  grid-area: controls;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.hint,
+.notice {
+  margin: 0;
+}
+.touch {
+  display: none;
+}
+.status {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.status:empty {
+  margin-block-start: calc(-1 * var(--space-3));
+}
+
+.directions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.directions {
+  justify-content: center;
+}
+.actions {
+  justify-content: flex-end;
+}
+.direction {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.screenReader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (min-width: 760px) {
+  .layout {
+    grid-template-areas: 'board scores' 'board controls';
+    grid-template-columns: minmax(0, 570px) minmax(0, 224px);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-4) var(--space-5);
+    width: min(100%, 858px);
+    padding: var(--space-5);
+  }
+  .playfield {
+    align-self: start;
+  }
+  .directions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    padding-inline: var(--space-2);
+  }
+}
+
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile[data-effect] {
+    animation: none;
+  }
+}

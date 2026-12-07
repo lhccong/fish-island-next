@@ -50,6 +50,7 @@ for (const width of [1280, 375, 390]) {
           await setup(page, skin.id, mode);
           const orb = page.getByRole('button', { name: '工作时间设置' });
           await orb.focus();
+          await expect(orb).not.toContainText('¥');
           for (const [time, label, icon] of [
             ['2026-11-16T07:00:00+08:00', '距上班', 'start'],
             ['2026-11-16T10:00:00+08:00', '距午饭', 'lunch'],
@@ -103,6 +104,8 @@ for (const width of [1280, 375, 390]) {
           await page.keyboard.press('Enter');
           const dialog = page.getByRole('dialog', { name: '工作时间', exact: true });
           await expect(dialog).toBeVisible();
+          await page.clock.setFixedTime(new Date('2026-11-16T10:00:00+08:00'));
+          await page.clock.runFor(1000);
           await expect(dialog.getByLabel('今日工作概览')).toContainText('上班');
           await page.getByLabel('上班时间', { exact: true }).fill('23:00');
           await page.getByRole('button', { name: '保存', exact: true }).click();
@@ -124,9 +127,10 @@ for (const width of [1280, 375, 390]) {
           });
           await page.getByRole('button', { name: '保存', exact: true }).click();
           await expect(page.getByRole('alert')).toContainText('合成存储失败');
+          await expect(dialog.getByLabel('今日工作概览')).not.toContainText('¥');
           await page.getByRole('button', { name: '保存', exact: true }).click();
           await expect(page.getByRole('status')).toHaveText('已保存到此浏览器');
-          await expect(dialog.getByLabel('今日工作概览')).toContainText('今日收入估算');
+          await expect(dialog.getByLabel('今日工作概览')).toContainText('今日收入估算 ¥117.65');
           const viewport = page.getByRole('region', { name: '工作时间内容', exact: true });
           const geometry = await viewport.evaluate((el) => {
             const box = el.getBoundingClientRect();
@@ -171,6 +175,14 @@ for (const width of [1280, 375, 390]) {
           await page.keyboard.press('Escape');
           await expect(dialog).toHaveCount(0);
           await expect(orb).toBeFocused();
+          const income = orb.getByText('¥117.65', { exact: true });
+          await expect(income).toBeVisible();
+          await expect(orb).toHaveAccessibleDescription(/预估收入 ¥117\.65/);
+          expect(await income.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+          expect(await orb.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+          await page.clock.setFixedTime(new Date('2026-11-16T14:00:00+08:00'));
+          await page.clock.runFor(1000);
+          await expect(orb).toContainText('¥588.24');
           const pos = (await orb.boundingBox())!;
           expect(pos.x).toBeGreaterThanOrEqual(12);
           expect(pos.x + pos.width).toBeLessThanOrEqual(width - 12);
@@ -183,6 +195,7 @@ for (const width of [1280, 375, 390]) {
             .getByRole('menuitem', { name: mode === 'dark' ? '切换明亮模式' : '切换深色模式' })
             .click();
           expect(Math.abs((await orb.boundingBox())!.x - pos.x)).toBeLessThan(1);
+          await expect(orb).toContainText('¥588.24');
           await orb.click();
           await expect(page.getByLabel('上班时间', { exact: true })).toHaveValue('09:00');
           if (['wechat', 'pixel-island'].includes(skin.id)) {
@@ -254,7 +267,7 @@ test('双指操作不打断主指拖动', async ({ page }) => {
     type: 'touchStart',
     touchPoints: [primary, secondary],
   });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [primary] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [secondary] });
   await expect(orb).toHaveAttribute('data-dragging', 'true');
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchMove',

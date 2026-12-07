@@ -4,6 +4,7 @@ import {
   Dices,
   Grid3X3,
   LampDesk,
+  Layers2,
   PawPrint,
   Pencil,
   Spade,
@@ -12,8 +13,18 @@ import {
 } from 'lucide-react';
 
 export type GameId =
-  'farm' | 'pet' | 'life' | 'stock' | 'gomoku' | 'undercover' | 'draw' | 'landlords' | 'dark-room';
+  | 'farm'
+  | 'pet'
+  | 'life'
+  | 'stock'
+  | 'gomoku'
+  | 'undercover'
+  | 'draw'
+  | 'landlords'
+  | 'dark-room'
+  | '2048';
 export const gameTitles: Record<GameId, string> = {
+  '2048': '2048',
   farm: '摸鱼农场',
   pet: '伙伴营地',
   life: '人生重开模拟器',
@@ -25,6 +36,7 @@ export const gameTitles: Record<GameId, string> = {
   'dark-room': '小黑屋模拟器',
 };
 export const gameIcons = {
+  '2048': Layers2,
   farm: Sprout,
   pet: PawPrint,
   life: Dices,
