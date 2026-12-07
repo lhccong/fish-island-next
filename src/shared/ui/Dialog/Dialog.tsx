@@ -17,6 +17,7 @@ interface DialogProps {
   hideTitle?: boolean;
   style?: CSSProperties;
   trigger?: ReactElement;
+  initialFocusRef?: RefObject<HTMLElement | null>;
   returnFocusRef?: RefObject<HTMLElement | null>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -38,6 +39,7 @@ export function Dialog({
   hideTitle = false,
   style,
   trigger,
+  initialFocusRef,
   returnFocusRef,
   title,
   description,
@@ -72,9 +74,14 @@ export function Dialog({
           data-layer={layer}
           style={style}
           {...(onEscapeKeyDown ? { onEscapeKeyDown } : {})}
-          onOpenAutoFocus={() => {
+          onOpenAutoFocus={(event) => {
             returnFocus.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            const target = initialFocusRef?.current;
+            if (target) {
+              event.preventDefault();
+              target.focus();
+            }
           }}
           onCloseAutoFocus={(event) => {
             const target = returnFocusRef?.current ?? (!trigger ? returnFocus.current : null);

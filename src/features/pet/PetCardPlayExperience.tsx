@@ -16,6 +16,7 @@ import { PetCardFeedback } from './cards/PetCardFeedback';
 import { PetCardHistory } from './cards/PetCardHistory';
 import { PetCardNavigation, type PetCardView } from './cards/PetCardNavigation';
 import { PetCardShowcase } from './cards/PetCardShowcase';
+import { PetShowcasePresets } from './PetShowcasePresets';
 import { PetPackRevealActions } from './cards/PetPackActions';
 import { PetPackCarousel } from './cards/PetPackCarousel';
 import { PetPackPurchase } from './PetPackPurchase';
@@ -74,6 +75,7 @@ export function PetCardPlayExperience({
   const collection = new Map(state.collection.map((card) => [card.cardId, card]));
   const collected = [...collection.keys()].filter((id) => catalog.cards[id]);
   const showcased = state.collection.filter((card) => card.showcased).map(({ cardId }) => cardId);
+  const presets = state.showcasePresets;
   const move: MovePack | undefined =
     multiple && !result && !opening && !pending && !playingShiny
       ? (direction, preserveScroll) => {
@@ -203,6 +205,9 @@ export function PetCardPlayExperience({
                   owned={collected}
                   showcased={showcased}
                   pending={pending}
+                  presetControls={
+                    <PetShowcasePresets {...{ presets, showcased, pending, submit, run }} />
+                  }
                   bulkUpgrade={
                     <PetCardBulkUpgrade
                       collection={state.collection}

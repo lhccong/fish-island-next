@@ -60,7 +60,12 @@ export function usePetCardActions(
       if (signal.aborted) return;
       accept(result);
       if (action.type === 'buy' && onPurchased) void onPurchased(signal).catch(() => {});
-      if (action.type === 'display' || action.type === 'remove' || action.type === 'removeAll')
+      if (
+        action.type === 'display' ||
+        action.type === 'remove' ||
+        action.type === 'removeAll' ||
+        action.type === 'applyShowcasePreset'
+      )
         onShowcaseChanged();
       if (action.type === 'upgrade' || action.type === 'upgradeAll') {
         const showcasedUpgraded = state.collection.some(

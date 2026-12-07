@@ -283,6 +283,8 @@ export {
   petCardBulkUpgradeQuote,
   petCardRequiredLevel,
   petCardStarStats,
+  petShowcasePresetNameLimit,
+  petShowcasePresetSlots,
 } from './card-play';
 export type {
   CollectedPetCard,
@@ -295,4 +297,6 @@ export type {
   PetCardPlayAction,
   PetCardPlayPort,
   PetCardPlayState,
+  PetShowcasePresets,
+  PetShowcasePresetSlot,
 } from './card-play';

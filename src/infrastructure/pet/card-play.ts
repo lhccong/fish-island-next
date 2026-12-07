@@ -1,5 +1,10 @@
 import type { SessionToken } from '@/domain/auth';
-import { petCardGradeIds } from '@/domain/pet';
+import {
+  petCardGradeIds,
+  petShowcaseLimit,
+  petShowcasePresetNameLimit,
+  petShowcasePresetSlots,
+} from '@/domain/pet';
 import type {
   PetCardCollectionPort,
   PetCardBatchResult,
@@ -8,6 +13,7 @@ import type {
   PetCardOwned,
   PetCardPlayPort,
   PetCardPlayState,
+  PetShowcasePresets,
 } from '@/domain/pet';
 import { createPetCardCatalogLoader } from './card-catalog';
 import { collectedCard, id, list, number, record, text } from './decode';
@@ -64,6 +70,31 @@ function batch(value: unknown): PetCardBatchResult | null {
   };
 }
 
+function showcasePresets(value: unknown): PetShowcasePresets {
+  const data = record(value);
+  const items = list(data.items, (value) => {
+    const preset = record(value);
+    const slot = petShowcasePresetSlots.find((slot) => slot === preset.slot);
+    const name = text(preset.name).trim();
+    const cardIds = list(preset.cardIds, text);
+    if (
+      slot === undefined ||
+      !name ||
+      name.length > petShowcasePresetNameLimit ||
+      !cardIds.length ||
+      cardIds.length > petShowcaseLimit ||
+      cardIds.some((id) => !id) ||
+      new Set(cardIds).size !== cardIds.length
+    )
+      throw new Error('展示柜预设数据无效');
+    return { slot, name, cardIds };
+  });
+  if (new Set(items.map(({ slot }) => slot)).size !== items.length)
+    throw new Error('展示柜预设槽位重复');
+  const selectedSlot = items.find(({ slot }) => slot === data.selectedSlot)?.slot ?? null;
+  return { items, selectedSlot };
+}
+
 function state(value: unknown): PetCardPlayState {
   const data = record(value);
   return {
@@ -84,6 +115,9 @@ function state(value: unknown): PetCardPlayState {
     collection: list(data.collection, owned),
     pending: data.pending == null ? null : opening(data.pending),
     batch: batch(data.batch),
+    ...(data.showcasePresets == null
+      ? {}
+      : { showcasePresets: showcasePresets(data.showcasePresets) }),
   };
 }
 

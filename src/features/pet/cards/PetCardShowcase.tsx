@@ -35,6 +35,7 @@ export function PetCardShowcase({
   onReplay,
   upgrades,
   bulkUpgrade,
+  presetControls,
 }: {
   cardIds: readonly PetCardId[];
   owned: PetCardId[];
@@ -44,6 +45,7 @@ export function PetCardShowcase({
   onRemoveAll: () => void;
   onReplay: (id: PetCardId) => void;
   bulkUpgrade?: ReactNode;
+  presetControls?: ReactNode;
   upgrades?: {
     collection: ReadonlyMap<PetCardId, PetCardOwned>;
     onUpgrade: (card: PetCardOwned) => void;
@@ -97,6 +99,7 @@ export function PetCardShowcase({
             </Button>
           </div>
         </div>
+        {presetControls}
         <ul className={styles.shelfGrid}>
           {visibleShowcased.map((id) => (
             <li key={id}>

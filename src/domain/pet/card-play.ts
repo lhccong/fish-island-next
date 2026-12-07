@@ -56,6 +56,21 @@ export type PetCardBatchResult =
   | { type: 'open'; openedPacks: number; newCards: number; duplicateCards: number }
   | ({ type: 'upgrade' } & PetCardUpgradeTotals);
 
+export const petShowcasePresetSlots = [1, 2, 3] as const;
+export const petShowcasePresetNameLimit = 20;
+export type PetShowcasePresetSlot = (typeof petShowcasePresetSlots)[number];
+
+export interface PetShowcasePreset {
+  slot: PetShowcasePresetSlot;
+  name: string;
+  cardIds: PetCardId[];
+}
+
+export interface PetShowcasePresets {
+  items: PetShowcasePreset[];
+  selectedSlot: PetShowcasePresetSlot | null;
+}
+
 export interface PetCardPlayState {
   day: string;
   freeRemaining: number;
@@ -67,6 +82,7 @@ export interface PetCardPlayState {
   collection: PetCardOwned[];
   pending: PetCardOpening | null;
   batch: PetCardBatchResult | null;
+  showcasePresets?: PetShowcasePresets;
 }
 
 export type PetCardPlayAction =
@@ -77,6 +93,12 @@ export type PetCardPlayAction =
   | { type: 'upgrade'; cardId: string; stars: number }
   | { type: 'upgradeAll' }
   | { type: 'removeAll' }
+  | {
+      type: 'saveShowcasePreset' | 'renameShowcasePreset';
+      slot: PetShowcasePresetSlot;
+      name: string;
+    }
+  | { type: 'applyShowcasePreset'; slot: PetShowcasePresetSlot }
   | { type: 'display' | 'remove'; cardId: string };
 
 export interface PetCardHistoryPage {

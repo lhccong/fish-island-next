@@ -12,6 +12,9 @@ export async function setupPetCardPlay(
     Pick<PetCardPlayState, 'opened' | 'level' | 'xpToNext' | 'stock' | 'collection'>
   > = {},
 ) {
+  const showcasePresets = { items: [], selectedSlot: null } as NonNullable<
+    PetCardPlayState['showcasePresets']
+  >;
   const state: PetCardPlayState = {
     day: petCardsDay(),
     freeRemaining: 2,
@@ -23,6 +26,7 @@ export async function setupPetCardPlay(
     collection: [],
     pending: null,
     batch: null,
+    showcasePresets,
     ...initial,
   };
   let stateFails = true;
@@ -181,6 +185,27 @@ export async function setupPetCardPlay(
           { cardId: 'fox', stars: 1, duplicates: 0, showcased: false, upgradeCost: 1 },
         ];
         openings.push(state.pending);
+      }
+    } else if ('slot' in action) {
+      const preset = showcasePresets.items.find(({ slot }) => slot === action.slot);
+      if (action.type === 'saveShowcasePreset') {
+        showcasePresets.items = showcasePresets.items.filter(({ slot }) => slot !== action.slot);
+        showcasePresets.items.push({
+          slot: action.slot,
+          name: action.name,
+          cardIds: state.collection
+            .filter(({ showcased }) => showcased)
+            .map(({ cardId }) => cardId),
+        });
+        showcasePresets.selectedSlot = action.slot;
+      } else {
+        expect(preset).toBeDefined();
+        if (action.type === 'renameShowcasePreset') preset!.name = action.name;
+        else {
+          for (const card of state.collection)
+            card.showcased = preset!.cardIds.includes(card.cardId);
+          showcasePresets.selectedSlot = action.slot;
+        }
       }
     } else if (action.type === 'removeAll') {
       removeAllIds.push(action.requestId);
