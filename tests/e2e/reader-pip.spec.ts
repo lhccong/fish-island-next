@@ -30,7 +30,7 @@ for (const skin of builtinSkins)
         { skin: skin.id, mode },
       );
       await page.goto('/reader');
-      await page.getByRole('button', { name: '阅读《画中画验收》' }).click();
+      await page.getByRole('button', { name: '继续阅读', exact: true }).click();
       const reader = page.getByRole('region', { name: '阅读器', exact: true });
       await expect(reader.getByText('第一章正文', { exact: true })).toBeVisible();
       await reader.getByRole('button', { name: '画中画', exact: true }).click();

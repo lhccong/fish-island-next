@@ -43,7 +43,7 @@ test('custom reading themes, credential isolation, speech cleanup and window geo
     });
   });
   await page.goto('/reader');
-  await page.getByRole('button', { name: '阅读《设置验收》' }).click();
+  await page.getByRole('button', { name: '继续阅读', exact: true }).click();
   const reader = page.getByRole('region', { name: '阅读器', exact: true });
   await expect(reader).toBeVisible();
   if (testInfo.project.name === 'desktop-chromium') {

@@ -84,39 +84,28 @@ export function ReaderWorkspace({
           <div className={styles.bookGrid}>
             {books.map((book) => (
               <article className={styles.bookCard} key={book.id}>
-                <button
-                  className={styles.cover}
-                  onClick={() => open(book.id)}
-                  aria-label={`阅读《${book.title}》`}
-                >
-                  {book.cover ? (
-                    <img
-                      src={book.cover}
-                      alt=""
-                      onError={(event) => {
-                        event.currentTarget.hidden = true;
-                      }}
-                    />
-                  ) : (
-                    <BookOpen size={38} />
+                <header>
+                  <h3>{book.title}</h3>
+                  <p>
+                    {book.author} · {book.sourceInfo.name} ·{' '}
+                    {book.source === 'local' ? 'TXT' : '在线'}
+                  </p>
+                </header>
+                <div className={styles.bookProgress}>
+                  <p>
+                    {book.lastReadTime
+                      ? `上次阅读：${new Date(book.lastReadTime).toLocaleString()}`
+                      : '尚未阅读'}
+                  </p>
+                  {book.lastReadTime > 0 && (
+                    <small>
+                      {
+                        book.chapters.find((chapter) => chapter.index === book.lastReadChapter)
+                          ?.title
+                      }
+                    </small>
                   )}
-                  <span>{book.title}</span>
-                </button>
-                <h3>{book.title}</h3>
-                <p>{book.author}</p>
-                <small>
-                  {book.sourceInfo.name} · {book.source === 'local' ? 'TXT' : '在线'}
-                </small>
-                <p>
-                  {book.lastReadTime
-                    ? `上次阅读：${new Date(book.lastReadTime).toLocaleString()}`
-                    : '尚未阅读'}
-                </p>
-                {book.lastReadTime > 0 && (
-                  <small>
-                    {book.chapters.find((chapter) => chapter.index === book.lastReadChapter)?.title}
-                  </small>
-                )}
+                </div>
                 <div className={styles.actions}>
                   <Button onClick={() => open(book.id)}>继续阅读</Button>
                   <Button

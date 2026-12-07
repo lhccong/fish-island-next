@@ -6,6 +6,7 @@ for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
     test(`${skin.id} ${mode}: complete reading flow and states`, async ({ page }, testInfo) => {
       test.setTimeout(90_000);
+      const mobile = page.viewportSize()!.width <= 760;
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.addInitScript(
@@ -16,6 +17,9 @@ for (const skin of builtinSkins)
         { skin: skin.id, mode },
       );
       await page.route('**/api/**', (route) => route.abort());
+      await page.route('https://fiction.example/cover.png', (route) =>
+        route.fulfill({ status: 404 }),
+      );
       let searchState = 'error';
       let contentRequests = 0;
       let firstSearch = true;
@@ -53,6 +57,7 @@ for (const skin of builtinSkins)
                   originName: '合成书源',
                   name: '迁移验收书',
                   author: '测试作者',
+                  coverUrl: 'https://fiction.example/cover.png',
                   intro: '合成数据，仅用于测试',
                 },
               ];
@@ -124,7 +129,15 @@ for (const skin of builtinSkins)
       await add.locator('[data-scroll-pagination="搜索结果"]').scrollIntoViewIfNeeded();
       await expect(add.getByRole('heading', { name: '迁移验收书' })).toHaveCount(1);
       await add.getByRole('button', { name: '关闭', exact: true }).click();
-      await page.getByRole('button', { name: '阅读《迁移验收书》' }).click();
+      const card = page.getByRole('article').filter({
+        has: page.getByRole('heading', { name: '迁移验收书', exact: true }),
+      });
+      await expect(card.locator('img')).toHaveCount(0);
+      await expect(card.getByText('测试作者 · 合成书源 · 在线')).toBeVisible();
+      await expect(card.getByText('尚未阅读')).toBeVisible();
+      const continueReading = card.getByRole('button', { name: '继续阅读', exact: true });
+      if (mobile) await continueReading.tap();
+      else await continueReading.click();
       const reader = page.getByRole('region', { name: '阅读器', exact: true });
       await expect(reader.getByText('正在加载章节…')).toBeVisible();
       releaseChapters();
@@ -177,7 +190,6 @@ for (const skin of builtinSkins)
       const requestsBefore = contentRequests;
       await reader.getByRole('button', { name: '紧急隐藏' }).click();
       await expect(reader).toHaveCount(0);
-      const mobile = page.viewportSize()!.width <= 760;
       if (mobile) await page.getByRole('link', { name: '返回发现', exact: true }).click();
       const themePicker = page.getByRole('button', { name: '切换主题', exact: true });
       if (mobile) await themePicker.press('Enter');

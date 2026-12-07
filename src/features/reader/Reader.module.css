@@ -53,10 +53,13 @@
 }
 .bookGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: var(--space-5);
 }
 .bookCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   padding: var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -66,42 +69,28 @@
   overflow-wrap: anywhere;
 }
 .bookCard h3 {
-  font-size: 1rem;
-  margin: var(--space-3) 0 var(--space-2);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  margin: 0 0 var(--space-1);
 }
-.bookCard small {
-  color: var(--color-muted);
+.bookCard p {
+  line-height: 1.5;
+  margin: 0;
+}
+.bookProgress small {
   display: block;
-  margin-bottom: var(--space-3);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
-.cover {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  width: 100%;
-  height: 190px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  position: relative;
-  overflow: hidden;
-  padding: var(--space-4);
-  cursor: pointer;
+.bookProgress small:not(:empty) {
+  margin-top: var(--space-1);
 }
-.cover img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  object-fit: cover;
-}
-.cover span {
-  max-width: 100%;
-  font-size: 1.1875rem;
-  line-height: 1.6;
+.bookCard .actions {
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
 }
 .wideDialog {
   width: min(700px, calc(100vw - 24px));
@@ -500,28 +489,8 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
-  .bookCard {
-    display: grid;
-    grid-template-columns: 90px minmax(0, 1fr);
-    gap: var(--space-2) var(--space-3);
-  }
-  .cover {
-    width: 90px;
-    height: 130px;
-    grid-row: span 5;
-    padding: var(--space-2);
-  }
-  .cover span {
-    font-size: 0.8125rem;
-  }
-  .bookCard h3,
-  .bookCard p,
-  .bookCard small {
-    margin: 0;
-  }
-  .bookCard .actions {
-    grid-column: 1 / -1;
-    margin-top: var(--space-2);
+  .bookCard .actions button[aria-label] {
+    min-width: 44px;
   }
   .reader,
   .reader[data-maximized='true'] {
