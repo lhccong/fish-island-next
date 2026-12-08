@@ -149,9 +149,9 @@ export function ReaderWorkspace({
       >
         <Button
           onClick={() => {
-            if (deleting) controller.getState().deleteBook(deleting);
+            const deleted = deleting && controller.getState().deleteBook(deleting);
             setDeleting(null);
-            setNotice('书籍已删除');
+            setNotice(deleted ? '书籍已删除' : '');
           }}
         >
           确认删除

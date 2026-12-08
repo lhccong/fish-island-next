@@ -314,6 +314,8 @@ ADR-027 补充补给铺数量购买：商品卡片持有数量草稿，按商品
 
 ADR-025 迁移独立阅读模块：domain/reader 端口、infrastructure/reader 协议与存储、features/reader 控制器及单一阅读内核；app 注入并挂载跨路由宿主，发现区提供 `/reader`。画中画与悬浮窗共享同一 DOM 和业务状态，不新增依赖，见 ADR-025。
 
+ADR-119 将本地 TXT 导入上限提高到 30 MB。新导入的目录和正文由阅读存储端口写入 IndexedDB，书架摘要、进度和设置沿用 localStorage，按需读取正文并兼容旧书架。过长正文分段呈现，导入成功以本机写入完成为准，见 ADR-119。
+
 ADR-028 按用户明确授权在 app/config 注入旧版阅读服务默认 accessToken，覆盖 ADR-025 的仅手动配置决策；搜索、目录和正文共用。独立导入弹窗修复 Portal 控件样式与状态布局，详见 ADR-028。
 
 ADR-031 修复阅读 loading/error 的弹性布局，并按旧版重做阅读/主题/朗读设置三页签，shared/ui 提供统一 Slider/Switch，无新增依赖；见 ADR-031。

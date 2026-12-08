@@ -65,6 +65,7 @@ export function decodeBook(value: unknown, online = false): Book {
     category: string(online ? row.kind : row.category).split(',')[0] ?? '',
     wordCount: typeof row.wordCount === 'number' ? String(row.wordCount) : string(row.wordCount),
     latestChapterTitle: string(row.latestChapterTitle),
+    ...(source === 'local' && row.localContentStored === true ? { localContentStored: true } : {}),
     chapters: Array.isArray(row.chapters) ? decodeChapters(row.chapters) : [],
     lastReadChapter: typeof row.lastReadChapter === 'number' ? row.lastReadChapter : 0,
     lastReadPosition:

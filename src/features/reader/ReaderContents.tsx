@@ -20,11 +20,13 @@ export function ReaderContents({
   const [query, setQuery] = useState('');
   const [searchContent, setSearchContent] = useState(false);
   const [reverse, setReverse] = useState(false);
-  const filtered = book.chapters.filter((chapter) =>
-    (searchContent ? `${chapter.title}\n${plainText(chapter.content || '')}` : chapter.title)
-      .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
+  const keyword = query.toLowerCase();
+  const filtered = book.chapters.filter((chapter) => {
+    if (chapter.title.toLowerCase().includes(keyword)) return true;
+    if (!searchContent || !chapter.content) return false;
+    const content = book.source === 'local' ? chapter.content : plainText(chapter.content);
+    return content.toLowerCase().includes(keyword);
+  });
   const chapters = reverse ? [...filtered].reverse() : filtered;
   return (
     <Dialog

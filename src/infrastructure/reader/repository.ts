@@ -1,10 +1,29 @@
-import type { ReaderRepository } from '@/domain/reader';
-import { defaultReaderSettings } from '@/domain/reader';
+import type { Table } from 'dexie';
+import {
+  defaultReaderSettings,
+  summarizeReaderBook,
+  type Chapter,
+  type ReaderRepository,
+} from '@/domain/reader';
 import { decodeBook, decodeSettings, record } from './decode';
+
+interface StoredText {
+  id: string;
+  chapters: Chapter[];
+}
 
 export function createReaderRepository(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
 ): ReaderRepository {
+  let texts: Promise<Table<StoredText, string>> | undefined;
+  const getTexts = () => {
+    texts ??= import('dexie').then(({ default: Dexie }) => {
+      const database = new Dexie('fish-island-reader');
+      database.version(1).stores({ texts: 'id' });
+      return database.table<StoredText, string>('texts');
+    });
+    return texts;
+  };
   return {
     load() {
       const saved = storage.getItem('fish-island:reader:v1');
@@ -30,7 +49,21 @@ export function createReaderRepository(
       };
     },
     save(library) {
-      storage.setItem('fish-island:reader:v1', JSON.stringify(library));
+      storage.setItem(
+        'fish-island:reader:v1',
+        JSON.stringify({ ...library, books: library.books.map(summarizeReaderBook) }),
+      );
+    },
+    async saveText(id, chapters) {
+      await (await getTexts()).put({ id, chapters });
+    },
+    async readText(id) {
+      const text = await (await getTexts()).get(id);
+      if (!text) throw new Error('找不到本地正文，请重新导入原文件。');
+      return text.chapters;
+    },
+    async deleteText(id) {
+      await (await getTexts()).delete(id);
     },
   };
 }

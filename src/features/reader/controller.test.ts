@@ -13,6 +13,9 @@ function setup(books: Book[] = [local()]) {
   const repository: ReaderRepository = {
     load: () => ({ books, settings: defaultReaderSettings }),
     save: vi.fn(),
+    saveText: vi.fn<ReaderRepository['saveText']>().mockResolvedValue(undefined),
+    readText: vi.fn<ReaderRepository['readText']>().mockResolvedValue([]),
+    deleteText: vi.fn<ReaderRepository['deleteText']>().mockResolvedValue(undefined),
   };
   const service: ReaderService = { search: vi.fn(), chapters: vi.fn(), content: vi.fn() };
   const controller = createReaderController(service, repository);
@@ -129,6 +132,7 @@ describe('reader controller', () => {
     controller.getState().progress(20);
     expect(controller.getState().storageError).toContain('本地存储失败');
     const broken = {
+      ...repository,
       load: () => {
         throw new Error('corrupt');
       },
@@ -138,6 +142,27 @@ describe('reader controller', () => {
     isolated.getState().initialize();
     isolated.getState().addBook(local());
     expect(broken.save).not.toHaveBeenCalled();
+  });
+  it('confirms a TXT import only after persistence and clears the body if saving its shelf entry fails', async () => {
+    const { controller, repository } = setup([]);
+    const book = local();
+    vi.mocked(repository.save).mockImplementationOnce(() => {
+      throw new Error('quota');
+    });
+
+    await expect(controller.getState().importBook(book)).rejects.toThrow('无法保存 TXT');
+    expect(controller.getState().books).toEqual([]);
+    expect(repository.deleteText).toHaveBeenCalledWith(book.id);
+
+    await controller.getState().importBook(book);
+    expect(repository.saveText).toHaveBeenLastCalledWith(book.id, book.chapters);
+    const shelfBook = controller.getState().books[0]!;
+    expect(shelfBook.chapters[0]?.content).toBeUndefined();
+    vi.mocked(repository.readText).mockResolvedValue(book.chapters);
+    await controller.getState().open(book.id);
+    expect(controller.getState().books[0]!.chapters).toEqual(book.chapters);
+    controller.getState().close();
+    expect(controller.getState().books[0]!.chapters).toEqual(shelfBook.chapters);
   });
   it('does not overwrite other chapter progress with delayed scroll saves', async () => {
     const { controller } = setup();

@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   defaultReaderSettings,
+  summarizeReaderBook,
   type Book,
   type Chapter,
   type ReaderRepository,
@@ -21,7 +22,8 @@ export interface ReaderState {
   launch: { version: number; contents: boolean };
   initialize: () => void;
   addBook: (book: Book) => void;
-  deleteBook: (id: string) => void;
+  importBook: (book: Book) => Promise<void>;
+  deleteBook: (id: string) => boolean;
   open: (id: string, chapter?: number, contents?: boolean) => Promise<void>;
   jump: (index: number, refresh?: boolean) => Promise<void>;
   refresh: () => Promise<void>;
@@ -71,6 +73,11 @@ export function createReaderController(
       try {
         let book = get().books.find((item) => item.id === id);
         if (!book) throw new Error('书籍已被移除');
+        if (book.localContentStored && !book.chapters.some((item) => item.content)) {
+          const chapters = await repository.readText(id);
+          if (version !== generation) return;
+          book = { ...book, chapters };
+        }
         if (book.source === 'online' && (!book.chapters.length || refresh)) {
           const chapters = await service.chapters(connection(), book, refresh, abort.signal);
           if (version !== generation) return;
@@ -144,13 +151,49 @@ export function createReaderController(
         set({ books: [...get().books, book] });
         save();
       },
+      async importBook(book) {
+        if (!storageReadable) throw new Error('无法读取本地书架，请刷新后重试。');
+        const storageMessage = '无法保存 TXT，请检查浏览器存储空间后重试。';
+        try {
+          await repository.saveText(book.id, book.chapters);
+        } catch {
+          throw new Error(storageMessage);
+        }
+        const books = [...get().books, summarizeReaderBook({ ...book, localContentStored: true })];
+        try {
+          repository.save({ books, settings: get().settings });
+        } catch {
+          await repository.deleteText(book.id).catch(() => undefined);
+          throw new Error(storageMessage);
+        }
+        set({ books, storageError: '' });
+      },
       deleteBook(id) {
+        const book = get().books.find((item) => item.id === id);
+        if (!book) return false;
+        const books = get().books.filter((item) => item.id !== id);
+        try {
+          repository.save({ books, settings: get().settings });
+        } catch {
+          set({ storageError: '无法保存书架，请检查浏览器存储后重试。' });
+          return false;
+        }
         if (get().activeId === id) get().close();
-        set({ books: get().books.filter((book) => book.id !== id) });
-        save();
+        set({ books, storageError: '' });
+        if (book.localContentStored) {
+          void repository.deleteText(id).catch(() => {
+            set({ storageError: '浏览器未能清理已删除书籍的本地正文。' });
+          });
+        }
+        return true;
       },
       async open(id, chapter, contents = false) {
+        const previous = get().activeId;
         set({
+          books:
+            previous && previous !== id
+              ? get().books.map((book) => (book.id === previous ? summarizeReaderBook(book) : book))
+              : get().books,
           activeId: id,
           hidden: false,
           launch: { version: get().launch.version + 1, contents },
@@ -196,7 +239,13 @@ export function createReaderController(
         lastRequest = null;
         pending?.abort();
         ++generation;
-        set({ activeId: null, hidden: false, status: 'idle' });
+        const id = get().activeId;
+        set({
+          books: get().books.map((book) => (book.id === id ? summarizeReaderBook(book) : book)),
+          activeId: null,
+          hidden: false,
+          status: 'idle',
+        });
       },
     };
   });

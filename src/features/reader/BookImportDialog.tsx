@@ -1,7 +1,7 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useRef, useState, type RefObject } from 'react';
 import { FileUp } from 'lucide-react';
-import { importTextBook, type ReaderService } from '@/domain/reader';
+import { importTextBook, maxTextFileMegabytes, type ReaderService } from '@/domain/reader';
 import { Dialog } from '@/shared/ui/Dialog';
 import { Button } from '@/shared/ui/Button';
 import type { ReaderController } from './controller';
@@ -48,7 +48,7 @@ export function BookImportDialog({
             <FileUp size={16} aria-hidden="true" />
             {importing ? <LoadingIndicator compact>{'正在导入…'}</LoadingIndicator> : '导入 TXT'}
           </Button>
-          <span>本地文件 · UTF-8 / GB18030 · 最大 10 MB</span>
+          <span>本地文件 · UTF-8 / GB18030 · 最大 {maxTextFileMegabytes} MB</span>
         </div>
         <Button variant="secondary" onClick={() => changeOpen(false)}>
           关闭
@@ -71,12 +71,14 @@ export function BookImportDialog({
           setImporting(true);
           setError('');
           try {
-            if (!/\.txt$/i.test(file.name) || file.size > 10 * 1024 * 1024)
-              throw new Error('请选择不超过 10 MB 的 TXT 文件');
+            if (!/\.txt$/i.test(file.name) || file.size > maxTextFileMegabytes * 1024 * 1024)
+              throw new Error(`请选择不超过 ${maxTextFileMegabytes} MB 的 TXT 文件`);
             const data = await file.arrayBuffer();
             let text = new TextDecoder('utf-8').decode(data);
             if (text.includes('\uFFFD')) text = new TextDecoder('gb18030').decode(data);
-            controller.getState().addBook(importTextBook(file.name, text, crypto.randomUUID()));
+            await controller
+              .getState()
+              .importBook(importTextBook(file.name, text, crypto.randomUUID()));
             onImported('TXT 已导入书架');
             onOpenChange(false);
           } catch (error) {
