@@ -61,7 +61,7 @@ for (const skin of builtinSkins)
         );
         return route.fulfill({ json: { code: 0, data: true } });
       });
-      await page.route('https://oss.cqbo.com/moyu/fudai.jpg', (route) => route.abort());
+      await page.route('https://oss.yucoder.cn/moyu/fudai.jpg', (route) => route.abort());
       const draft = page.getByRole('textbox', { name: '消息草稿' });
       await draft.fill('数量角标不影响草稿');
       fixture.push('101', '合成新福袋[luckybag]a[/luckybag]');

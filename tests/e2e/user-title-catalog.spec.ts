@@ -38,7 +38,7 @@ for (const skin of builtinSkins) {
         if (artworkFailed) await route.abort();
         else await route.fulfill({ contentType: 'image/svg+xml', body: artwork });
       });
-      await page.route('https://oss.cqbo.com/moyu/title/30.png', (route) =>
+      await page.route('https://oss.yucoder.cn/moyu/title/30.png', (route) =>
         route.fulfill({ contentType: 'image/svg+xml', body: artwork }),
       );
       const sender = { id: '456', name: '合成岛友', titleId: '30' };

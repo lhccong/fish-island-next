@@ -25,7 +25,7 @@ SVG 使用原生文字、图形、渐变和滤镜，不包含脚本、位图或 
 | 39      | 39.png           | 404，编号回退 |
 | 40      | 40.png           | 404，编号回退 |
 
-以上地址均位于 `https://oss.cqbo.com/moyu/title/`，配置入口为 `src/features/chat/title-assets.ts`。其他图片按实际原图比例预留尺寸。测试截图、临时脚本、独立预览构建和测试结果在交付前清理。
+以上地址均位于 `https://oss.yucoder.cn/moyu/title/`，配置入口为 `src/features/chat/title-assets.ts`。其他图片按实际原图比例预留尺寸。测试截图、临时脚本、独立预览构建和测试结果在交付前清理。
 
 ## 最终检查结果
 

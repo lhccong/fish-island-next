@@ -106,7 +106,7 @@ for (const skin of builtinSkins)
           return route.fulfill({ json: { code: 50001, message: '列表读取失败' } });
         return route.fulfill({ json: { code: 0, data: activeState === 'empty' ? [] : [bag] } });
       });
-      await page.route('https://oss.cqbo.com/moyu/fudai.jpg', (route) =>
+      await page.route('https://oss.yucoder.cn/moyu/fudai.jpg', (route) =>
         route.fulfill({
           contentType: 'image/svg+xml',
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#be2535"/><text x="18" y="44" fill="white" font-size="32">福</text></svg>',

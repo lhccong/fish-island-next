@@ -22,7 +22,7 @@ export function LuckyBagArtwork({
     </span>
   ) : (
     <img
-      src="https://oss.cqbo.com/moyu/fudai.jpg"
+      src="https://oss.yucoder.cn/moyu/fudai.jpg"
       alt={decorative ? '' : '福袋'}
       width={size}
       height={size}

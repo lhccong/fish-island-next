@@ -42,7 +42,7 @@ for (const skin of builtinSkins)
             },
           }),
         );
-        await page.route('https://oss.cqbo.com/moyu/fudai.jpg', (route) => route.abort());
+        await page.route('https://oss.yucoder.cn/moyu/fudai.jpg', (route) => route.abort());
         const draft = page.getByRole('textbox', { name: '消息草稿' });
         await draft.fill('保留草稿');
         for (const [index, tag] of ['redpacket', 'luckybag'].entries()) {

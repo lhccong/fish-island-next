@@ -33,7 +33,7 @@ it('uses only trusted HTTPS image entries and never accepts message URLs or prot
     if (id === 25) continue;
     const asset = titleAsset(String(id), undefined)!;
     expect(asset).toMatchObject({ remote: true, personal: ![16, 17, 18].includes(id) });
-    expect(new URL(asset.src).origin).toBe('https://oss.cqbo.com');
+    expect(new URL(asset.src).origin).toBe('https://oss.yucoder.cn');
   }
   for (const id of ['toString', '__proto__', '999', 'https://untrusted.test/a.svg'])
     expect(titleAsset(id, 7)).toBeUndefined();

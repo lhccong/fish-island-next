@@ -34,7 +34,7 @@ for (const skin of builtinSkins)
         await page.route('**/api/user/title/catalog', (route) =>
           route.fulfill({ json: { code: 0, data: catalog } }),
         );
-        await page.route('https://oss.cqbo.com/moyu/title/39.png', (route) =>
+        await page.route('https://oss.yucoder.cn/moyu/title/39.png', (route) =>
           route.fulfill({ contentType: 'image/svg+xml', body: artwork }),
         );
         for (const url of [configuredUrl, rabbitUrl])

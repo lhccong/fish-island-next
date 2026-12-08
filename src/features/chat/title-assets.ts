@@ -97,7 +97,7 @@ function legacyAsset(id: string | undefined, level: number | undefined): TitleAs
         height: imageTitleHeight,
         remote: true,
         personal: id !== '16' && id !== '17' && id !== '18',
-        src: `https://oss.cqbo.com/moyu/title/${file}`,
+        src: `https://oss.yucoder.cn/moyu/title/${file}`,
       };
     }
     return undefined;

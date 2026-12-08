@@ -80,7 +80,7 @@ for (const skin of builtinSkins)
     }, info) => {
       const fixture = await setupChatMenu(page, skin.id, mode);
       const mobile = page.viewportSize()!.width <= 760;
-      await page.route('https://oss.cqbo.com/moyu/title/**', (route) =>
+      await page.route('https://oss.yucoder.cn/moyu/title/**', (route) =>
         route.fulfill({
           contentType: 'image/svg+xml',
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="382" height="100"><rect width="382" height="100" rx="50" fill="#5d4596"/><text x="100" y="65" fill="white" font-size="55">查无此人</text></svg>',
@@ -157,7 +157,7 @@ for (const skin of builtinSkins)
       if (skin.id === 'wps') {
         profileTitle = 19;
         let pendingImage: Route | undefined;
-        await page.route('https://oss.cqbo.com/moyu/title/**', (route) => {
+        await page.route('https://oss.yucoder.cn/moyu/title/**', (route) => {
           pendingImage = route;
         });
         await openCard();
@@ -185,7 +185,7 @@ for (const skin of builtinSkins)
       const draft = page.getByRole('textbox', { name: '消息草稿' });
       await draft.fill('换肤保留草稿');
       let imageRoute: Route | undefined;
-      await page.route('https://oss.cqbo.com/moyu/title/**', (route) => {
+      await page.route('https://oss.yucoder.cn/moyu/title/**', (route) => {
         imageRoute = route;
       });
       const push = (id: number, titleId: string, level?: number) =>
