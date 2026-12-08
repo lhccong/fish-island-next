@@ -11,6 +11,7 @@ import {
   type OnlinePort,
   type PublicMove,
   type Variant,
+  type XiangqiPlayer,
 } from '@/domain/xiangqi';
 
 const record = (value: unknown) =>
@@ -58,9 +59,14 @@ function decodeMove(data: Record<string, unknown>): PublicMove | null {
   };
 }
 
-function player(value: unknown, fallback: string) {
-  const name = record(value)?.name;
-  return { name: typeof name === 'string' && name.trim() ? name.slice(0, 100) : fallback };
+function player(value: unknown, fallback: string): XiangqiPlayer {
+  const info = record(value);
+  const name = info?.name ?? info?.userName;
+  const avatar = info?.avatar ?? info?.userAvatar;
+  return {
+    name: typeof name === 'string' && name.trim() ? name.slice(0, 100) : fallback,
+    avatar: typeof avatar === 'string' && /^https?:\/\//i.test(avatar) ? avatar : null,
+  };
 }
 
 export function decodeXiangqiEvent(raw: unknown): OnlineEvent | null {
@@ -85,7 +91,14 @@ export function decodeXiangqiEvent(raw: unknown): OnlineEvent | null {
   if (frame.type === 'joinSuccess') {
     const opponentId = numericId(data.playerId);
     return opponentId
-      ? { type: 'joined', roomId, variant, opponentId, ...(requestId ? { requestId } : {}) }
+      ? {
+          type: 'joined',
+          roomId,
+          variant,
+          opponentId,
+          opponent: player(data.playerInfo, ''),
+          ...(requestId ? { requestId } : {}),
+        }
       : null;
   }
   if (frame.type === 'moveChess') {

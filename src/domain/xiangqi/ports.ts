@@ -10,7 +10,8 @@ export const supportsXiangqiSpectators = (roomId: string) => /^x-[a-z0-9_-]{1,62
 export const isXiangqiRoom = (roomId: string) =>
   /^\d{1,20}$/.test(roomId) || supportsXiangqiSpectators(roomId);
 
-export type SpectatorPlayers = Readonly<Record<Side, { name: string }>>;
+export type XiangqiPlayer = Readonly<{ name: string; avatar: string | null }>;
+export type SpectatorPlayers = Readonly<Record<Side, XiangqiPlayer>>;
 
 export type OnlineCommand =
   | { type: 'create'; variant: Variant }
@@ -30,7 +31,14 @@ export type OnlineCommand =
 
 export type OnlineEvent =
   | { type: 'created'; roomId: string; variant: Variant }
-  | { type: 'joined'; roomId: string; variant: Variant; opponentId: string; requestId?: string }
+  | {
+      type: 'joined';
+      roomId: string;
+      variant: Variant;
+      opponentId: string;
+      opponent: XiangqiPlayer;
+      requestId?: string;
+    }
   | ({ type: 'move' | 'watchMove'; roomId: string } & PublicMove)
   | {
       type: 'watched';

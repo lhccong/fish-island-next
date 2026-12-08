@@ -12,16 +12,25 @@ const durationUnits = [
   { value: '1440', label: '天' },
 ];
 
-function ScriptMarkDialog({
+const restrictions = [
+  { scope: 'script', banned: true, label: '封禁脚本' },
+  { scope: 'script', banned: false, label: '解禁脚本' },
+  { scope: 'steal', banned: true, label: '封禁偷菜' },
+  { scope: 'steal', banned: false, label: '解禁偷菜' },
+] as const;
+type Restriction = (typeof restrictions)[number];
+
+function UserRestrictionDialog({
   port,
   user,
-  marked,
+  restriction,
   ...frameProps
-}: EditorProps & { port: AdminPort; user: AdminUser; marked: boolean }) {
+}: EditorProps & { port: AdminPort; user: AdminUser; restriction: Restriction }) {
   const [duration, setDuration] = useState('24');
   const [unit, setUnit] = useState('60');
   const errorId = useId();
-  const name = user.name || user.account;
+  const name = user.name || user.account || user.id;
+  const { scope, banned, label } = restriction;
   const minutes = Number(duration) * Number(unit);
   const durationError =
     !/^\d+$/.test(duration.trim()) || minutes < 1
@@ -29,20 +38,31 @@ function ScriptMarkDialog({
       : minutes > 2_147_483_647
         ? '封禁时长过长，请输入更小的数值。'
         : '';
+  const target =
+    scope === 'steal'
+      ? banned
+        ? `封禁期间，「${name}」不能偷取好友作物，仍可收获自己的作物。`
+        : `解除「${name}」的农场偷菜封禁？`
+      : banned
+        ? `对用户「${name}」启用脚本限制。`
+        : `解除用户「${name}」的脚本限制？`;
 
   return (
     <EditorFrame
       {...frameProps}
       size="compact"
-      title={marked ? '封禁脚本' : '解禁脚本'}
+      title={label}
       submitLabel="确认"
-      submitDisabled={marked && Boolean(durationError)}
-      onSubmit={(signal) => port.markScript(user.id, marked, signal, marked ? minutes : undefined)}
+      submitDisabled={banned && Boolean(durationError)}
+      onSubmit={(signal) => {
+        const durationMinutes = banned ? minutes : undefined;
+        return scope === 'steal'
+          ? port.setFarmStealBan(user.id, banned, signal, durationMinutes)
+          : port.markScript(user.id, banned, signal, durationMinutes);
+      }}
     >
-      <p className={styles.scriptTarget}>
-        {marked ? `对用户「${name}」启用脚本限制。` : `解除用户「${name}」的脚本限制？`}
-      </p>
-      {marked && (
+      <p className={styles.restrictionTarget}>{target}</p>
+      {banned && (
         <>
           <div className={styles.durationFields}>
             <Field
@@ -68,7 +88,7 @@ function ScriptMarkDialog({
 }
 
 export function UserActions({ port, user }: { port: AdminPort; user: AdminUser }) {
-  const [action, setAction] = useState<'titles' | 'mark' | 'unmark' | null>(null);
+  const [action, setAction] = useState<'titles' | Restriction | null>(null);
   const [notice, setNotice] = useState('');
   const origin = useRef<HTMLElement | null>(null);
   return (
@@ -82,24 +102,18 @@ export function UserActions({ port, user }: { port: AdminPort; user: AdminUser }
       >
         查看称号
       </Button>
-      <Button
-        variant="secondary"
-        onClick={(e) => {
-          origin.current = e.currentTarget;
-          setAction('mark');
-        }}
-      >
-        封禁脚本
-      </Button>
-      <Button
-        variant="secondary"
-        onClick={(e) => {
-          origin.current = e.currentTarget;
-          setAction('unmark');
-        }}
-      >
-        解禁脚本
-      </Button>
+      {restrictions.map((restriction) => (
+        <Button
+          key={restriction.label}
+          variant="secondary"
+          onClick={(event) => {
+            origin.current = event.currentTarget;
+            setAction(restriction);
+          }}
+        >
+          {restriction.label}
+        </Button>
+      ))}
       {notice && <span role="status">{notice}</span>}
       {action === 'titles' && (
         <UserTitles
@@ -109,16 +123,16 @@ export function UserActions({ port, user }: { port: AdminPort; user: AdminUser }
           returnFocusRef={origin}
         />
       )}
-      {(action === 'mark' || action === 'unmark') && (
-        <ScriptMarkDialog
+      {action && action !== 'titles' && (
+        <UserRestrictionDialog
           port={port}
           user={user}
-          marked={action === 'mark'}
+          restriction={action}
           returnFocusRef={origin}
           onClose={() => setAction(null)}
           onSaved={() => {
             setAction(null);
-            setNotice(action === 'mark' ? '已封禁脚本' : '已解禁脚本');
+            setNotice(`已${action.label}`);
           }}
         />
       )}

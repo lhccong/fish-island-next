@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 export const legacyHeaders: Record<string, string[]> = {
-  '/admin/user': ['id', '账号', '用户名', '头像', '简介', '权限', '注册时间', '更新时间', '操作'],
+  '/admin/user': ['id', '用户名', '头像', '简介', '权限', '注册时间', '更新时间', '操作'],
   '/admin/title': ['ID', '称号名称', '创建时间', '更新时间', '操作'],
   '/admin/tags': ['id', '标签名称', '颜色', '图标', '类型', '排序', '操作'],
   '/admin/word/library': ['id', '单词', '分类', '类型', '创建时间', '更新时间', '操作'],

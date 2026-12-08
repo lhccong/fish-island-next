@@ -35,6 +35,9 @@
   gap: 8px;
   flex-wrap: nowrap;
 }
+.rowActions[data-section='user'] {
+  flex-wrap: wrap;
+}
 .tag {
   display: inline-block;
   padding: 2px 8px;
@@ -97,7 +100,7 @@
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
 }
-.scriptTarget {
+.restrictionTarget {
   margin: 0;
   overflow-wrap: anywhere;
 }

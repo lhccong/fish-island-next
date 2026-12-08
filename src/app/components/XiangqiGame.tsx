@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { accountTools } from '@/app/config/account-tools';
 import { authController } from '@/app/config/auth';
 import { chatRealtime } from '@/app/config/chat';
 import { publicGameChat } from '@/app/config/public-game-chat';
@@ -81,6 +82,8 @@ export function XiangqiGame() {
       <OnlineChess
         key={session.user.id}
         session={online}
+        user={session.user}
+        profiles={accountTools}
         initialRoom={initialRoom}
         initialIntent={mode === 'spectator' ? 'watch' : mode === 'join' ? 'join' : 'enter'}
         onHandled={handled}

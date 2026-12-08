@@ -185,6 +185,13 @@ export function createAdminClient(
       }
       return mutate(`redpacket/script/mark?${query}`, s);
     },
+    setFarmStealBan: (userId, banned, signal, durationMinutes) => {
+      const query = new URLSearchParams({ userId, banned: String(banned) });
+      if (banned && durationMinutes !== undefined) {
+        query.set('durationMinutes', String(durationMinutes));
+      }
+      return mutate(`steal/admin/ban?${query}`, signal);
+    },
     handleReport: (id, status, remark, s) =>
       mutate('report/admin/handle', s, { id, status, handleRemark: remark }),
     muteUser: (userId, duration, s) => mutate('user/mute/add', s, { userId, duration }),

@@ -12,7 +12,6 @@ export function UserList({ port, initial }: { port: AdminPort; initial: AdminFil
       initial={initial}
       columns={[
         { key: 'id', label: 'id', render: (v) => v.id, width: 100 },
-        { key: 'account', label: '账号', render: (v) => v.account, width: 140 },
         { key: 'name', label: '用户名', render: (v) => v.name, primary: true, width: 140 },
         {
           key: 'avatar',

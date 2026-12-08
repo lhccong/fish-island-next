@@ -91,7 +91,10 @@ for (const skin of builtinSkins)
           snapshot(watch()[0]!.content.requestId, []);
           await expect(page.getByText('正在加载观战棋谱…')).toBeVisible();
           snapshot(watch()[1]!.content.requestId, [initialMove]);
-          await expect(page.getByText('红方 合成红方')).toBeVisible();
+          const players = page.getByRole('group', { name: '对局棋手' });
+          await expect(players.getByText('合成红方', { exact: true })).toBeVisible();
+          await expect(players.getByText('合成黑方', { exact: true })).toBeVisible();
+          await expect(page.getByRole('region', { name: '公共聊天室' })).toBeVisible();
           await expect(square(45)).toHaveAccessibleName(/红方炮/);
           await expect(square(27)).toHaveAccessibleName(/黑方暗子/);
           await expect(square(27)).toHaveAttribute('aria-disabled', 'true');

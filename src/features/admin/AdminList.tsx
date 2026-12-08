@@ -102,7 +102,7 @@ export function AdminList<K extends AdminCollection>({
             ) : undefined
           }
           actions={(item) => (
-            <div className={styles.rowActions}>
+            <div className={styles.rowActions} data-section={section}>
               {editor && (
                 <Button
                   variant="secondary"

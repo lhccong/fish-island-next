@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   getPetCard,
+  petCardGradeIds,
   petCardRequiredLevel,
   type PetCardCatalog,
   type PetCardId,
@@ -73,7 +74,13 @@ export function PetCardPlayExperience({
   const batchView = state.batch?.type === 'upgrade' ? 'collection' : 'pack';
   const batch = activeView === batchView ? state.batch : null;
   const collection = new Map(state.collection.map((card) => [card.cardId, card]));
-  const collected = [...collection.keys()].filter((id) => catalog.cards[id]);
+  const collected = [...collection.keys()]
+    .filter((id) => catalog.cards[id])
+    .sort(
+      (first, second) =>
+        petCardGradeIds.indexOf(getPetCard(second, catalog).grade) -
+        petCardGradeIds.indexOf(getPetCard(first, catalog).grade),
+    );
   const showcased = state.collection.filter((card) => card.showcased).map(({ cardId }) => cardId);
   const presets = state.showcasePresets;
   const move: MovePack | undefined =

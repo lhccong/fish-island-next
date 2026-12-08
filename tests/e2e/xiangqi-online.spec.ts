@@ -1,11 +1,14 @@
-import { expect, test, type WebSocketRoute } from '@playwright/test';
+import { expect as playwrightExpect, test, type WebSocketRoute } from '@playwright/test';
 import { changeAppearance } from './undercover-fixture';
 
 test.use({ hasTouch: true, serviceWorkers: 'block' });
-test.setTimeout(60_000);
+test.setTimeout(90_000);
+const expect = playwrightExpect.configure({ timeout: 15_000 });
+
+const avatar = 'https://example.test/chess-player.png';
 
 for (const width of [1440, 375, 390])
-  test(`${width}px 中国象棋联机邀请、着法校验和断线`, async ({ page }) => {
+  test(`${width}px 中国象棋等待席位、联机聊天、着法和断线`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.addInitScript(() => {
       localStorage.setItem('fish-island:skin', 'wechat');
@@ -24,6 +27,25 @@ for (const width of [1440, 375, 390])
     await page.route('**/api/user/**', (route) =>
       route.fulfill({
         json: { code: 0, data: { id: '101', userName: '合成棋手', userRole: 'user' } },
+      }),
+    );
+    const snapshot = width === 1440;
+    const opponent = '合成对手';
+    let profileReads = 0;
+    await page.route(/\/api\/user\/get\/vo\?id=202$/, (route) => {
+      profileReads++;
+      if (profileReads === 1) return route.fulfill({ status: 503, json: {} });
+      return route.fulfill({
+        json: { code: 0, data: { id: '202', userName: opponent, userAvatar: avatar } },
+      });
+    });
+    await page.route(avatar, (route) =>
+      route.fulfill({
+        contentType: 'image/png',
+        body: Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aHt8AAAAASUVORK5CYII=',
+          'base64',
+        ),
       }),
     );
     await page.route('**/api/chat/message/send', async (route) => {
@@ -77,19 +99,44 @@ for (const width of [1440, 375, 390])
     const roomId = 'x-987654';
     push('createChessRoom', { roomId, gameType: 'hidden' });
     await expect(page.getByText('等待好友加入…')).toBeVisible();
+    const board = page.getByRole('group', { name: '中国象棋棋盘' });
+    const openingPiece = board.locator('[data-square="54"]');
+    await expect(openingPiece).toHaveAccessibleName(/红方暗子/);
+    await expect(openingPiece).toHaveAttribute('aria-disabled', 'true');
+    await openingPiece.focus();
+    await page.keyboard.press('Enter');
+    await expect(openingPiece).toHaveAttribute('aria-pressed', 'false');
+    const players = page.getByRole('group', { name: '对局棋手' });
+    await expect(players.getByText('合成棋手（你）')).toBeVisible();
+    await expect(players.getByText('等待加入')).toBeVisible();
+    expect(commands.filter(({ data }) => data?.type === 'moveChess')).toHaveLength(0);
+    await expect(page.getByRole('region', { name: '公共聊天室' })).toBeVisible();
     await activate(page.getByRole('button', { name: '发送邀请' }));
     await expect(page.getByText('已发送到公共聊天室')).toBeVisible();
-    await activate(page.getByRole('button', { name: '公共聊天', exact: true }));
     const draft = page.getByRole('textbox', { name: '公共聊天消息' });
     await draft.fill('合成棋局草稿');
-    push('joinSuccess', { roomId, playerId: '202', gameType: 'hidden', yourColor: 'black' });
-    await expect(page.getByText('房间 x-987654 · 你执红方')).toBeVisible();
+    push('joinSuccess', {
+      roomId,
+      playerId: '202',
+      gameType: 'hidden',
+      yourColor: 'red',
+      ...(snapshot ? { playerInfo: { name: opponent, avatar } } : {}),
+    });
+    if (!snapshot) {
+      await expect(page.getByText('对手资料加载失败')).toBeVisible();
+      await activate(page.getByRole('button', { name: '重试资料' }));
+    }
+    await expect(players.getByText(opponent, { exact: true })).toBeVisible();
+    await expect(players.getByRole('img', { name: `${opponent}的头像` })).toHaveJSProperty(
+      'naturalWidth',
+      1,
+    );
+    await expect(draft).toHaveValue('合成棋局草稿');
     await activate(page.getByRole('button', { name: '复制观战链接' }));
     await expect(page.getByText('观战链接已复制')).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem('synthetic-watch-link'))).toContain(
       '/game/chineseChess?roomId=x-987654&mode=spectator',
     );
-    const board = page.getByRole('group', { name: '中国象棋棋盘' });
     await activate(board.locator('[data-square="54"]'));
     await activate(board.locator('[data-square="45"]'));
     await expect
@@ -120,6 +167,11 @@ for (const width of [1440, 375, 390])
     await expect(board.locator('[data-square="36"]')).toHaveAccessibleName(/黑方馬/);
     await expect(draft).toHaveValue('合成棋局草稿');
     expect(connections).toBe(1);
+    expect(profileReads).toBe(snapshot ? 0 : 2);
+    const chat = page.getByRole('region', { name: '公共聊天室' });
+    await activate(chat.getByRole('button', { name: '发送', exact: true }));
+    await expect(chat.getByRole('listitem').filter({ hasText: '合成棋局草稿' })).toBeVisible();
+    await expect(draft).toBeEmpty();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

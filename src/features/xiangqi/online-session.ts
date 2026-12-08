@@ -16,6 +16,7 @@ import {
   type Side,
   type SpectatorPlayers,
   type Variant,
+  type XiangqiPlayer,
 } from '@/domain/xiangqi';
 
 type Spectating = {
@@ -25,20 +26,23 @@ type Spectating = {
   players: SpectatorPlayers;
   closed?: boolean;
 };
-type Room =
-  | { phase: 'lobby' }
-  | { phase: 'creating'; variant: Variant }
-  | { phase: 'joining' | 'watching'; roomId: string; requestId?: string; previous?: Spectating }
-  | { phase: 'waiting'; roomId: string; variant: Variant }
+export type ActiveRoom =
+  | { phase: 'waiting'; roomId: string; round: Round }
   | {
       phase: 'playing' | 'paused';
       roomId: string;
       side: Side;
       opponentId: string;
+      opponent: XiangqiPlayer;
       round: Round;
       pending: boolean;
     }
   | Spectating;
+type Room =
+  | { phase: 'lobby' }
+  | { phase: 'creating'; variant: Variant }
+  | { phase: 'joining' | 'watching'; roomId: string; requestId?: string; previous?: Spectating }
+  | ActiveRoom;
 
 export function createOnlineSession(port: OnlinePort) {
   let userId = '';
@@ -79,7 +83,11 @@ export function createOnlineSession(port: OnlinePort) {
     if (event.type === 'created') {
       if (room.phase === 'creating' && event.variant === room.variant) {
         clearTimeout(timer);
-        update({ phase: 'waiting', roomId: event.roomId, variant: event.variant });
+        update({
+          phase: 'waiting',
+          roomId: event.roomId,
+          round: newOnlineRound(event.variant, 'both'),
+        });
       }
       return;
     }
@@ -120,6 +128,7 @@ export function createOnlineSession(port: OnlinePort) {
         roomId: room.roomId,
         side,
         opponentId: event.opponentId,
+        opponent: event.opponent,
         round,
         pending: false,
       });

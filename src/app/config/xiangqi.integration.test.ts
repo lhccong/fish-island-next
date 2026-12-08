@@ -37,7 +37,20 @@ describe('xiangqi persistence and legacy relay', () => {
     session.account('100');
     session.create('hidden');
     receive('createChessRoom', { roomId, gameType: 'hidden' });
+    const waiting = session.snapshot().room;
+    if (waiting.phase !== 'waiting') throw new Error('未进入等待');
+    expect(waiting.round.initial.filter((piece) => piece?.covered)).toHaveLength(30);
+    expect(
+      waiting.round.initial.every((piece) => !piece?.covered || piece.covered === piece.type),
+    ).toBe(true);
+    session.move({ from: 54, to: 45 });
+    expect(frames).toHaveLength(1);
     receive('joinSuccess', { roomId, gameType: 'hidden', playerId: '200' });
+    expect(session.snapshot().room).toMatchObject({
+      phase: 'playing',
+      opponentId: '200',
+      opponent: { name: '', avatar: null },
+    });
     session.move({ from: 54, to: 45 });
     expect(frames[1]).toMatchObject({
       userId: '200',
@@ -96,8 +109,8 @@ describe('xiangqi persistence and legacy relay', () => {
     const snapshot = {
       roomId,
       gameType: 'hidden',
-      red: { name: '合成红方' },
-      black: { name: '合成黑方' },
+      red: { name: '合成红方', avatar: 'https://example.test/red.png' },
+      black: { name: '合成黑方', avatar: 'file:///invalid.png' },
       moves: [move],
     };
     receive('chessWatched', { ...snapshot, requestId: 'older' });
@@ -106,6 +119,10 @@ describe('xiangqi persistence and legacy relay', () => {
     const room = session.snapshot().room;
     expect(room.phase).toBe('spectating');
     if (room.phase !== 'spectating') throw new Error('未进入观战');
+    expect(room.players).toEqual({
+      red: { name: '合成红方', avatar: 'https://example.test/red.png' },
+      black: { name: '合成黑方', avatar: null },
+    });
     expect(boardOf(room.round)[45]).toEqual({ side: 'red', type: 'cannon' });
     expect(boardOf(room.round)[27]).toMatchObject({ side: 'black', covered: 'soldier' });
     session.move({ from: 27, to: 36 });

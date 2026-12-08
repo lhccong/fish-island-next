@@ -10,7 +10,7 @@ import { assertPetLayout } from './pet-layout';
 test.use({ hasTouch: true, reducedMotion: 'reduce' });
 test.setTimeout(90_000);
 
-const candidates = ['radish', 'seahorse', 'frog', 'penguin', 'cloudbird', 'manta', 'jianYong'].map(
+const candidates = ['radish', 'seahorse', 'fox', 'penguin', 'bellLamb', 'manta', 'jianYong'].map(
   (id) => fixtureCards.find((card) => card.id === id)!,
 );
 const missingArtKey = `${'f'.repeat(64)}.png`;
@@ -64,6 +64,19 @@ for (const skin of builtinSkins)
         await expect(dialog.getByRole('alert')).toContainText('HTTP 503');
         await activate(dialog.getByRole('button', { name: '重试' }), mobile);
         await activate(dialog.getByRole('button', { name: '我的收藏' }), mobile);
+
+        const collection = dialog.getByRole('region', { name: '我的卡片' });
+        const cards = collection.locator('[data-grade]');
+        await expect
+          .poll(() =>
+            cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-grade'))),
+          )
+          .toEqual(['shiny', 'legendary', 'epic', 'fine', 'common', 'common', 'common']);
+        await expect(collection.locator('[data-grade="common"]')).toContainText([
+          '拾贝萝卜',
+          '围巾企鹅',
+          '简雍',
+        ]);
 
         const shelf = dialog.getByRole('region', { name: '宠物卡片展示柜' });
         const grid = shelf.getByRole('list').first();

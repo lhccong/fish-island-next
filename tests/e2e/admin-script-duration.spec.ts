@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupAdmin } from './admin-fixture';
 
+test.describe.configure({ timeout: 90_000 });
+
 async function scrollForm(page: Page, region: Locator, mobile: boolean) {
   if (!mobile) {
     await region.hover();
@@ -26,18 +28,29 @@ async function scrollForm(page: Page, region: Locator, mobile: boolean) {
   await touch.detach();
 }
 
+const restrictionScenarios = [
+  { mode: 'light', scope: '脚本' },
+  { mode: 'dark', scope: '脚本' },
+  { mode: 'light', scope: '偷菜' },
+  { mode: 'dark', scope: '偷菜' },
+] as const;
+
 for (const skin of builtinSkins)
-  for (const mode of ['light', 'dark']) {
-    test(`${skin.id} ${mode}: sets script ban duration and retries a failed submission`, async ({
+  for (const { mode, scope } of restrictionScenarios) {
+    test(`${skin.id} ${mode}: sets ${scope} ban duration and retries a failed submission`, async ({
       page,
       isMobile,
     }, info) => {
       const state = await setupAdmin(page, skin.id, mode);
       const press = (target: Locator) => (isMobile ? target.tap() : target.click());
-      const requests = () => state.requests.filter(({ path }) => path === 'redpacket/script/mark');
+      const restrictionPath = scope === '偷菜' ? 'steal/admin/ban' : 'redpacket/script/mark';
+      const restrictionKey = scope === '偷菜' ? 'banned' : 'mark';
+      const requests = () => state.requests.filter(({ path }) => path === restrictionPath);
       const table = page.getByRole('table', { name: '管理记录' });
       const refresh = page.getByRole('button', { name: '刷新', exact: true });
-      const trigger = page.getByRole('button', { name: '封禁脚本', exact: true });
+      const ban = `封禁${scope}`;
+      const unban = `解禁${scope}`;
+      const trigger = page.getByRole('button', { name: ban, exact: true });
 
       state.phase = 'empty';
       state.delay = 700;
@@ -53,13 +66,19 @@ for (const skin of builtinSkins)
       await expect(table.getByRole('alert')).toBeVisible();
       state.phase = 'success';
       await press(table.getByRole('button', { name: '重试', exact: true }));
+      await expect(trigger).toBeVisible();
+      expect((await trigger.boundingBox())!.height).toBe(isMobile ? 44 : 32);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
       await press(trigger);
 
-      const dialog = page.getByRole('dialog', { name: '封禁脚本' });
+      const dialog = page.getByRole('dialog', { name: ban });
       const duration = dialog.getByRole('textbox', { name: '封禁时长' });
       const unit = dialog.getByRole('combobox', { name: '单位' });
       const confirm = dialog.getByRole('button', { name: '确认', exact: true });
-      const region = dialog.getByRole('region', { name: '封禁脚本表单' });
+      const region = dialog.getByRole('region', { name: `${ban}表单` });
+      if (scope === '偷菜') await expect(region).toContainText('仍可收获自己的作物');
       await expect(duration).toHaveValue('24');
       await expect(unit).toHaveText('小时');
       const viewport = page.viewportSize()!;
@@ -96,12 +115,39 @@ for (const skin of builtinSkins)
       expect(options.x + options.width).toBeLessThanOrEqual(viewport.width);
       await press(days);
       await expect(unit).toHaveText('天');
+      if (scope === '偷菜') {
+        const requestCount = state.requests.length;
+        const fallback = skin.id === 'wps' ? 'wechat' : 'wps';
+        const otherMode = mode === 'light' ? 'dark' : 'light';
+        await page.evaluate(
+          async ({ fallback, otherMode }) => {
+            const { useAppearanceStore } = await import('/src/features/appearance/index.ts');
+            useAppearanceStore.getState().setSkinId(fallback);
+            useAppearanceStore.getState().setColorMode(otherMode);
+          },
+          { fallback, otherMode },
+        );
+        await expect(page.locator('html')).toHaveAttribute('data-skin', fallback);
+        await expect(page.locator('html')).toHaveAttribute('data-color-mode', otherMode);
+        await expect(duration).toHaveValue('3');
+        await expect(unit).toHaveText('天');
+        expect(state.requests).toHaveLength(requestCount);
+        await page.evaluate(
+          async ({ skinId, mode }) => {
+            const { useAppearanceStore } = await import('/src/features/appearance/index.ts');
+            useAppearanceStore.getState().setSkinId(skinId);
+            useAppearanceStore.getState().setColorMode(mode);
+          },
+          { skinId: skin.id, mode },
+        );
+        await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
+      }
       if (skin.id === 'moyu-island' || skin.id === 'wps')
         await dialog.screenshot({ path: info.outputPath('duration.png') });
 
       state.mutationFail = true;
       let finishRequest!: () => void;
-      state.scriptMarkGate = new Promise<void>((resolve) => {
+      state.restrictionGate = new Promise<void>((resolve) => {
         finishRequest = resolve;
       });
       try {
@@ -117,10 +163,40 @@ for (const skin of builtinSkins)
       await expect(duration).toHaveValue('3');
       await expect(unit).toHaveText('天');
 
-      const failedBounds = (await dialog.boundingBox())!;
+      state.mutationFail = false;
+      await press(confirm);
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await expect(page.getByText(`已${ban}`, { exact: true })).toBeVisible();
+      expect(requests().map(({ query }) => query)).toEqual(
+        Array.from({ length: 2 }, () => ({
+          userId: '1',
+          [restrictionKey]: 'true',
+          durationMinutes: '4320',
+        })),
+      );
+      if (scope === '偷菜')
+        expect(state.requests.some(({ path }) => path === 'redpacket/script/mark')).toBe(false);
+
+      await press(trigger);
+      await expect(duration).toHaveValue('24');
+      await expect(unit).toHaveText('小时');
+      await press(dialog.getByRole('button', { name: `关闭${ban}`, exact: true }));
+      await expect(trigger).toBeFocused();
+
+      await press(page.getByRole('button', { name: unban, exact: true }));
+      const release = page.getByRole('dialog', { name: unban });
+      await expect(release.getByRole('textbox')).toHaveCount(0);
+      await press(release.getByRole('button', { name: '确认', exact: true }));
+      await expect(page.getByText(`已${unban}`, { exact: true })).toBeVisible();
+      expect(requests().at(-1)?.query).toEqual({ userId: '1', [restrictionKey]: 'false' });
+      expect(requests()).toHaveLength(3);
+
+      await press(trigger);
+      const naturalBounds = (await dialog.boundingBox())!;
       await page.setViewportSize({
         width: viewport.width,
-        height: Math.floor(failedBounds.height - 18),
+        height: Math.floor(naturalBounds.height - 18),
       });
       await expect
         .poll(() => region.evaluate((el) => el.scrollHeight - el.clientHeight))
@@ -132,29 +208,9 @@ for (const skin of builtinSkins)
       else await expect(scrollbar).toHaveCSS('opacity', '1');
       expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       await expect(confirm).toBeInViewport({ ratio: 1 });
-      await page.setViewportSize(viewport);
-
-      state.mutationFail = false;
-      await press(confirm);
+      await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
+      await page.setViewportSize(viewport);
       await expect(trigger).toBeFocused();
-      await expect(page.getByText('已封禁脚本', { exact: true })).toBeVisible();
-      expect(requests().map(({ query }) => query)).toEqual(
-        Array.from({ length: 2 }, () => ({ userId: '1', mark: 'true', durationMinutes: '4320' })),
-      );
-
-      await press(trigger);
-      await expect(duration).toHaveValue('24');
-      await expect(unit).toHaveText('小时');
-      await press(dialog.getByRole('button', { name: '关闭封禁脚本', exact: true }));
-      await expect(trigger).toBeFocused();
-
-      await press(page.getByRole('button', { name: '解禁脚本', exact: true }));
-      const release = page.getByRole('dialog', { name: '解禁脚本' });
-      await expect(release.getByRole('textbox')).toHaveCount(0);
-      await press(release.getByRole('button', { name: '确认', exact: true }));
-      await expect(page.getByText('已解禁脚本', { exact: true })).toBeVisible();
-      expect(requests().at(-1)?.query).toEqual({ userId: '1', mark: 'false' });
-      expect(requests()).toHaveLength(3);
     });
   }

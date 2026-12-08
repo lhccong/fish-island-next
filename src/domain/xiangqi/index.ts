@@ -46,4 +46,5 @@ export {
   type OnlinePort,
   type SpectatorPlayers,
   type StoragePort,
+  type XiangqiPlayer,
 } from './ports';

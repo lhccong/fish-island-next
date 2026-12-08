@@ -163,6 +163,12 @@ export interface AdminPort {
     signal: AbortSignal,
     durationMinutes?: number,
   ): Promise<void>;
+  setFarmStealBan(
+    userId: string,
+    banned: boolean,
+    signal: AbortSignal,
+    durationMinutes?: number,
+  ): Promise<void>;
   handleReport(id: string, status: number, remark: string, signal: AbortSignal): Promise<void>;
   muteUser(userId: string, duration: number, signal: AbortSignal): Promise<void>;
   statistics(signal: AbortSignal): Promise<AdminStatistics>;
