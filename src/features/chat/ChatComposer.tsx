@@ -12,6 +12,9 @@ import { ComposerImage } from './ComposerImage';
 import { ChatEditor } from './ChatEditor';
 import { ChatImageLauncher } from './ChatImageLauncher';
 import { ChatToolsMenu } from './ChatToolsMenu';
+import { ChatSummaryButton } from './ChatSummaryButton';
+import { ChatSummaryFeedback } from './ChatSummaryFeedback';
+import { ChatMuteNotice } from './ChatMuteNotice';
 import styles from './ChatWorkspace.module.css';
 import type { ChatPresentation } from './chat-presentation';
 import { WorksheetAddress } from './WorksheetAddress';
@@ -76,10 +79,12 @@ export function ChatComposer({
         }
       }}
     >
+      <ChatMuteNotice />
       {quote && (
         <DraftQuote id={quote.id} senderName={quote.senderName} onDismiss={draft.clearQuote} />
       )}
       <ComposerImage />
+      <ChatSummaryFeedback />
       <div className={styles.inputRow}>
         <div className={styles.tools}>
           {toolsSlot}
@@ -127,6 +132,7 @@ export function ChatComposer({
                 </Button>
               )}
               <div id={toolsId} className={styles.extraTools}>
+                <ChatSummaryButton />
                 <RedPacketLauncher key={user?.id ?? ''} />
                 <LuckyBagLauncher key={`lucky:${user?.id ?? ''}`} />
                 {onToggleFloating && (

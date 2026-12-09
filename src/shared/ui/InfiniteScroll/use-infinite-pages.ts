@@ -5,13 +5,15 @@ export interface ScrollPage<T, TSummary = never> {
   total: number;
   summary?: TSummary;
 }
+type PageResponse<T, TSummary> = Omit<ScrollPage<T, TSummary>, 'total'> &
+  ({ total: number; hasMore?: never } | { hasMore: boolean; total?: never });
 type Result<T, TSummary> =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'ready'; data: ScrollPage<T, TSummary> };
 
 export function useInfinitePages<T extends { id: string }, TSummary = never>(
-  load: (page: number, signal: AbortSignal) => Promise<ScrollPage<T, TSummary>>,
+  load: (page: number, signal: AbortSignal) => Promise<PageResponse<T, TSummary>>,
 ) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<Result<T, TSummary>>({ status: 'loading' });
@@ -49,13 +51,14 @@ export function useInfinitePages<T extends { id: string }, TSummary = never>(
         for (const item of data.items) items.set(item.id, item);
         if (!page) summary = data.summary;
         page += 1;
-        more = items.size > previousSize && items.size < data.total;
+        const total = data.total ?? items.size;
+        more = items.size > previousSize && (data.hasMore ?? items.size < total);
         setHasMore(more);
         setResult({
           status: 'ready',
           data: {
             items: [...items.values()],
-            total: data.total,
+            total,
             ...(summary === undefined ? {} : { summary }),
           },
         });

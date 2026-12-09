@@ -11,6 +11,15 @@ function record(value: unknown): Record<string, unknown> {
 function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
+function muteSeconds(remaining: string): number | undefined {
+  const parts = remaining
+    .trim()
+    .match(/^(?:您已被禁言，剩余时间)?(?:(\d+)小时)?(?:(\d+)分钟)?(?:(\d+)秒)?$/);
+  if (!parts || !parts.slice(1).some(Boolean)) return undefined;
+  const [, hours = '0', minutes = '0', seconds = '0'] = parts;
+  const total = Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+  return Number.isSafeInteger((total + 1) * 1000) ? total : undefined;
+}
 export function createAccountToolsClient(
   base: string,
   credential: () => SessionToken | null,
@@ -77,7 +86,13 @@ export function createAccountToolsClient(
         await request(`user/mute/info?userId=${encodeURIComponent(id)}`, signal),
       );
       if (typeof value.isMuted !== 'boolean') throw new Error('未取得禁言状态，请重试');
-      return { muted: value.isMuted, remaining: text(value.remainingTime) };
+      const remaining = text(value.remainingTime);
+      const remainingSeconds = value.isMuted ? muteSeconds(remaining) : undefined;
+      return {
+        muted: value.isMuted,
+        remaining,
+        ...(remainingSeconds === undefined ? {} : { remainingSeconds }),
+      };
     },
     async mute(id, duration, signal) {
       const value =

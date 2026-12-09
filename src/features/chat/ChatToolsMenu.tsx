@@ -1,10 +1,20 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import { Gift, ImagePlus, Mail, Maximize2, PictureInPicture2, Plus } from 'lucide-react';
+import {
+  Gift,
+  ImagePlus,
+  ListChecks,
+  Mail,
+  Maximize2,
+  PictureInPicture2,
+  Plus,
+} from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { DropdownMenu, type DropdownMenuItem } from '@/shared/ui/DropdownMenu';
 import { Dialog } from '@/shared/ui/Dialog';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useChatRealtime } from './realtime-context';
+import { bigFishSummaryCommand } from './big-fish-summary';
+import { useChatSummary } from './use-chat-summary';
 import styles from './SendRedPacket.module.css';
 
 const RedPacket = lazy(() => import('./SendRedPacketForm'));
@@ -27,6 +37,7 @@ export function ChatToolsMenu({
   triggerLabel?: string;
 }) {
   const { packetCreation, luckyBagCreation } = useChatRealtime();
+  const summary = useChatSummary();
   const trigger = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const openPanel = (next: Panel) => {
@@ -50,6 +61,12 @@ export function ChatToolsMenu({
       icon: <ImagePlus size={18} aria-hidden="true" />,
       onSelect: onUploadImage,
       disabled: imageDisabled,
+    },
+    {
+      label: bigFishSummaryCommand,
+      icon: <ListChecks size={18} aria-hidden="true" />,
+      onSelect: summary.send,
+      disabled: summary.disabled,
     },
   ];
   if (onToggleFloating)

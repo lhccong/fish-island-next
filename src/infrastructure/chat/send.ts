@@ -1,4 +1,4 @@
-import type { ChatSendPort } from '@/domain/chat';
+import { ChatMutedError, type ChatSendPort } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
 import { decodeReceivedMessage } from './protocol';
 
@@ -30,6 +30,12 @@ export function createChatSender(
         onExpired();
         throw new Error('登录已过期，请重新登录');
       }
+      if (
+        payload.code === 40300 &&
+        'message' in payload &&
+        payload.message === '你已被禁言，暂时无法发送消息'
+      )
+        throw new ChatMutedError();
       if (!response.ok || payload.code !== 0) {
         throw new Error(
           'message' in payload && typeof payload.message === 'string'

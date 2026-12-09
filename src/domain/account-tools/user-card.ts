@@ -21,6 +21,7 @@ export interface UserCard {
 export interface UserMute {
   muted: boolean;
   remaining: string;
+  remainingSeconds?: number;
 }
 export interface FollowRelationship {
   following: boolean;

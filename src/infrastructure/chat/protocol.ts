@@ -59,21 +59,23 @@ export function decodeChatEvent(raw: unknown): ChatRealtimeEvent | null {
     const source = id(data?.id);
     const status = data?.status;
     const text = typeof data?.text === 'string' ? data.text.trim() : null;
+    const isSummary = data?.summary === true;
+    const summary = isSummary ? ({ summary: true } as const) : {};
     if (
       !source ||
       data?.roomId !== '-1' ||
       (status !== 'thinking' && status !== 'speech' && status !== 'error') ||
       text === null ||
-      text.length > 480 ||
+      text.length > (isSummary ? 1200 : 480) ||
       (status === 'thinking' ? text !== '' : text === '')
     )
       return null;
     if (status === 'speech') {
       const message = decodeReceivedMessage(data.message);
       if (!message?.bigFish || message.content !== text) return null;
-      return { type: 'big-fish', id: source, status, text, message };
+      return { type: 'big-fish', id: source, status, text, message, ...summary };
     }
-    return { type: 'big-fish', id: source, status, text };
+    return { type: 'big-fish', id: source, status, text, ...summary };
   }
   if (frame?.type !== 'chat') return null;
   const message = decodeReceivedMessage(object(frame.data)?.message);

@@ -8,3 +8,4 @@ export { WordList } from './WordList';
 export { EquipmentList } from './EquipmentList';
 export { ReportList } from './ReportList';
 export { PetCardPoolSettings } from './PetCardPoolSettings';
+export { ModerationPanel } from './ModerationPanel';

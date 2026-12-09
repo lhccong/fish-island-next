@@ -12,13 +12,20 @@ export type AdminSection =
   | 'word'
   | 'equipment'
   | 'report'
+  | 'moderation'
   | 'broadcast'
   | 'big-fish'
   | 'pet-cards';
 export type AdminCollection = Exclude<
   AdminSection,
-  'data' | 'broadcast' | 'big-fish' | 'pet-cards'
+  'data' | 'broadcast' | 'big-fish' | 'pet-cards' | 'moderation'
 >;
+export type AdminRestrictionKind = 'mute' | 'script';
+export interface AdminRestrictedUser {
+  id: string;
+  name: string;
+  avatar: string;
+}
 export function isAssignableTitle(id: string): boolean {
   return /^[1-9]\d*$/.test(id) && !(Number(id) >= 2 && Number(id) <= 10);
 }
@@ -133,6 +140,12 @@ export interface AdminPetCardPort {
 }
 export interface AdminPort {
   petCards: AdminPetCardPort;
+  listRestrictions(
+    kind: AdminRestrictionKind,
+    after: string,
+    signal: AbortSignal,
+  ): Promise<{ items: AdminRestrictedUser[]; hasMore: boolean }>;
+  unmuteUser(userId: string, signal: AbortSignal): Promise<void>;
   publishBroadcast(content: string, signal: AbortSignal): Promise<void>;
   getBigFishEnabled(signal: AbortSignal): Promise<boolean>;
   saveBigFishEnabled(enabled: boolean, signal: AbortSignal): Promise<void>;

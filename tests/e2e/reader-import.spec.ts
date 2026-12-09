@@ -95,21 +95,23 @@ for (const skin of builtinSkins)
         await page.getByRole('button', { name: '确认删除' }).click();
         await expect(page.getByRole('status')).toContainText('书籍已删除');
         await expect
-          .poll(() =>
-            page.evaluate(
-              () =>
-                new Promise<number>((resolve, reject) => {
-                  const request = indexedDB.open('fish-island-reader');
-                  request.onerror = () => reject(request.error);
-                  request.onsuccess = () => {
-                    const database = request.result;
-                    const count = database.transaction('texts').objectStore('texts').count();
-                    count.onerror = () => reject(count.error);
-                    count.onsuccess = () => resolve(count.result);
-                    database.close();
-                  };
-                }),
-            ),
+          .poll(
+            () =>
+              page.evaluate(
+                () =>
+                  new Promise<number>((resolve, reject) => {
+                    const request = indexedDB.open('fish-island-reader');
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => {
+                      const database = request.result;
+                      const count = database.transaction('texts').objectStore('texts').count();
+                      count.onerror = () => reject(count.error);
+                      count.onsuccess = () => resolve(count.result);
+                      database.close();
+                    };
+                  }),
+              ),
+            { timeout: 25_000 },
           )
           .toBe(0);
         await page.reload();

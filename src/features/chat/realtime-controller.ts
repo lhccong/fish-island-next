@@ -1,3 +1,4 @@
+import type { UserCardPort } from '@/domain/account-tools';
 import type {
   BigFishEvent,
   ChatConnection,
@@ -13,16 +14,19 @@ import type { ChatSendPort } from '@/domain/chat';
 import { createMessageStore } from './message-store';
 import { createHistoryController } from './history-controller';
 import { createMembersController } from './members-controller';
+import { createBigFishSummary } from './big-fish-summary';
 
 export function createChatRealtimeController(
   port: ChatRealtimePort,
   historyPort?: ChatHistoryPort,
   sendPort?: ChatSendPort,
   membersPort?: OnlineMembersPort,
+  readMute?: UserCardPort['muteInfo'],
 ) {
   const members = createMembersController(membersPort);
   const model = createMessageStore();
-  const sender = createSendController(sendPort, model);
+  const sender = createSendController(sendPort, model, readMute);
+  const summary = createBigFishSummary();
   const incoming = new Set<(message: ReceivedMessage) => void>();
   const bigFishPhases = new Map<string, BigFishEvent['status']>();
   let connection: ChatConnection | null = null;
@@ -90,11 +94,13 @@ export function createChatRealtimeController(
     pending.forEach(clearTimeout);
     pending.clear();
     bigFishPhases.clear();
+    summary.reset();
     model.reset();
   };
   return {
     members,
     sender,
+    summary,
     subscribeIncoming(listener: (message: ReceivedMessage) => void) {
       incoming.add(listener);
       return () => {
@@ -114,6 +120,7 @@ export function createChatRealtimeController(
             if (previous && (previous !== 'thinking' || event.status === 'thinking')) return;
             bigFishPhases.set(event.id, event.status);
             if (bigFishPhases.size > 128) bigFishPhases.delete(bigFishPhases.keys().next().value!);
+            if (event.summary) summary.receive(event);
             if (event.status === 'speech') enqueue({ type: 'message', message: event.message });
             return;
           }

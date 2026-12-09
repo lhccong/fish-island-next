@@ -18,6 +18,7 @@ import {
 import { createChatRealtimeController } from '@/features/chat';
 import { createBrowserSessionVault } from '@/infrastructure/auth';
 import { authController } from '@/app/config/auth';
+import { accountTools } from '@/app/config/account-tools';
 import { apiBaseUrl } from '@/app/config/api';
 import { gameRealtime } from '@/app/config/game-realtime';
 import { xiangqiRealtime } from '@/app/config/xiangqi-realtime';
@@ -138,6 +139,7 @@ export const chatRealtime = createChatRealtimeController(
     },
   ),
   chatService,
+  accountTools.muteInfo,
 );
 export const chatPreferences = createLocalChatPreferences();
 export const chatListPreferences = createChatListPreferences();

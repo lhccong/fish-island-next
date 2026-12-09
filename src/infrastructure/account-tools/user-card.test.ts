@@ -81,8 +81,12 @@ it('adapts follow and mute protocols and requires server confirmation', async ()
   expect(fetcher.mock.calls[0]?.[0]).toContain(
     'follow/is-following?followUserId=1%20%26&includeIncoming=true',
   );
-  reply({ isMuted: true, remainingTime: '1分钟' });
-  expect(await client.muteInfo('1', signal)).toEqual({ muted: true, remaining: '1分钟' });
+  reply({ isMuted: true, remainingTime: '您已被禁言，剩余时间2小时1分钟5秒' });
+  expect(await client.muteInfo('1', signal)).toEqual({
+    muted: true,
+    remaining: '您已被禁言，剩余时间2小时1分钟5秒',
+    remainingSeconds: 7265,
+  });
   reply(true);
   await client.mute('1', 600, signal);
   expect(fetcher.mock.calls[2]?.[1]).toMatchObject({

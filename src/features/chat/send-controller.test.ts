@@ -1,8 +1,35 @@
 import { expect, it, vi } from 'vitest';
+import { ChatMutedError } from '@/domain/chat';
+import type { UserCardPort, UserMute } from '@/domain/account-tools';
 import type { ReceivedMessage, SendMessageInput } from '@/domain/chat';
 import { createSendController } from './send-controller';
 import { createMessageStore } from './message-store';
 const user = { id: 'self', name: '合成用户', avatarUrl: null, role: 'user' };
+it('coalesces mute lookups and ignores their result after the account resets', async () => {
+  let resolve!: (info: UserMute) => void;
+  const info = new Promise<UserMute>((done) => {
+    resolve = done;
+  });
+  const send = vi.fn().mockRejectedValue(new ChatMutedError());
+  const readMute = vi.fn<UserCardPort['muteInfo']>(() => info);
+  const model = createMessageStore();
+  const sender = createSendController({ send }, model, readMute);
+  sender.send('第一条', undefined, user);
+  sender.send('第二条', undefined, user);
+  await vi.waitFor(() => expect(sender.mute.getState()).toEqual({ status: 'checking' }));
+  expect(readMute).toHaveBeenCalledOnce();
+  const [id, signal] = readMute.mock.calls[0]!;
+  expect(id).toBe(user.id);
+  expect(Object.values(model.store.getState().messages)).toEqual([
+    expect.objectContaining({ delivery: 'failed', sendError: '你已被禁言，暂时无法发送消息' }),
+    expect.objectContaining({ delivery: 'failed', sendError: '你已被禁言，暂时无法发送消息' }),
+  ]);
+  sender.reset();
+  resolve({ muted: true, remaining: '1分钟', remainingSeconds: 60 });
+  await info;
+  expect(signal.aborted).toBe(true);
+  expect(sender.mute.getState()).toBeNull();
+});
 function setup() {
   let resolve!: (m: ReceivedMessage) => void;
   let reject!: (e: Error) => void;

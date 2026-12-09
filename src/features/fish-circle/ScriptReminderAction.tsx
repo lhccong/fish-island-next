@@ -31,7 +31,7 @@ export function ScriptReminderAction({
           {pending ? (
             <LoadingIndicator compact>正在解除…</LoadingIndicator>
           ) : released ? (
-            '已解除脚本标记'
+            '已解除脚本封禁'
           ) : (
             '解除误封'
           )}
@@ -39,14 +39,14 @@ export function ScriptReminderAction({
       </div>
       {released && (
         <span className={styles.screenReaderOnly} role="status">
-          已解除脚本标记
+          已解除脚本封禁，检测次数已清零
         </span>
       )}
       {error && <p role="alert">{error}</p>}
       {confirming && (
         <ConfirmDialog
           title="解除误封"
-          description={`确认解除用户 ${id} 的脚本标记？`}
+          description={`解除用户 ${id} 的脚本封禁，并清除快速抢红包检测次数？`}
           confirmLabel="确认解除"
           errorMessage="暂时无法解除脚本标记，请重试。"
           returnFocusRef={trigger}

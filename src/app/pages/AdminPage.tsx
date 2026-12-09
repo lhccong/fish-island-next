@@ -5,6 +5,7 @@ import {
   AdminAnalytics,
   BigFishSettings,
   BroadcastPublisher,
+  ModerationPanel,
   UserList,
   TitleList,
   TagList,
@@ -19,6 +20,7 @@ import { WorkspaceLayout } from '@/app/components/WorkspaceLayout';
 import { AdminNavigation } from '@/app/components/AdminNavigation';
 import { adminSections } from '@/app/components/admin-sections';
 import { adminPort } from '@/app/config/admin';
+import { ScrollArea } from '@/shared/ui/ScrollArea';
 import pageStyles from './AdminPage.module.css';
 export function AdminPage({ section }: { section: AdminSection | 'overview' }) {
   const { session } = useAuth();
@@ -36,7 +38,11 @@ export function AdminPage({ section }: { section: AdminSection | 'overview' }) {
       sidebarLabel="管理导航"
       hideSidebar={section === 'overview'}
       slots={{
-        sidebar: <AdminNavigation />,
+        sidebar: (
+          <ScrollArea label="管理菜单" gutter="reserved">
+            <AdminNavigation />
+          </ScrollArea>
+        ),
         header: (
           <h1 className={pageStyles.heading}>
             {adminSections.find((s) => s.id === section)?.label ?? '管理页'}
@@ -54,6 +60,8 @@ export function AdminPage({ section }: { section: AdminSection | 'overview' }) {
               <AdminAnalytics port={adminPort} onUsers={(t) => navigate(`/admin/user?type=${t}`)} />
             ) : section === 'user' ? (
               <UserList key={type} port={adminPort} initial={initial} />
+            ) : section === 'moderation' ? (
+              <ModerationPanel port={adminPort} />
             ) : section === 'title' ? (
               <TitleList
                 port={adminPort}

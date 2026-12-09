@@ -78,6 +78,21 @@ export function createAdminClient(
   }
   return {
     petCards: createAdminPetCards(request, baseUrl),
+    async listRestrictions(kind, after, signal) {
+      const query = new URLSearchParams({ kind: kind.toUpperCase(), ...(after ? { after } : {}) });
+      const data = record(await request(`admin/moderation?${query}`, signal, undefined, 'GET'));
+      if (!Array.isArray(data.records) || typeof data.hasMore !== 'boolean')
+        throw new Error('限制名单格式异常，请重试');
+      const items = data.records.map((value: unknown) => {
+        const row = record(value);
+        if (typeof row.id !== 'string' || !/^[1-9]\d*$/.test(row.id))
+          throw new Error('限制名单缺少有效的账号 ID');
+        return { id: row.id, name: text(row.name), avatar: text(row.avatar) };
+      });
+      return { items, hasMore: data.hasMore };
+    },
+    unmuteUser: (userId, signal) =>
+      mutate(`user/mute/remove?${new URLSearchParams({ userId })}`, signal),
     publishBroadcast: (content, signal) => mutate('admin/broadcast/publish', signal, { content }),
     async getBigFishEnabled(signal) {
       const enabled = await request('admin/big-fish/settings', signal, undefined, 'GET');

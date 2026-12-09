@@ -79,6 +79,7 @@ export type BigFishEvent = {
   type: 'big-fish';
   id: string;
   text: string;
+  summary?: true;
 } & ({ status: 'thinking' | 'error' } | { status: 'speech'; message: ReceivedMessage });
 export type ChatRealtimeEvent = ChatEvent | OnlineMembersEvent | BigFishEvent;
 export type ChatConnectionState =
@@ -157,6 +158,12 @@ export interface SendMessageInput {
 }
 export interface ChatSendPort {
   send(input: SendMessageInput, signal: AbortSignal): Promise<ReceivedMessage>;
+}
+export class ChatMutedError extends Error {
+  constructor() {
+    super('你已被禁言，暂时无法发送消息');
+    this.name = 'ChatMutedError';
+  }
 }
 export type {
   LuckyBagDetail,

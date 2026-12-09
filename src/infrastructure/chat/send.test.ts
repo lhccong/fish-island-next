@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { ChatMutedError } from '@/domain/chat';
 import { createChatSender } from './send';
 const input = {
   content: '合成正文',
@@ -6,6 +7,19 @@ const input = {
   quotedMessageId: '12',
 };
 afterEach(() => vi.unstubAllGlobals());
+it('distinguishes mute from other forbidden responses and network failure', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ code: 40300, message: '你已被禁言，暂时无法发送消息' }))
+    .mockResolvedValueOnce(Response.json({ code: 40300, message: '没有权限' }))
+    .mockRejectedValueOnce(new TypeError('offline'));
+  vi.stubGlobal('fetch', fetch);
+  const sender = createChatSender('', () => ({ name: 'synthetic', value: 'synthetic' }), vi.fn());
+  const signal = new AbortController().signal;
+  await expect(sender.send(input, signal)).rejects.toBeInstanceOf(ChatMutedError);
+  await expect(sender.send(input, signal)).rejects.toThrow('没有权限');
+  await expect(sender.send(input, signal)).rejects.toBeInstanceOf(TypeError);
+});
 it('posts only the command, authenticates, and decodes the canonical quote', async () => {
   const fetch = vi.fn().mockResolvedValue(
     new Response(
