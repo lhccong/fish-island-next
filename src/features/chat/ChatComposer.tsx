@@ -13,7 +13,6 @@ import { ChatEditor } from './ChatEditor';
 import { ChatImageLauncher } from './ChatImageLauncher';
 import { ChatToolsMenu } from './ChatToolsMenu';
 import { ChatSummaryButton } from './ChatSummaryButton';
-import { ChatSummaryFeedback } from './ChatSummaryFeedback';
 import { ChatMuteNotice } from './ChatMuteNotice';
 import styles from './ChatWorkspace.module.css';
 import type { ChatPresentation } from './chat-presentation';
@@ -84,7 +83,6 @@ export function ChatComposer({
         <DraftQuote id={quote.id} senderName={quote.senderName} onDismiss={draft.clearQuote} />
       )}
       <ComposerImage />
-      <ChatSummaryFeedback />
       <div className={styles.inputRow}>
         <div className={styles.tools}>
           {toolsSlot}

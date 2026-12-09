@@ -1,8 +1,23 @@
-.feedback {
+.position {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 8px;
+  inset-inline: 12px;
   display: flex;
   justify-content: center;
-  padding: 4px 8px;
+  pointer-events: none;
+}
+
+.feedback {
+  display: flex;
+  min-width: 0;
+  max-width: min(100%, 32rem);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   color: var(--color-text);
+  box-shadow: var(--shadow-panel);
   font-size: 0.8125rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -17,4 +32,10 @@
 .feedback svg {
   flex-shrink: 0;
   color: var(--color-accent-text);
+}
+
+@media (max-width: 760px) {
+  .feedback {
+    font-size: 0.875rem;
+  }
 }

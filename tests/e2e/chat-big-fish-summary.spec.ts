@@ -95,6 +95,8 @@ for (const entry of ['/chat', '/chat/mini']) {
         await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
 
         const draft = page.getByRole('textbox', { name: '消息草稿' });
+        const messages = page.getByRole('region', { name: '群聊实时消息', exact: true });
+        const viewport = messages.getByRole('region', { name: '群聊消息区', exact: true });
         const tools = page.getByRole('button', { name: '更多聊天工具', exact: true });
         const button = page.getByRole('button', { name: '肥鱼总结', exact: true });
         const menuItem = page.getByRole('menuitem', { name: '肥鱼总结', exact: true });
@@ -123,17 +125,18 @@ for (const entry of ['/chat', '/chat/mini']) {
         await expect.poll(() => sent).toEqual(['肥鱼总结']);
         await expect(draft).toHaveText('待发送的合成草稿');
         post(1, 'thinking', '');
-        const loading = page.getByText('正在总结最近的聊天…', { exact: true });
+        const loading = messages.getByText('正在总结最近的聊天…', { exact: true });
         await expect(loading).toBeVisible();
         await expect(loading.locator('..').locator('svg')).toBeVisible();
         if (tool === menuItem) await activate(tools);
         await expect(tool).toBeDisabled();
 
-        const text = `最近聊天总结\n• 周五集合。\n• ${'长文本合成内容'.repeat(70)}`;
+        const text = `最近聊天总结\n• 合成小舟提议周五集合。\n• 合成海星负责同步地点。\n• ${'长文本合成内容'.repeat(70)}`;
         post(1, 'speech', text);
         const result = page.getByText('最近聊天总结', { exact: false });
         await expect(result).toBeVisible();
-        await expect(result).toContainText('周五集合');
+        await expect(result).toContainText('合成小舟提议周五集合');
+        await expect(result).toContainText('合成海星负责同步地点');
         await expect(result).toHaveCSS('white-space', 'pre-wrap');
         await expect(loading).toHaveCount(0);
         if (tool === menuItem) {
@@ -145,19 +148,32 @@ for (const entry of ['/chat', '/chat/mini']) {
         for (const [request, feedback] of [
           [2, '最近的聊天里没有可总结的文字。'],
           [3, '肥鱼总结失败，请重新发送「肥鱼总结」。'],
-          [4, '今天的两次肥鱼总结已用完，北京时间零点恢复。'],
+          [4, '今天的肥鱼总结已用完（每日 1 次），北京时间零点恢复。'],
+          [5, '今天的肥鱼总结已用完（每日 5 次），北京时间零点恢复。'],
         ] as const) {
           await draft.fill('肥鱼总结');
           await activate(send);
           await expect.poll(() => sent.length).toBe(request);
+          if (request === 5) await page.clock.install();
+          const draftBefore = (await draft.boundingBox())!;
           post(request, 'error', feedback);
-          const notice = page.getByText(feedback, { exact: true });
+          const notice = messages.getByText(feedback, { exact: true });
           await expect(notice).toBeVisible();
-          const [noticeBox, draftBox] = await Promise.all([
+          await expect(notice).toHaveCSS('pointer-events', 'none');
+          const [noticeBox, draftBox, viewportBox] = await Promise.all([
             notice.boundingBox(),
             draft.boundingBox(),
+            viewport.boundingBox(),
           ]);
-          expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(draftBox!.y);
+          expect(noticeBox!.y).toBeGreaterThanOrEqual(viewportBox!.y);
+          expect(noticeBox!.y - viewportBox!.y).toBeLessThanOrEqual(24);
+          expect(draftBox).toEqual(draftBefore);
+          if (request === 5) {
+            await page.clock.fastForward(2500);
+            await expect(notice).toBeVisible();
+            await page.clock.fastForward(2500);
+            await expect(notice).toBeHidden();
+          }
         }
         await expect(result).toHaveCount(1);
         expect(

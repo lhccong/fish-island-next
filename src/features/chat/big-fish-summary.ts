@@ -20,7 +20,7 @@ export function createBigFishSummary() {
   function showNotice(id: string, message: string) {
     clearTimeout(timeout);
     store.setState({ status: 'error', id, message }, true);
-    timeout = setTimeout(reset, 7000);
+    timeout = setTimeout(reset, 5000);
   }
 
   return {

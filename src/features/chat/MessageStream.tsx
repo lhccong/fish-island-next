@@ -8,6 +8,7 @@ import { useChatRealtime } from './realtime-context';
 import { MessageNavigationNotice } from './MessageNavigationNotice';
 import { MessageRow } from './MessageRow';
 import { ConnectionStatus } from './ConnectionStatus';
+import { ChatSummaryFeedback } from './ChatSummaryFeedback';
 import { HistoryBoundary } from './HistoryBoundary';
 import styles from './MessageStream.module.css';
 import { WorksheetHeader } from './WorksheetHeader';
@@ -220,6 +221,7 @@ export function MessageStream({
             )
           )}
         </ScrollArea>
+        <ChatSummaryFeedback />
         {(!atBottom || newMessageCount > 0) && ids.length > 0 && (
           <div className={styles.latest}>
             <Button
