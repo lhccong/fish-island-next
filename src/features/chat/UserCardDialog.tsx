@@ -154,7 +154,11 @@ export function UserCardDialog({
           content:
             list === 'collection'
               ? renderCardCollection({ id: target.id, name }, () => setList(null))
-              : renderFollowList({ id: target.id, name, kind: list }, () => setList(null)),
+              : renderFollowList(
+                  { id: target.id, name, kind: list },
+                  () => setList(null),
+                  self ? resource.refresh : undefined,
+                ),
         }
       }
     >

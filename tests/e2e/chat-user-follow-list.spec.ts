@@ -9,6 +9,95 @@ for (const width of [1280, 375, 390]) {
     test.use({ viewport: { width, height: 800 }, isMobile: mobile, hasTouch: mobile });
     for (const skin of builtinSkins)
       for (const mode of ['light', 'dark']) {
+        test(`${skin.id} ${mode}: 在自己的卡片取消关注和回关`, async ({ page }) => {
+          const fixture = await setupChatMenu(page, skin.id, mode);
+          const press = (control: Locator) => (mobile ? control.tap() : control.click());
+          const fans = [
+            { userId: '801', userName: '互关岛友', isMutual: true },
+            { userId: '802', userName: '单向粉丝', isMutual: false },
+          ];
+          let followingCount = 5;
+          let reject = true;
+          let release!: () => void;
+          const pending = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          await page.route('**/api/user/get/vo?*', (route) =>
+            route.fulfill({
+              json: {
+                code: 0,
+                data: {
+                  id: '123',
+                  userName: '本人合成',
+                  followingCount,
+                  followerCount: fans.length,
+                },
+              },
+            }),
+          );
+          await page.route('**/api/follow/user/followers?*', (route) => {
+            expect(new URL(route.request().url()).searchParams.get('userId')).toBe('123');
+            return route.fulfill({
+              json: { code: 0, data: { total: fans.length, records: fans } },
+            });
+          });
+          await page.route('**/api/follow/toggle?*', async (route) => {
+            const id = new URL(route.request().url()).searchParams.get('followUserId');
+            const fan = fans.find(({ userId }) => userId === id)!;
+            if (reject) {
+              await pending;
+              reject = false;
+              return route.fulfill({ json: { code: 50000, message: '关注操作失败' } });
+            }
+            fan.isMutual = !fan.isMutual;
+            followingCount += fan.isMutual ? 1 : -1;
+            return route.fulfill({ json: { code: 0, data: fan.isMutual } });
+          });
+
+          await page.getByRole('textbox', { name: '消息草稿' }).fill('保留合成草稿');
+          fixture.push('8882', '合成本人卡片', true);
+          const opener = page
+            .locator('[data-message-id="8882"]')
+            .getByRole('button', { name: '查看本人合成的用户卡片' });
+          await press(opener);
+          const dialog = page.getByRole('dialog', { name: '用户卡片' });
+          const followers = dialog.getByRole('button', { name: '粉丝 2', exact: true });
+          await press(followers);
+          const region = dialog.getByRole('region', { name: '粉丝列表' });
+          const mutual = region.getByRole('listitem').filter({ hasText: '互关岛友' });
+          const unfollow = mutual.getByRole('button', { name: '取消关注' });
+          expect((await unfollow.boundingBox())!.height).toBe(mobile ? 44 : 32);
+          expect(
+            await region.evaluate((el) => el.scrollWidth - el.clientWidth),
+          ).toBeLessThanOrEqual(1);
+          await capture(page, '自己的粉丝名单');
+          await press(unfollow);
+          await expect(unfollow).toBeDisabled();
+          await expect(dialog.getByRole('status').filter({ hasText: '正在处理' })).toBeVisible();
+          release();
+          await expect(dialog.getByRole('alert')).toHaveText('关注操作失败');
+          await expect(mutual.getByText('互相关注')).toBeVisible();
+          await press(unfollow);
+          await expect(mutual.getByRole('button', { name: '回关' })).toBeEnabled();
+          await expect(mutual.getByText('互相关注')).toHaveCount(0);
+          const back = dialog.getByRole('button', { name: '返回卡片' });
+          await press(back);
+          await expect(followers).toBeFocused();
+          await expect(dialog.getByRole('button', { name: '关注 4', exact: true })).toBeVisible();
+          await press(followers);
+          const fan = region.getByRole('listitem').filter({ hasText: '单向粉丝' });
+          await press(fan.getByRole('button', { name: '回关' }));
+          await expect(fan.getByRole('button', { name: '取消关注' })).toBeEnabled();
+          await expect(fan.getByText('互相关注')).toBeVisible();
+          await press(back);
+          await expect(dialog.getByRole('button', { name: '关注 5', exact: true })).toBeVisible();
+          if (mobile) await press(dialog.getByRole('button', { name: '关闭用户卡片' }));
+          else await page.keyboard.press('Escape');
+          await expect(opener).toBeFocused();
+          await expect(page.getByRole('textbox', { name: '消息草稿' })).toHaveText('保留合成草稿');
+          expect(fixture.stats().connections).toBe(1);
+        });
+
         test(`${skin.id} ${mode}: 查看他人的关注和粉丝`, async ({ page }) => {
           const fixture = await setupChatMenu(page, skin.id, mode);
           const press = (control: Locator) => (mobile ? control.tap() : control.click());
@@ -75,8 +164,8 @@ for (const width of [1280, 375, 390]) {
             .getByRole('button', { name: '查看合成岛友的用户卡片' });
           await press(opener);
           const dialog = page.getByRole('dialog', { name: '用户卡片' });
-          const following = dialog.getByRole('button', { name: '0 关注', exact: true });
-          const fans = dialog.getByRole('button', { name: '13 粉丝', exact: true });
+          const following = dialog.getByRole('button', { name: '关注 0', exact: true });
+          const fans = dialog.getByRole('button', { name: '粉丝 13', exact: true });
           await expect(fans).toBeVisible();
           expect((await fans.boundingBox())!.height).toBeGreaterThanOrEqual(44);
           await press(following);

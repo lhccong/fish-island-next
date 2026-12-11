@@ -15,8 +15,16 @@ const OtherCompanionPanel = lazy(() =>
   import('@/features/pet').then((m) => ({ default: m.OtherCompanionPanel })),
 );
 
-function renderFollowList(target: FollowListTarget, onBack: () => void) {
-  return <FollowList port={accountTools} kind={target.kind} owner={target} onBack={onBack} />;
+function renderFollowList(target: FollowListTarget, onBack: () => void, onChange?: () => void) {
+  return (
+    <FollowList
+      port={accountTools}
+      kind={target.kind}
+      owner={target}
+      onBack={onBack}
+      {...(onChange && { onChange })}
+    />
+  );
 }
 
 function renderCardCollection(target: { id: string; name: string }, onBack: () => void) {

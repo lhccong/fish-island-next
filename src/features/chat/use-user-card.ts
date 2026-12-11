@@ -50,10 +50,11 @@ export function useUserCardResource(port: UserCardPort, id: string, self: boolea
     return () => current.abort();
   }, [port, id, self, revision]);
   useEffect(() => () => task.current?.abort(), []);
+  const refresh = useCallback(() => setRevision((v) => v + 1), []);
   const retry = useCallback(() => {
     setState({ status: 'loading' });
-    setRevision((v) => v + 1);
-  }, []);
+    refresh();
+  }, [refresh]);
   async function toggleFollow() {
     if (task.current || state.status !== 'ready' || state.following === null || !state.card) return;
     const current = new AbortController();
@@ -95,5 +96,5 @@ export function useUserCardResource(port: UserCardPort, id: string, self: boolea
       if (!current.signal.aborted) setBusy(false);
     }
   }
-  return { state, retry, busy, feedback, setFeedback, toggleFollow };
+  return { state, refresh, retry, busy, feedback, setFeedback, toggleFollow };
 }
