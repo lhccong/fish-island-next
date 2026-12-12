@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { setupChatMenu } from './chat-menu-fixture';
+import { expectNoPageOverflow, setupChatMenu } from './chat-menu-fixture';
+import { routeGiftActionTickets } from './gift-action-ticket-fixture';
 import { assertArea, openLuckyBagForm } from './lucky-bag-assertions';
 
 test.setTimeout(90000);
@@ -72,10 +73,11 @@ for (const skin of builtinSkins)
             : { code: 0, data: bag },
         });
       });
+      const consumeTicket = await routeGiftActionTickets(page, 'luckybag/join');
       await page.route('**/api/luckybag/join?*', async (route) => {
         joins++;
         expect(new URL(route.request().url()).searchParams.get('luckyBagId')).toBe(bag.id);
-        expect(route.request().method()).toBe('POST');
+        consumeTicket(route.request());
         if (joins === 1)
           return route.fulfill({ json: { code: 50001, message: '参与失败，请重试' } });
         bag.joined = true;
@@ -293,9 +295,7 @@ for (const skin of builtinSkins)
       await page.keyboard.press('Escape');
       await expect(draft).toHaveText('保留福袋测试草稿');
       expect(fixture.stats().connections).toBe(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-        true,
-      );
+      await expectNoPageOverflow(page);
       expect(errors).toEqual([]);
     });
   }

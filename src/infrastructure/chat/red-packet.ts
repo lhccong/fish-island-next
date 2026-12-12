@@ -1,6 +1,7 @@
 import type { RedPacketDetail, RedPacketPort, RedPacketRecord } from '@/domain/chat';
 import { RedPacketCreateError } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
+import { giftActionTicketHeader, prepareGiftAction } from './gift-action-ticket';
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -57,8 +58,16 @@ export function createRedPacketClient(
   token: () => SessionToken | null,
   onExpired: () => void,
 ): RedPacketPort {
-  async function request(action: string, id: string, signal: AbortSignal, answer = '') {
-    const credential = token();
+  async function request(
+    action: 'detail' | 'records' | 'grab' | 'grab/ticket',
+    id: string,
+    signal: AbortSignal,
+    {
+      credential = token(),
+      answer = '',
+      ticket,
+    }: { credential?: SessionToken | null; answer?: string; ticket?: string } = {},
+  ) {
     if (!credential) throw new Error('请登录后操作红包');
     const query = new URLSearchParams({ redPacketId: id });
     if (answer) query.set('answer', answer);
@@ -66,10 +75,13 @@ export function createRedPacketClient(
       const response = await fetch(
         `${baseUrl.replace(/\/+$/, '')}/api/redpacket/${action}?${query}`,
         {
-          method: action === 'grab' ? 'POST' : 'GET',
+          method: action === 'grab' || action === 'grab/ticket' ? 'POST' : 'GET',
           credentials: 'include',
           cache: 'no-store',
-          headers: { [credential.name]: credential.value },
+          headers: {
+            [credential.name]: credential.value,
+            ...(ticket ? { [giftActionTicketHeader]: ticket } : {}),
+          },
           signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
         },
       );
@@ -163,7 +175,10 @@ export function createRedPacketClient(
       return decodeRedPacket(await request('detail', id, signal));
     },
     async grab(id, answer, signal) {
-      return integer(await request('grab', id, signal, answer));
+      const prepared = await prepareGiftAction(token, signal, (credential) =>
+        request('grab/ticket', id, signal, { credential }),
+      );
+      return integer(await request('grab', id, signal, { ...prepared, answer }));
     },
     async records(id, signal) {
       return decodeRedPacketRecords(await request('records', id, signal));

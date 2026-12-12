@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
+import { routeGiftActionTickets } from './gift-action-ticket-fixture';
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark'])
@@ -24,7 +25,9 @@ for (const skin of builtinSkins)
           json: { code: 0, data: { name: '合成题目', type: 3, status: 0, remainingCount: 2 } },
         });
       });
+      const consumeTicket = await routeGiftActionTickets(page, 'redpacket/grab');
       await page.route('**/api/redpacket/grab?*', async (route) => {
+        consumeTicket(route.request());
         const answer = new URL(route.request().url()).searchParams.get('answer');
         submitted.push(answer);
         await pendingGrab;

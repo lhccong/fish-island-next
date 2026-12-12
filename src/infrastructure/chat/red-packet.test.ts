@@ -3,6 +3,7 @@ import { createRedPacketClient, decodeRedPacket, decodeRedPacketRecords } from '
 import { RedPacketCreateError } from '@/domain/chat';
 
 afterEach(() => vi.unstubAllGlobals());
+const actionTicket = 'a'.repeat(43);
 it('creates through authenticated JSON and omits an ordinary packet answer', async () => {
   const fetch = vi
     .fn()
@@ -78,8 +79,11 @@ it('validates detail and records, deduplicates IDs and sorts by points', () => {
   expect(() => decodeRedPacketRecords([{ id: 'a', amount: '4' }])).toThrow();
 });
 
-it('uses authenticated POST query parameters and keeps zero-point success', async () => {
-  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: 0, data: 0 })));
+it('issues a ticket before submitting an authenticated claim and preserves zero-point success', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: actionTicket })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: 0 })));
   vi.stubGlobal('fetch', fetch);
   const client = createRedPacketClient(
     'https://synthetic.test/',
@@ -87,13 +91,21 @@ it('uses authenticated POST query parameters and keeps zero-point success', asyn
     vi.fn(),
   );
   expect(await client.grab('rpc_synthetic', '鱼 & 岛', new AbortController().signal)).toBe(0);
-  const [url, init] = fetch.mock.calls[0]!;
+  const [prepareUrl, prepareInit] = fetch.mock.calls[0]!;
+  expect(prepareUrl).toBe(
+    'https://synthetic.test/api/redpacket/grab/ticket?redPacketId=rpc_synthetic',
+  );
+  expect(prepareInit).toMatchObject({
+    method: 'POST',
+    headers: { 'synthetic-session': 'synthetic-value' },
+  });
+  const [url, init] = fetch.mock.calls[1]!;
   expect(new URL(url as string).searchParams.get('answer')).toBe('鱼 & 岛');
   expect(new URL(url as string).pathname).toBe('/api/redpacket/grab');
   expect(init).toMatchObject({
     method: 'POST',
     credentials: 'include',
-    headers: { 'synthetic-session': 'synthetic-value' },
+    headers: { 'synthetic-session': 'synthetic-value', 'X-Gift-Action-Ticket': actionTicket },
   });
   expect(init.body).toBeUndefined();
 });
@@ -103,7 +115,9 @@ it('handles auth expiry, business errors and uncertain network results without r
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(new Response(JSON.stringify({ code: 40100 })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: actionTicket })))
     .mockResolvedValueOnce(new Response(JSON.stringify({ code: 50000, message: '答案错误' })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: actionTicket })))
     .mockRejectedValueOnce(new TypeError('synthetic network failure'));
   vi.stubGlobal('fetch', fetch);
   const client = createRedPacketClient(
@@ -116,7 +130,31 @@ it('handles auth expiry, business errors and uncertain network results without r
   expect(expired).toHaveBeenCalledOnce();
   await expect(client.grab('rpc1', 'wrong', signal)).rejects.toThrow('答案错误');
   await expect(client.grab('rpc1', '', signal)).rejects.toThrow('领取结果未确认');
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(fetch).toHaveBeenCalledTimes(5);
+});
+
+it('stops a claim when the account changes or when canceled after preparing', async () => {
+  let session = { name: 'synthetic-session', value: 'first' };
+  const controller = new AbortController();
+  const fetch = vi
+    .fn()
+    .mockImplementationOnce(() => {
+      session = { ...session, value: 'second' };
+      return new Response(JSON.stringify({ code: 0, data: actionTicket }));
+    })
+    .mockImplementationOnce(() => {
+      controller.abort();
+      return new Response(JSON.stringify({ code: 0, data: actionTicket }));
+    });
+  vi.stubGlobal('fetch', fetch);
+  const port = createRedPacketClient('', () => session, vi.fn());
+  await expect(port.grab('rpc1', '', new AbortController().signal)).rejects.toThrow(
+    '登录状态已变化',
+  );
+  await expect(port.grab('rpc1', '', controller.signal)).rejects.toMatchObject({
+    name: 'AbortError',
+  });
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it('keeps valid record avatars and falls back for unsafe URLs or blank names', () => {

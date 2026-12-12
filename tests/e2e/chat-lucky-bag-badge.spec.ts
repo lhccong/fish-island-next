@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
+import { routeGiftActionTickets } from './gift-action-ticket-fixture';
 
 test.setTimeout(60000);
 for (const skin of builtinSkins)
@@ -54,7 +55,9 @@ for (const skin of builtinSkins)
           json: item ? { code: 0, data: item } : { code: 40400, message: '合成福袋已结束' },
         });
       });
+      const consumeTicket = await routeGiftActionTickets(page, 'luckybag/join');
       await page.route('**/api/luckybag/join?*', (route) => {
+        consumeTicket(route.request());
         joins++;
         bags = bags.map((item) =>
           item.id === 'a' ? { ...item, joined: true, participantCount: 1 } : item,

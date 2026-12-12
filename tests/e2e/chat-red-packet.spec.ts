@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { setupChatMenu } from './chat-menu-fixture';
+import { expectNoPageOverflow, setupChatMenu } from './chat-menu-fixture';
+import { routeGiftActionTickets } from './gift-action-ticket-fixture';
 import { openMessageActions } from './chat-message-actions';
 import { setupRecordAvatars, expectRecordAvatarsAndTitles } from './red-packet-record-assertions';
 
@@ -85,7 +86,7 @@ for (const skin of builtinSkins)
               },
             });
         } else {
-          expect(route.request().method()).toBe('POST');
+          consumeTicket(route.request());
           grabs++;
           if (id === 'rpc_quiz') {
             const answer = url.searchParams.get('answer');
@@ -100,6 +101,7 @@ for (const skin of builtinSkins)
           }
         }
       });
+      const consumeTicket = await routeGiftActionTickets(page, 'redpacket/grab');
       const draft = page.getByRole('textbox', { name: '消息草稿' });
       await draft.fill('保留合成草稿');
       fixture.push('1', '祝福[redpacket]rpc_main[/redpacket]后文');
@@ -187,8 +189,8 @@ for (const skin of builtinSkins)
       await expect(card).toContainText('合成领取失败，请重试');
       await expect(grab).toBeEnabled();
       await act(grab);
-      await expect(card.getByRole('button', { name: '领取中…' })).toBeDisabled();
-      expect(grabs).toBe(2);
+      await expect(card.getByRole('button').filter({ hasText: '领取中…' })).toBeDisabled();
+      await expect.poll(() => grabs).toBe(2);
       releaseGrab();
       await expect(card).toContainText('恭喜你抢到 6 积分！');
       await expect(card.getByRole('button', { name: '已领取', exact: true })).toBeDisabled();
@@ -264,9 +266,7 @@ for (const skin of builtinSkins)
         expect(endedBox.width).toBe(readyBox.width);
         expect(endedBox.height).toBe(readyBox.height);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-        true,
-      );
+      await expectNoPageOverflow(page);
       expect(
         await page
           .getByRole('region', { name: '群聊消息区', exact: true })

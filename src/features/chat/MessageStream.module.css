@@ -245,7 +245,12 @@
   overflow-wrap: anywhere;
 }
 .row[data-self='true']
-  .bubble:not([data-bubble-style], [data-image-only='true'], [data-content-share='true']) {
+  .bubble:not(
+    [data-bubble-style],
+    [data-image-only='true'],
+    [data-content-share='true'],
+    [data-red-packet-content='true']
+  ) {
   background: var(--color-message-outgoing);
 }
 .bubble[data-bubble-style] {

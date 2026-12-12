@@ -6,6 +6,10 @@ interface ClipboardFixture {
 }
 type FixtureWindow = Window & { chatMenuClipboard: ClipboardFixture };
 
+export async function expectNoPageOverflow(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+
 export async function enterFloatingChat(page: Page) {
   const button = page.getByRole('button', { name: '小窗模式', exact: true });
   const mobile = page.viewportSize()!.width <= 760;

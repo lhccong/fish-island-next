@@ -54,6 +54,7 @@ it('separates business rejection from unconfirmed writes and validates join conf
     .fn()
     .mockResolvedValueOnce(new Response(JSON.stringify({ code: 50001, message: '积分不足' })))
     .mockRejectedValueOnce(new TypeError('offline'))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: 'b'.repeat(43) })))
     .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: false })));
   vi.stubGlobal('fetch', fetch);
   await expect(client().create(input, new AbortController().signal)).rejects.toMatchObject({
@@ -63,8 +64,25 @@ it('separates business rejection from unconfirmed writes and validates join conf
     kind: 'uncertain',
   });
   await expect(client().join(bag.id, new AbortController().signal)).rejects.toThrow('参与未确认');
-  expect(fetch.mock.calls[2]![0]).toContain('/api/luckybag/join?luckyBagId=lb_synthetic');
-  expect(fetch.mock.calls[2]![1].method).toBe('POST');
+  expect(fetch.mock.calls[2]![0]).toContain('/api/luckybag/join/ticket?luckyBagId=lb_synthetic');
+  expect(fetch.mock.calls[3]![0]).toContain('/api/luckybag/join?luckyBagId=lb_synthetic');
+  expect(fetch.mock.calls[3]![1]).toMatchObject({
+    method: 'POST',
+    headers: { 'X-Gift-Action-Ticket': 'b'.repeat(43) },
+  });
+});
+it('reports a rejected or malformed ticket without submitting the participation', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 40600, message: '操作频繁' })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: 'malformed' })));
+  vi.stubGlobal('fetch', fetch);
+  const port = client();
+  const signal = new AbortController().signal;
+  await expect(port.join(bag.id, signal)).rejects.toThrow('操作频繁');
+  await expect(port.join(bag.id, signal)).rejects.toThrow('无法获取操作凭证');
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls.every(([url]) => String(url).includes('/join/ticket?'))).toBe(true);
 });
 it('expires sessions on backend authentication failure', async () => {
   const expired = vi.fn();

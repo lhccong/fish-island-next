@@ -5,6 +5,7 @@ import {
   type LuckyBagRecord,
 } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
+import { giftActionTicketHeader, prepareGiftAction } from './gift-action-ticket';
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -69,25 +70,34 @@ export function createLuckyBagClient(
   token: () => SessionToken | null,
   onExpired: () => void,
 ): LuckyBagPort {
-  async function request(action: string, signal: AbortSignal, bagId?: string, input?: unknown) {
+  async function request(
+    action: 'create' | 'detail' | 'active' | 'join' | 'join/ticket' | 'records',
+    signal: AbortSignal,
+    {
+      bagId,
+      input,
+      credential = token(),
+      ticket,
+    }: { bagId?: string; input?: unknown; credential?: SessionToken | null; ticket?: string } = {},
+  ) {
     const creating = action === 'create';
     const reject = (message: string): never => {
       if (creating) throw new LuckyBagCreateError('rejected', message);
       throw new Error(message);
     };
-    const credential = token();
     if (!credential) return reject('请登录后操作福袋');
     const query = bagId ? `?${new URLSearchParams({ luckyBagId: id(bagId) })}` : '';
     try {
       const response = await fetch(
         `${baseUrl.replace(/\/+$/, '')}/api/luckybag/${action}${query}`,
         {
-          method: creating || action === 'join' ? 'POST' : 'GET',
+          method: creating || action === 'join' || action === 'join/ticket' ? 'POST' : 'GET',
           credentials: 'include',
           cache: 'no-store',
           headers: {
             [credential.name]: credential.value,
             ...(creating ? { 'Content-Type': 'application/json' } : {}),
+            ...(ticket ? { [giftActionTicketHeader]: ticket } : {}),
           },
           ...(creating ? { body: JSON.stringify(input) } : {}),
           signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
@@ -137,7 +147,7 @@ export function createLuckyBagClient(
   }
   return {
     async create(input, signal) {
-      const raw = await request('create', signal, undefined, input);
+      const raw = await request('create', signal, { input });
       try {
         // Creation returns the stored entity before the per-user joined field is added.
         return decodeLuckyBag({ ...object(raw), joined: false });
@@ -149,7 +159,7 @@ export function createLuckyBagClient(
       }
     },
     async detail(bagId, signal) {
-      return decodeLuckyBag(await request('detail', signal, bagId));
+      return decodeLuckyBag(await request('detail', signal, { bagId }));
     },
     async active(signal) {
       const raw = await request('active', signal);
@@ -164,11 +174,14 @@ export function createLuckyBagClient(
       ];
     },
     async join(bagId, signal) {
-      if ((await request('join', signal, bagId)) !== true)
+      const prepared = await prepareGiftAction(token, signal, (credential) =>
+        request('join/ticket', signal, { credential, bagId }),
+      );
+      if ((await request('join', signal, { ...prepared, bagId })) !== true)
         throw new Error('参与未确认，请刷新详情核对后重试');
     },
     async records(bagId, signal) {
-      return decodeLuckyBagRecords(await request('records', signal, bagId));
+      return decodeLuckyBagRecords(await request('records', signal, { bagId }));
     },
   };
 }
