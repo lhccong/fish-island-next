@@ -92,7 +92,7 @@
 }
 .signals li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(8rem, auto);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 15rem);
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -105,6 +105,22 @@
   margin-top: 3px;
   color: var(--color-muted);
   overflow-wrap: anywhere;
+}
+.recentTimes {
+  display: grid;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.recentTimes > span {
+  color: var(--color-muted);
+}
+.recentTimes > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.recentTimes time {
+  white-space: nowrap;
 }
 @container (max-width: 660px) {
   .accountRow,

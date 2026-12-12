@@ -14,11 +14,8 @@ export function createActiveLuckyBags(port: LuckyBagPort, accountId: string) {
   const updates = new Map<string, { revision: number; bag: LuckyBagDetail }>();
   let revision = 0;
   let request: AbortController | null = null;
-  let pending = false;
   let expiryTimer: ReturnType<typeof setTimeout> | undefined;
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   let unsubscribe: (() => void) | undefined;
-  let unsubscribeConnection: (() => void) | undefined;
   const commit = (values: readonly LuckyBagDetail[]) => {
     clearTimeout(expiryTimer);
     const now = Date.now();
@@ -34,11 +31,7 @@ export function createActiveLuckyBags(port: LuckyBagPort, accountId: string) {
       );
   };
   const load = async (): Promise<void> => {
-    if (!accountId) return;
-    if (request) {
-      pending = true;
-      return;
-    }
+    if (!accountId || request) return;
     const current = new AbortController();
     const since = revision;
     request = current;
@@ -65,18 +58,8 @@ export function createActiveLuckyBags(port: LuckyBagPort, accountId: string) {
       if (request === current) {
         request = null;
         store.setState({ loading: false });
-        if (pending) {
-          pending = false;
-          void load();
-        }
       }
     }
-  };
-  const schedule = () => {
-    clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(() => {
-      void load();
-    }, 150);
   };
   return {
     store,
@@ -88,29 +71,21 @@ export function createActiveLuckyBags(port: LuckyBagPort, accountId: string) {
       if (request) updates.set(bag.id, { revision, bag });
       commit([...store.getState().bags.filter((item) => item.id !== bag.id), bag]);
     },
-    start(chat: Pick<ChatRealtimeController, 'subscribeIncoming' | 'store'>) {
+    start(chat: Pick<ChatRealtimeController, 'subscribeIncoming'>, onNewBag: (id: string) => void) {
       if (!accountId || unsubscribe) return;
-      void load();
       unsubscribe = chat.subscribeIncoming((message) => {
-        if (message.poke) return;
-        if (
-          parseMessageContent(message.content).some((part) => part.kind === 'lucky-bag') ||
-          (message.senderId === '-1' && message.content.includes('福袋'))
-        )
-          schedule();
+        if (message.poke || message.senderId !== '-1') return;
+        for (const part of parseMessageContent(message.content)) {
+          if (part.kind === 'lucky-bag' && !store.getState().bags.some((bag) => bag.id === part.id))
+            onNewBag(part.id);
+        }
       });
-      unsubscribeConnection = chat.store.subscribe((state, previous) => {
-        if (state.connection === 'connected' && previous.connection !== 'connected') schedule();
-      });
+      void load();
     },
     dispose() {
       unsubscribe?.();
       unsubscribe = undefined;
-      unsubscribeConnection?.();
-      unsubscribeConnection = undefined;
       clearTimeout(expiryTimer);
-      clearTimeout(refreshTimer);
-      pending = false;
       request?.abort();
       request = null;
       updates.clear();

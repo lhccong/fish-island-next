@@ -55,15 +55,8 @@ export function ChatRealtimeProvider({
     [luckyBagPort, userId, luckyBags],
   );
   useEffect(() => {
-    luckyBags.active.start(controller);
-    const refresh = () => {
-      if (document.visibilityState === 'visible') void luckyBags.active.load();
-    };
-    window.addEventListener('focus', refresh);
-    document.addEventListener('visibilitychange', refresh);
+    luckyBags.start(controller);
     return () => {
-      window.removeEventListener('focus', refresh);
-      document.removeEventListener('visibilitychange', refresh);
       luckyBags.dispose();
       luckyBagCreation.dispose();
     };

@@ -32,8 +32,13 @@ function decodeSignal(value: unknown): ApiAccessSignal {
     route,
     reason: reason as ApiAccessReason,
     count: positiveInteger(row.count),
-    firstAt: timestamp(row.firstAt),
-    lastAt: timestamp(row.lastAt),
+    recentAt:
+      Array.isArray(row.recentAt) && row.recentAt.length
+        ? row.recentAt
+            .map(timestamp)
+            .sort((a: number, b: number) => b - a)
+            .slice(0, 5)
+        : [timestamp(row.lastAt)],
   };
 }
 

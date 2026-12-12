@@ -1,6 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import type { LuckyBagDetail, LuckyBagPort } from '@/domain/chat';
 import { createActiveLuckyBags } from './lucky-bag-active';
+import type { ChatRealtimeController } from './realtime-controller';
 
 interface BagState {
   detail: LuckyBagDetail | null;
@@ -125,25 +126,33 @@ function createEntry(
 export function createLuckyBagController(port: LuckyBagPort, accountId: string) {
   const entries = new Map<string, ReturnType<typeof createEntry>>();
   const active = createActiveLuckyBags(port, accountId);
+  function entry(id: string, initialDetail?: LuckyBagDetail) {
+    let entry = entries.get(id);
+    if (!entry) {
+      if (entries.size >= 500)
+        for (const [key, value] of entries) {
+          if (!value.active) {
+            value.cancel();
+            entries.delete(key);
+            break;
+          }
+        }
+      entry = createEntry(id, port, initialDetail, active.update);
+      entries.set(id, entry);
+    }
+    return entry;
+  }
   return {
     port,
     accountId,
     active,
-    entry(id: string, initialDetail?: LuckyBagDetail) {
-      let entry = entries.get(id);
-      if (!entry) {
-        if (entries.size >= 500)
-          for (const [key, value] of entries) {
-            if (!value.active) {
-              value.cancel();
-              entries.delete(key);
-              break;
-            }
-          }
-        entry = createEntry(id, port, initialDetail, active.update);
-        entries.set(id, entry);
-      }
-      return entry;
+    entry,
+    start(chat: Pick<ChatRealtimeController, 'subscribeIncoming'>) {
+      active.start(chat, (id) => {
+        const bag = entry(id);
+        const { detail, error } = bag.store.getState();
+        if (!detail && !error) void bag.load();
+      });
     },
     dispose() {
       active.dispose();

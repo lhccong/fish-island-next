@@ -104,17 +104,19 @@ it('serializes refreshes and preserves participation and newly created bags over
   expect(f.port.active).toHaveBeenCalledTimes(2);
   release([bag('a')]);
   await current;
-  expect(f.port.active).toHaveBeenCalledTimes(3);
+  expect(f.port.active).toHaveBeenCalledTimes(2);
   await Promise.resolve();
   expect(f.controller.store.getState().count).toBe(0);
   f.controller.dispose();
 });
-it('keeps the previous badge on failure and only refreshes on relevant incoming events or reconnect', async () => {
+it('only queries the notified gift after bootstrap, with no active refresh on reconnect', async () => {
   const f = setup();
+  const cache = createLuckyBagController(f.port, 'synthetic');
   vi.mocked(f.port.active).mockResolvedValue([bag('a')]);
-  f.controller.start(f.chat);
+  vi.mocked(f.port.detail).mockResolvedValue(bag('new'));
+  cache.start(f.chat);
   await Promise.resolve();
-  expect(f.controller.store.getState().count).toBe(1);
+  expect(cache.active.store.getState().count).toBe(1);
   f.push('普通消息');
   f.push('讨论福袋');
   f.push('[luckybag]new[/luckybag]', 'other', {
@@ -124,21 +126,25 @@ it('keeps the previous badge on failure and only refreshes on relevant incoming 
   });
   await vi.advanceTimersByTimeAsync(200);
   expect(f.port.active).toHaveBeenCalledOnce();
-  vi.mocked(f.port.active).mockRejectedValueOnce(new Error('读取失败'));
   f.push('[luckybag]new[/luckybag]');
   f.push('福袋已开奖', '-1');
-  await vi.advanceTimersByTimeAsync(200);
-  expect(f.port.active).toHaveBeenCalledTimes(2);
-  expect(f.controller.store.getState()).toMatchObject({ count: 1, error: '读取失败' });
-  await vi.advanceTimersByTimeAsync(1000);
-  expect(f.port.active).toHaveBeenCalledTimes(2);
+  f.push('[luckybag]a[/luckybag]', '-1');
+  expect(f.port.detail).not.toHaveBeenCalled();
+  f.push('[luckybag]new[/luckybag]', '-1');
+  f.push('[luckybag]new[/luckybag]', '-1');
+  await Promise.resolve();
+  expect(f.port.detail).toHaveBeenCalledExactlyOnceWith('new', expect.any(AbortSignal));
+  expect(cache.active.store.getState().count).toBe(2);
   f.chat.store.setState({ connection: 'connected' });
   await vi.advanceTimersByTimeAsync(200);
-  expect(f.port.active).toHaveBeenCalledTimes(3);
-  f.controller.dispose();
-  f.push('[luckybag]new[/luckybag]');
+  expect(f.port.active).toHaveBeenCalledOnce();
+  vi.mocked(f.port.active).mockRejectedValueOnce(new Error('读取失败'));
+  await cache.active.load();
+  expect(cache.active.store.getState()).toMatchObject({ count: 2, error: '读取失败' });
+  cache.dispose();
+  f.push('[luckybag]new[/luckybag]', '-1');
   await vi.advanceTimersByTimeAsync(60000);
-  expect(f.port.active).toHaveBeenCalledTimes(3);
+  expect(f.port.active).toHaveBeenCalledTimes(2);
 });
 it('cancels old account reads and does not request for guests', async () => {
   const f = setup();
@@ -147,11 +153,11 @@ it('cancels old account reads and does not request for guests', async () => {
     signal = _signal;
     return new Promise(() => {});
   });
-  f.controller.start(f.chat);
+  f.controller.start(f.chat, vi.fn());
   f.controller.dispose();
   expect(signal?.aborted).toBe(true);
   const guest = createActiveLuckyBags(f.port, '');
-  guest.start(f.chat);
+  guest.start(f.chat, vi.fn());
   await guest.load();
   expect(f.port.active).toHaveBeenCalledOnce();
   guest.dispose();

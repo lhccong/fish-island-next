@@ -18,6 +18,13 @@ const account = (id: string, name: string) => ({
       count: '7',
       firstAt: String(timestamp - 60_000),
       lastAt: String(timestamp),
+      recentAt: [
+        timestamp,
+        timestamp - 12,
+        timestamp - 2000,
+        timestamp - 8000,
+        timestamp - 12000,
+      ].map(String),
     },
     {
       method: 'POST',
@@ -138,6 +145,14 @@ for (const { id: skin } of builtinSkins)
       await expect(signals).toContainText('GET /api/farm/friend/list');
       await expect(signals).toContainText('POST /api/steal');
       await expect(signals).toContainText('偷菜权限受限');
+      await expect(signals.locator('li').first().locator('time')).toHaveText([
+        '11:01:00.000',
+        '11:00:59.988',
+        '11:00:58.000',
+        '11:00:52.000',
+        '11:00:48.000',
+      ]);
+      await expect(signals.locator('li').nth(1).locator('time')).toHaveText('11:01:00.000');
       await expect(panel.getByRole('button', { name: /收起明细 · 合成账号/ })).toHaveAttribute(
         'aria-expanded',
         'true',

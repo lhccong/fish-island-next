@@ -41,8 +41,7 @@ export interface ApiAccessSignal {
   route: string;
   reason: ApiAccessReason;
   count: number;
-  firstAt: number;
-  lastAt: number;
+  recentAt: readonly number[];
 }
 export interface ApiAccessAccount extends AdminRestrictedUser {
   count: number;

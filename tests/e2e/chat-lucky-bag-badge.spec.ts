@@ -7,7 +7,7 @@ test.setTimeout(60000);
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
     test(`${skin.id} ${mode}: available lucky bag badge stays in sync`, async ({ page }, info) => {
-      const fixture = await setupChatMenu(page, skin.id, mode);
+      await page.clock.install();
       const mobile = page.viewportSize()!.width <= 760;
       const act = async (target: Locator) => {
         if (mobile) await target.tap();
@@ -41,11 +41,15 @@ for (const skin of builtinSkins)
       const failedRead = new Promise<void>((resolve) => {
         finishFailedRead = resolve;
       });
-      await page.route('**/api/luckybag/active', async (route) => {
-        reads++;
-        if (failed) await failedRead;
-        await route.fulfill({
-          json: failed ? { code: 50001, message: '合成福袋列表读取失败' } : { code: 0, data: bags },
+      const fixture = await setupChatMenu(page, skin.id, mode, 'user', async () => {
+        await page.route('**/api/luckybag/active', async (route) => {
+          reads++;
+          if (failed) await failedRead;
+          await route.fulfill({
+            json: failed
+              ? { code: 50001, message: '合成福袋列表读取失败' }
+              : { code: 0, data: bags },
+          });
         });
       });
       await page.route('**/api/luckybag/detail?*', (route) => {
@@ -143,19 +147,21 @@ for (const skin of builtinSkins)
       expect(reads).toBe(before);
       await act(launcher);
       const list = page.getByRole('dialog', { name: '进行中的福袋', exact: true });
-      await act(list.getByRole('button', { name: '查看福袋：合成福袋a', exact: true }));
+      const listCard = list.getByRole('button', { name: '查看福袋：合成福袋a', exact: true });
+      await act(listCard);
       const detail = page.getByRole('dialog', { name: '福袋详情', exact: true });
       await act(detail.getByRole('button', { name: '参与福袋', exact: true }));
       await expect(detail.getByRole('status').filter({ hasText: '参与成功' })).toBeVisible();
       await page.keyboard.press('Escape');
+      await expect(listCard).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(launcher).toBeFocused();
       await expect(badge).toHaveText('1');
       expect(joins).toBe(1);
+      expect(reads).toBe(before);
       failed = true;
-      fixture.push('103', '[luckybag]b[/luckybag]');
-      await expect.poll(() => reads).toBeGreaterThan(before + 1);
       await act(launcher);
+      await act(list.getByRole('button', { name: '刷新列表' }));
       await expect(list.getByRole('status')).toContainText('福袋列表加载中');
       finishFailedRead();
       await expect(list.getByRole('alert')).toContainText('合成福袋列表读取失败');
@@ -164,28 +170,30 @@ for (const skin of builtinSkins)
       await expect(badge).toHaveText('1');
       failed = false;
       bags = Array.from({ length: 100 }, (_, index) => bag(`large-${index}`));
-      fixture.push('104', '[luckybag]large-0[/luckybag]');
+      await act(launcher);
+      await act(list.getByRole('button', { name: '重试列表' }));
+      await expect(list.getByRole('button', { name: '查看福袋：合成福袋large-0' })).toBeVisible();
+      await page.keyboard.press('Escape');
       await expect(badge).toHaveText('99+');
       await expect(launcher).toHaveAttribute('title', '100 个福袋可参与');
       bags = [];
-      fixture.broadcast({
-        id: '105',
-        content: '福袋状态更新',
-        sender: { id: '-1', name: '合成摸鱼助手' },
-        timestamp: Date.now(),
-      });
-      await expect(badge).toHaveCount(0);
       await act(launcher);
+      await act(list.getByRole('button', { name: '刷新列表' }));
       await expect(list.getByText('暂无进行中的福袋，可以发送一个邀请岛友参与。')).toBeVisible();
       await page.keyboard.press('Escape');
-      bags = [{ ...bag('short'), drawTime: Date.now() + 2000 }];
+      const now = await page.evaluate(() => Date.now());
+      bags = [{ ...bag('short'), drawTime: now + 20_000 }];
       const beforeShort = reads;
-      fixture.push('106', '[luckybag]short[/luckybag]');
-      await expect.poll(() => reads).toBeGreaterThan(beforeShort);
+      fixture.broadcast({
+        id: '105',
+        content: '创建了一个福袋[luckybag]short[/luckybag]',
+        sender: { id: '-1', name: '合成摸鱼助手' },
+        timestamp: now,
+      });
       await expect(badge).toHaveText('1');
-      const beforeExpiry = reads;
-      await expect(badge).toHaveCount(0, { timeout: 5000 });
-      expect(reads).toBe(beforeExpiry);
+      await page.clock.fastForward(20_100);
+      await expect(badge).toHaveCount(0);
+      expect(reads).toBe(beforeShort);
       await expect(draft).toHaveText('数量角标不影响草稿');
       expect(fixture.stats().connections).toBe(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

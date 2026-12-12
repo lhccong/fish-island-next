@@ -20,10 +20,6 @@ export function ActiveLuckyBagsLauncher({
   const count = useStore(luckyBags.active.store, (state) => state.count);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const changeOpen = (next: boolean) => {
-    setOpen(next);
-    if (next) void luckyBags.active.load();
-  };
   const button = (
     <Button
       ref={trigger}
@@ -33,7 +29,7 @@ export function ActiveLuckyBagsLauncher({
       aria-haspopup="dialog"
       aria-expanded={open}
       title={count > 0 ? `${count} 个福袋可参与` : '进行中的福袋'}
-      onClick={() => changeOpen(true)}
+      onClick={() => setOpen(true)}
     >
       <Gift size={20} aria-hidden="true" />
       {count > 0 && (
@@ -55,7 +51,7 @@ export function ActiveLuckyBagsLauncher({
         description="查看或参与当前群聊的福袋"
         hideDescription
         open={open}
-        onOpenChange={changeOpen}
+        onOpenChange={setOpen}
         returnFocusRef={trigger}
         className={panelStyles.dialog ?? ''}
         dismissLabel="关闭福袋面板"

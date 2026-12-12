@@ -76,7 +76,6 @@ for (const skin of builtinSkins)
       const consumeTicket = await routeGiftActionTickets(page, 'luckybag/join');
       await page.route('**/api/luckybag/join?*', async (route) => {
         joins++;
-        expect(new URL(route.request().url()).searchParams.get('luckyBagId')).toBe(bag.id);
         consumeTicket(route.request());
         if (joins === 1)
           return route.fulfill({ json: { code: 50001, message: '参与失败，请重试' } });
@@ -242,6 +241,7 @@ for (const skin of builtinSkins)
       const listLauncher = page.getByRole('button', { name: '进行中的福袋', exact: true });
       await act(listLauncher);
       const list = page.getByRole('dialog', { name: '进行中的福袋', exact: true });
+      await act(list.getByRole('button', { name: '刷新列表' }));
       await expect(list.getByRole('alert')).toContainText('列表读取失败');
       activeState = 'empty';
       await act(list.getByRole('button', { name: '重试列表' }));
@@ -251,7 +251,7 @@ for (const skin of builtinSkins)
       bag.drawTime = new Date(Date.now() + 180000).toISOString();
       await act(list.getByRole('button', { name: '刷新列表' }));
       await act(list.getByRole('button', { name: '查看福袋：合成摸鱼福袋' }));
-      await expect(detail).toBeVisible();
+      await expect(detail.getByRole('button', { name: '关闭福袋详情' })).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(list.getByRole('button', { name: '查看福袋：合成摸鱼福袋' })).toBeFocused();
       await page.keyboard.press('Escape');

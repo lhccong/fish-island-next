@@ -20,6 +20,14 @@ const timeFormat = new Intl.DateTimeFormat('zh-CN', {
   timeStyle: 'medium',
   hourCycle: 'h23',
 });
+const eventTimeFormat = new Intl.DateTimeFormat('zh-CN', {
+  timeZone,
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  fractionalSecondDigits: 3,
+  hourCycle: 'h23',
+});
 const reasonLabels: Record<ApiAccessReason, string> = {
   RATE_LIMIT: '触发限频',
   REPEAT_SUBMIT: '重复提交被拦截',
@@ -210,11 +218,7 @@ function AccountRow({ account }: { account: ApiAccessAccount }) {
                 </code>
               </div>
               <span>{item.count} 次</span>
-              <div>
-                首次 <Moment value={item.firstAt} />
-                <br />
-                最近 <Moment value={item.lastAt} />
-              </div>
+              <RecentTimes values={item.recentAt} />
             </li>
           ))}
         </ul>
@@ -225,4 +229,22 @@ function AccountRow({ account }: { account: ApiAccessAccount }) {
 
 function Moment({ value }: { value: number }) {
   return <time dateTime={new Date(value).toISOString()}>{timeFormat.format(value)}</time>;
+}
+
+function RecentTimes({ values }: { values: readonly number[] }) {
+  const times = new Map<number, number>();
+  for (const value of values) times.set(value, (times.get(value) ?? 0) + 1);
+  return (
+    <div className={styles.recentTimes}>
+      <span>最近触发</span>
+      <div>
+        {[...times].map(([value, count]) => (
+          <time key={value} dateTime={new Date(value).toISOString()}>
+            {eventTimeFormat.format(value)}
+            {count > 1 && ` ×${count}`}
+          </time>
+        ))}
+      </div>
+    </div>
+  );
 }
