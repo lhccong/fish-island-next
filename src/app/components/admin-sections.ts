@@ -5,6 +5,7 @@ export const adminSections: readonly { id: AdminSection; label: string; path: st
   { id: 'data', label: '数据分析', path: '/admin/data' },
   { id: 'user', label: '用户管理', path: '/admin/user' },
   { id: 'moderation', label: '思过崖', path: '/admin/moderation' },
+  { id: 'api-access', label: '接口异常监控', path: '/admin/api-access' },
   { id: 'title', label: '称号管理', path: '/admin/title' },
   { id: 'tags', label: '标签管理', path: '/admin/tags' },
   { id: 'word', label: '词库管理', path: '/admin/word/library' },

@@ -9,3 +9,4 @@ export { EquipmentList } from './EquipmentList';
 export { ReportList } from './ReportList';
 export { PetCardPoolSettings } from './PetCardPoolSettings';
 export { ModerationPanel } from './ModerationPanel';
+export { ApiAccessPanel } from './ApiAccessPanel';

@@ -13,18 +13,45 @@ export type AdminSection =
   | 'equipment'
   | 'report'
   | 'moderation'
+  | 'api-access'
   | 'broadcast'
   | 'big-fish'
   | 'pet-cards';
 export type AdminCollection = Exclude<
   AdminSection,
-  'data' | 'broadcast' | 'big-fish' | 'pet-cards' | 'moderation'
+  'data' | 'broadcast' | 'big-fish' | 'pet-cards' | 'moderation' | 'api-access'
 >;
 export type AdminRestrictionKind = 'mute' | 'script';
 export interface AdminRestrictedUser {
   id: string;
   name: string;
   avatar: string;
+}
+export const apiAccessReasons = [
+  'RATE_LIMIT',
+  'REPEAT_SUBMIT',
+  'MISSING_TICKET',
+  'INVALID_TICKET',
+  'FARM_RESTRICTED',
+  'HIGH_FREQUENCY',
+] as const;
+export type ApiAccessReason = (typeof apiAccessReasons)[number];
+export interface ApiAccessSignal {
+  method: string;
+  route: string;
+  reason: ApiAccessReason;
+  count: number;
+  firstAt: number;
+  lastAt: number;
+}
+export interface ApiAccessAccount extends AdminRestrictedUser {
+  count: number;
+  lastAt: number;
+  signals: ApiAccessSignal[];
+}
+export interface ApiAccessQuery {
+  day: string;
+  userId: string;
 }
 export function isAssignableTitle(id: string): boolean {
   return /^[1-9]\d*$/.test(id) && !(Number(id) >= 2 && Number(id) <= 10);
@@ -140,6 +167,11 @@ export interface AdminPetCardPort {
 }
 export interface AdminPort {
   petCards: AdminPetCardPort;
+  listApiAccess(
+    query: ApiAccessQuery,
+    before: number | null,
+    signal: AbortSignal,
+  ): Promise<{ items: ApiAccessAccount[]; nextCursor: number | null }>;
   listRestrictions(
     kind: AdminRestrictionKind,
     after: string,

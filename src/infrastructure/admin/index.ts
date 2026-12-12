@@ -3,6 +3,7 @@ import type { AdminPort, AdminCollection, AdminEntities } from '@/domain/admin';
 import { isAssignableTitle } from '@/domain/admin';
 import { record, text, number, user, title, tag, word, equipment, report } from './decode';
 import { createAdminPetCards } from './pet-cards';
+import { decodeApiAccessPage } from './api-access';
 
 const paths = {
   user: 'user',
@@ -78,6 +79,14 @@ export function createAdminClient(
   }
   return {
     petCards: createAdminPetCards(request, baseUrl),
+    async listApiAccess({ day, userId }, before, signal) {
+      const query = new URLSearchParams({ day });
+      if (userId) query.set('userId', userId);
+      if (before !== null) query.set('before', String(before));
+      return decodeApiAccessPage(
+        await request(`admin/api-access?${query}`, signal, undefined, 'GET'),
+      );
+    },
     async listRestrictions(kind, after, signal) {
       const query = new URLSearchParams({ kind: kind.toUpperCase(), ...(after ? { after } : {}) });
       const data = record(await request(`admin/moderation?${query}`, signal, undefined, 'GET'));

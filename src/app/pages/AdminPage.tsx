@@ -3,6 +3,7 @@ import type { AdminFilter, AdminSection } from '@/domain/admin';
 import { titleArtworkUrl } from '@/domain/chat';
 import {
   AdminAnalytics,
+  ApiAccessPanel,
   BigFishSettings,
   BroadcastPublisher,
   ModerationPanel,
@@ -38,6 +39,7 @@ export function AdminPage({ section }: { section: AdminSection | 'overview' }) {
       sidebarLabel="管理导航"
       hideSidebar={section === 'overview'}
       slots={{
+        ...(section === 'api-access' ? { status: null } : {}),
         sidebar: (
           <ScrollArea label="管理菜单" gutter="reserved">
             <AdminNavigation />
@@ -62,6 +64,8 @@ export function AdminPage({ section }: { section: AdminSection | 'overview' }) {
               <UserList key={type} port={adminPort} initial={initial} />
             ) : section === 'moderation' ? (
               <ModerationPanel port={adminPort} />
+            ) : section === 'api-access' ? (
+              <ApiAccessPanel port={adminPort} />
             ) : section === 'title' ? (
               <TitleList
                 port={adminPort}
