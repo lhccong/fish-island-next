@@ -21,7 +21,7 @@ export type AdminCollection = Exclude<
   AdminSection,
   'data' | 'broadcast' | 'big-fish' | 'pet-cards' | 'moderation' | 'api-access'
 >;
-export type AdminRestrictionKind = 'mute' | 'script';
+export type AdminRestrictionKind = 'mute' | 'script' | 'steal';
 export interface AdminRestrictedUser {
   id: string;
   name: string;

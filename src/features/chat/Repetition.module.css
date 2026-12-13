@@ -32,9 +32,9 @@
   animation: repeat-pop 500ms ease-out forwards;
 }
 .participants {
+  flex: 0 0 100%;
+  min-width: 0;
   max-width: 100%;
-  grid-column: 1;
-  justify-self: end;
 }
 .people {
   display: flex;

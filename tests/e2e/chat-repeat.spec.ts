@@ -1,6 +1,6 @@
 import { expect, test, type Route } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { setupChatMenu } from './chat-menu-fixture';
+import { enterFloatingChat, setupChatMenu } from './chat-menu-fixture';
 test.setTimeout(60000);
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
@@ -8,7 +8,7 @@ for (const skin of builtinSkins)
       page,
     }, info) => {
       const fixture = await setupChatMenu(page, skin.id, mode);
-      const draft = page.getByRole('textbox', { name: '消息草稿' });
+      const draft = page.getByRole('textbox', { name: '消息草稿', includeHidden: true });
       await draft.fill('保留独立草稿');
       const commands: Record<string, string>[] = [];
       let held: Route | undefined;
@@ -16,7 +16,9 @@ for (const skin of builtinSkins)
         commands.push(route.request().postDataJSON() as Record<string, string>);
         held = route;
       });
-      const body = '连续复读的合成消息';
+      const body = '摩西摩西';
+      const bubble = (id: string) =>
+        page.locator(`[data-message-id="${id}"]`).getByRole('group', { name: /的消息$/ });
       const push = (id: string, senderId: string) =>
         fixture.broadcast({
           id,
@@ -25,16 +27,20 @@ for (const skin of builtinSkins)
           timestamp: 1794530000000 + Number(id),
         });
       push('1', '456');
-      await expect(page.locator('[data-message-id="1"]')).toBeVisible();
+      await expect(bubble('1')).toBeVisible();
       await expect(page.getByRole('button', { name: '加一复读' })).toHaveCount(0);
+      const originalBubble = (await bubble('1').boundingBox())!;
+      const worksheet = skin.id === 'wps';
       push('2', '789');
       const repeat = page.getByRole('button', { name: '加一复读', exact: true });
       await expect(repeat).toBeVisible();
       const buttonBox = await repeat.boundingBox();
       expect(buttonBox!.height).toBeGreaterThanOrEqual(44);
       expect(buttonBox!.width).toBeGreaterThanOrEqual(44);
-      const bubbleBox = await page.locator('[data-message-id="2"] [role="group"]').boundingBox();
-      expect(buttonBox!.x).toBeGreaterThanOrEqual(bubbleBox!.x + bubbleBox!.width);
+      const bubbleBox = (await bubble('2').boundingBox())!;
+      expect(bubbleBox.width).toBeCloseTo(originalBubble.width, 1);
+      if (worksheet) expect(buttonBox!.y).toBeGreaterThanOrEqual(bubbleBox.y + bubbleBox.height);
+      else expect(buttonBox!.x).toBeGreaterThanOrEqual(bubbleBox.x + bubbleBox.width);
       if (page.viewportSize()!.width <= 760) await repeat.tap();
       else {
         await repeat.focus();
@@ -69,17 +75,16 @@ for (const skin of builtinSkins)
       await expect(participants).toHaveText('合合本');
       await expect(participants.getByRole('listitem').first()).toHaveAttribute(
         'title',
-        '合成岛友456：电玩少女',
+        worksheet ? '合成岛友456' : '合成岛友456：电玩少女',
       );
       await expect(page.getByRole('button', { name: /展开复读消息|收起复读消息/ })).toHaveCount(0);
       const strip = await participants.boundingBox();
-      const mergedBubble = await page
-        .locator('[data-message-id="1"] [aria-haspopup="menu"]')
-        .last()
-        .boundingBox();
-      expect(strip!.height).toBe(20);
-      expect(strip!.y - (mergedBubble!.y + mergedBubble!.height)).toBeGreaterThanOrEqual(0);
-      expect(strip!.y - (mergedBubble!.y + mergedBubble!.height)).toBeLessThanOrEqual(5);
+      const mergedBubble = (await bubble('1').boundingBox())!;
+      expect(mergedBubble.width).toBeCloseTo(originalBubble.width, 1);
+      expect(strip!.height).toBe(32);
+      const stripGap = strip!.y - (mergedBubble.y + mergedBubble.height);
+      expect(stripGap).toBeGreaterThanOrEqual(0);
+      expect(stripGap).toBeLessThanOrEqual(worksheet ? 10 : 5);
       await expect
         .poll(() =>
           participants.locator('li > span > span').evaluateAll((els) =>
@@ -100,6 +105,14 @@ for (const skin of builtinSkins)
         .click();
       const other = builtinSkins.find((item) => item.id !== skin.id)!;
       await picker.getByRole('button', { name: other.name, exact: true }).click();
+      await expect(
+        page.getByRole('group', { name: '连续复读：3条', exact: true, includeHidden: true }),
+      ).toBeVisible();
+      await expect(draft).toHaveText('保留独立草稿');
+      await picker.getByRole('button', { name: skin.name, exact: true }).click();
+      await picker
+        .getByRole('button', { name: mode === 'light' ? '明亮模式' : '暗夜模式', exact: true })
+        .click();
       await picker.getByRole('button', { name: '关闭主题弹窗' }).click();
       if (originalViewport.width <= 760) await page.setViewportSize(originalViewport);
       await expect(page.getByRole('group', { name: '连续复读：3条', exact: true })).toBeVisible();
@@ -119,12 +132,30 @@ for (const skin of builtinSkins)
       await expect(page.getByText('消息已撤回', { exact: true })).toBeVisible();
       expect(fixture.stats().connections).toBe(1);
       expect(fixture.stats().historyRequests).toBe(1);
-      const longContent = 'https://synthetic.test/' + 'long-path'.repeat(40);
-      fixture.push('1799999999991', longContent);
-      fixture.push('1799999999992', longContent);
-      await expect(page.getByRole('button', { name: '加一复读' })).toBeVisible();
-      const longRow = page.locator('[data-message-id="1799999999992"]');
-      await expect(longRow).toBeVisible();
-      expect(await longRow.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      const checkLongRepeat = async (id: number) => {
+        const firstId = String(id);
+        const secondId = String(id + 1);
+        const content = `https://synthetic.test/${firstId}/${'long-path'.repeat(40)}`;
+        fixture.push(firstId, content);
+        await expect(bubble(firstId)).toBeVisible();
+        const plain = (await bubble(firstId).boundingBox())!;
+        fixture.push(secondId, content);
+        const longRow = page.locator(`[data-message-id="${secondId}"]`);
+        await expect(longRow.getByRole('button', { name: '加一复读' })).toBeInViewport();
+        const withRepeat = (await bubble(secondId).boundingBox())!;
+        expect(withRepeat.width).toBeCloseTo(plain.width, 1);
+        expect(withRepeat.height).toBeCloseTo(plain.height, 1);
+        expect(await longRow.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      };
+      await checkLongRepeat(1799999999991);
+
+      await enterFloatingChat(page);
+      const presentation = page.getByRole('combobox', { name: '小窗显示模式', exact: true });
+      await expect(presentation).toHaveText('聊天气泡');
+      await checkLongRepeat(1799999999993);
+      await presentation.click();
+      await page.getByRole('option', { name: 'Excel 模式', exact: true }).click();
+      await expect(presentation).toHaveText('Excel 模式');
+      await checkLongRepeat(1799999999995);
     });
   }

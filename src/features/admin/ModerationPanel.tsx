@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { AdminPort, AdminRestrictedUser, AdminRestrictionKind } from '@/domain/admin';
+import type { AdminPort, AdminRestrictedUser } from '@/domain/admin';
 import { Button } from '@/shared/ui/Button';
 import { InfiniteScroll, useInfinitePages } from '@/shared/ui/InfiniteScroll';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
@@ -9,32 +9,53 @@ import styles from './Admin.module.css';
 import moderation from './ModerationPanel.module.css';
 
 const categories = [
-  { kind: 'mute', label: '聊天室禁言' },
-  { kind: 'script', label: '脚本封禁' },
+  {
+    kind: 'mute',
+    label: '聊天室禁言',
+    action: '解除禁言',
+    empty: '当前没有被禁言的用户',
+    confirm: (name: string) => `解除「${name}」的聊天室禁言？`,
+  },
+  {
+    kind: 'script',
+    label: '脚本封禁',
+    action: '解除封禁',
+    empty: '当前没有脚本封禁用户',
+    confirm: (name: string) => `解除「${name}」的脚本封禁，并清除快速抢红包检测次数？`,
+  },
+  {
+    kind: 'steal',
+    label: '偷菜封禁',
+    action: '解禁偷菜',
+    empty: '当前没有偷菜封禁用户',
+    confirm: (name: string) => `解除「${name}」的偷菜封禁？`,
+  },
 ] as const;
+type RestrictionCategory = (typeof categories)[number];
 
 export function ModerationPanel({ port }: { port: AdminPort }) {
-  const [kind, setKind] = useState<AdminRestrictionKind>('mute');
+  const [category, setCategory] = useState<RestrictionCategory>(categories[0]);
   return (
     <div className={styles.workspace}>
       <div className={moderation.categories} role="group" aria-label="限制类别">
-        {categories.map(({ kind: id, label }) => (
+        {categories.map((option) => (
           <Button
-            key={id}
-            variant={kind === id ? 'primary' : 'secondary'}
-            aria-pressed={kind === id}
-            onClick={() => setKind(id)}
+            key={option.kind}
+            variant={category === option ? 'primary' : 'secondary'}
+            aria-pressed={category === option}
+            onClick={() => setCategory(option)}
           >
-            {label}
+            {option.label}
           </Button>
         ))}
       </div>
-      <RestrictionList key={kind} port={port} kind={kind} />
+      <RestrictionList key={category.kind} port={port} category={category} />
     </div>
   );
 }
 
-function RestrictionList({ port, kind }: { port: AdminPort; kind: AdminRestrictionKind }) {
+function RestrictionList({ port, category }: { port: AdminPort; category: RestrictionCategory }) {
+  const { kind, label, action, empty, confirm } = category;
   const cursor = useRef('');
   const load = useCallback(
     async (page: number, signal: AbortSignal) => {
@@ -50,9 +71,6 @@ function RestrictionList({ port, kind }: { port: AdminPort; kind: AdminRestricti
   const [notice, setNotice] = useState('');
   const origin = useRef<HTMLElement | null>(null);
   const refreshButton = useRef<HTMLButtonElement>(null);
-  const mute = kind === 'mute';
-  const label = mute ? '聊天室禁言' : '脚本封禁';
-  const action = mute ? '解除禁言' : '解除封禁';
   const getName = (user: AdminRestrictedUser) => user.name.trim() || '未提供昵称';
   const users =
     pages.result.status === 'ready'
@@ -71,7 +89,7 @@ function RestrictionList({ port, kind }: { port: AdminPort; kind: AdminRestricti
       (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector('button') ??
       refreshButton.current;
     setReleased((previous) => new Set(previous).add(user.id));
-    setNotice(`已为「${getName(user)}」${action}${mute ? '' : '，检测次数已清零'}`);
+    setNotice(`已为「${getName(user)}」${action}${kind === 'script' ? '，检测次数已清零' : ''}`);
     setTarget(null);
   }
 
@@ -126,13 +144,9 @@ function RestrictionList({ port, kind }: { port: AdminPort; kind: AdminRestricti
                 </li>
               ))}
             </ul>
-          ) : (
-            !pages.hasMore && (
-              <p className={styles.empty}>
-                {mute ? '当前没有被禁言的用户' : '当前没有脚本封禁用户'}
-              </p>
-            )
-          )}
+          ) : !pages.hasMore ? (
+            <p className={styles.empty}>{empty}</p>
+          ) : null}
           {(users.length > 0 || pages.hasMore || pages.error) && (
             <InfiniteScroll
               hasMore={pages.hasMore}
@@ -152,15 +166,13 @@ function RestrictionList({ port, kind }: { port: AdminPort; kind: AdminRestricti
           returnFocusRef={origin}
           onClose={() => setTarget(null)}
           onSaved={() => onReleased(target)}
-          onSubmit={(signal) =>
-            mute ? port.unmuteUser(target.id, signal) : port.markScript(target.id, false, signal)
-          }
+          onSubmit={(signal) => {
+            if (kind === 'mute') return port.unmuteUser(target.id, signal);
+            if (kind === 'script') return port.markScript(target.id, false, signal);
+            return port.setFarmStealBan(target.id, false, signal);
+          }}
         >
-          <p className={styles.restrictionTarget}>
-            {mute
-              ? `解除「${getName(target)}」的聊天室禁言？`
-              : `解除「${getName(target)}」的脚本封禁，并清除快速抢红包检测次数？`}
-          </p>
+          <p className={styles.restrictionTarget}>{confirm(getName(target))}</p>
         </EditorFrame>
       )}
     </section>

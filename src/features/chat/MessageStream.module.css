@@ -459,9 +459,11 @@
 }
 
 .bubbleLine[data-repeat='true'] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 4px 8px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.bubbleLine[data-repeat='true'] > .bubble {
+  flex: none;
 }
 
 .quote:hover {
@@ -571,6 +573,14 @@
 }
 .row[data-presentation='worksheet'][data-delivery='failed'] .bubbleLine {
   align-items: center;
+}
+.row[data-presentation='worksheet'] .bubbleLine[data-repeat='true'] {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+}
+.row[data-presentation='worksheet'] .bubbleLine[data-repeat='true'] > .bubble {
+  grid-column: 1 / -1;
 }
 .row[data-presentation='worksheet'] .bubble {
   flex: var(--chat-bubble-flex, 1);
