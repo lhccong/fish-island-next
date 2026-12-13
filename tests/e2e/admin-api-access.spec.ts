@@ -3,19 +3,20 @@ import { builtinSkins } from '../../src/skins/builtin';
 import { setupAdmin } from './admin-fixture';
 
 const accountId = '9223372036854775807';
+const belowThresholdId = '99';
 const timestamp = Date.parse('2026-12-12T03:01:00Z');
-const account = (id: string, name: string) => ({
+const account = (id: string, name: string, count = 100) => ({
   id,
   name,
   avatar: null,
-  count: '9',
+  count: String(count),
   lastAt: String(timestamp),
   signals: [
     {
       method: 'GET',
       route: '/api/farm/friend/list',
       reason: 'HIGH_FREQUENCY',
-      count: '7',
+      count: String(count - 2),
       firstAt: String(timestamp - 60_000),
       lastAt: String(timestamp),
       recentAt: [
@@ -89,15 +90,14 @@ for (const { id: skin } of builtinSkins)
         finishInitial = resolve;
       });
       let today: string | null = null;
-      let first = true;
+      let initialFailurePending = true;
       let retryPage = true;
       let nextRequests = 0;
       await page.route('**/api/admin/api-access?*', async (route) => {
         const query = new URL(route.request().url()).searchParams;
         expect(route.request().method()).toBe('GET');
         const day = query.get('day');
-        if (first) {
-          first = false;
+        if (initialFailurePending) {
           today = day;
           await pendingInitial;
           return route.fulfill({ status: 503, json: {} });
@@ -112,14 +112,21 @@ for (const { id: skin } of builtinSkins)
           return route.fulfill({
             json: {
               code: 0,
-              data: { records: [firstPage[0], account('200', '下一页账号')], nextCursor: null },
+              data: {
+                records: [firstPage[0], account('200', '下一页账号', 101)],
+                nextCursor: null,
+              },
             },
           });
         }
-        if (query.has('userId')) {
-          expect(query.get('userId')).toBe(accountId);
+        const userId = query.get('userId');
+        if (userId) {
+          expect([accountId, belowThresholdId]).toContain(userId);
           return route.fulfill({
-            json: { code: 0, data: { records: [firstPage[0]], nextCursor: null } },
+            json: {
+              code: 0,
+              data: { records: userId === accountId ? [firstPage[0]] : [], nextCursor: null },
+            },
           });
         }
         const records = day === today ? firstPage : [];
@@ -137,6 +144,7 @@ for (const { id: skin } of builtinSkins)
       await expect(panel.getByRole('button', { name: '刷新', exact: true })).toBeDisabled();
       finishInitial();
       await expect(panel.getByRole('alert')).toContainText('HTTP 503');
+      initialFailurePending = false;
       await press(panel.getByRole('button', { name: '重试', exact: true }));
       const details = panel.getByRole('button', { name: /查看明细 · 合成账号/ });
       await press(details);
@@ -158,6 +166,7 @@ for (const { id: skin } of builtinSkins)
         'true',
       );
       await expect(panel.getByText(`账号 ID ${accountId}`)).toBeVisible();
+      await expect(panel.getByText('100 次异常', { exact: true }).first()).toBeVisible();
       expect(
         await panel.evaluate(
           (element) =>
@@ -206,16 +215,20 @@ for (const { id: skin } of builtinSkins)
         await expect(page.getByRole('option', { name: /^昨天/ })).toBeFocused();
         await page.keyboard.press('Enter');
       }
-      await expect(panel.getByText('当天暂无接口异常记录')).toBeVisible();
+      const empty = panel.getByText('当天暂无异常满 100 次的账号');
+      await expect(empty).toBeVisible();
       await panel.getByRole('textbox', { name: '账号 ID' }).fill('invalid');
       await press(panel.getByRole('button', { name: '筛选', exact: true }));
       await expect(panel.getByRole('alert')).toHaveText('请输入有效的账号 ID');
+      await panel.getByRole('textbox', { name: '账号 ID' }).fill(belowThresholdId);
+      await press(panel.getByRole('button', { name: '筛选', exact: true }));
+      await expect(panel.getByText('该账号当天异常未达 100 次')).toBeVisible();
       await panel.getByRole('textbox', { name: '账号 ID' }).fill(accountId);
       await press(panel.getByRole('button', { name: '筛选', exact: true }));
       await expect(panel.getByText('合成账号', { exact: true })).toBeVisible();
       await expect(panel.getByText('下一页账号')).toHaveCount(0);
       await press(panel.getByRole('button', { name: '清空', exact: true }));
-      await expect(panel.getByText('当天暂无接口异常记录')).toBeVisible();
+      await expect(empty).toBeVisible();
     });
   }
 

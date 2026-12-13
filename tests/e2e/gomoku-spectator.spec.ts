@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { act, assertLayout, scrollRegion, setupGomoku } from './gomoku-fixture';
+import {
+  act,
+  assertBoardCoordinates,
+  assertLayout,
+  scrollRegion,
+  setupGomoku,
+} from './gomoku-fixture';
 
 const roomId = 'g-synthetic';
 const players = {
@@ -81,6 +87,7 @@ for (const skin of builtinSkins)
         const board = page.getByRole('grid', { name: '五子棋棋盘' });
         await expect(board).toHaveAttribute('aria-readonly', 'true');
         await expect(page.getByText('尚未落子', { exact: true })).toBeVisible();
+        await assertBoardCoordinates(board);
         await expect(page.getByText(players.black.name, { exact: true })).toBeVisible();
         await expect(page.getByText(players.white.name, { exact: true })).toBeVisible();
         await assertLayout(page, width);

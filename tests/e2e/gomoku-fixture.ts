@@ -161,6 +161,37 @@ export async function playPoint(page: Page, row: number, col: number, width: num
   if (width <= 760) await point.tap();
   else await point.click();
 }
+
+export async function assertBoardCoordinates(board: Locator) {
+  const frame = board.locator('..');
+  const firstColumn = frame.getByText('A', { exact: true });
+  const firstRow = frame.getByText('15', { exact: true });
+  await expect(firstColumn.locator('..').locator('span')).toHaveText('ABCDEFGHIJKLMNO'.split(''));
+  await expect(firstRow.locator('..').locator('span')).toHaveText(
+    Array.from({ length: 15 }, (_, index) => String(15 - index)),
+  );
+
+  for (const [point, column, row] of [
+    ['0-0', 'A', '15'],
+    ['7-7', 'H', '8'],
+    ['14-14', 'O', '1'],
+  ] as const) {
+    const [cell, columnLabel, rowLabel] = await Promise.all([
+      board.locator(`[data-point="${point}"]`).boundingBox(),
+      frame.getByText(column, { exact: true }).boundingBox(),
+      frame.getByText(row, { exact: true }).boundingBox(),
+    ]);
+    expect(
+      Math.abs(cell!.x + cell!.width / 2 - (columnLabel!.x + columnLabel!.width / 2)),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(cell!.y + cell!.height / 2 - (rowLabel!.y + rowLabel!.height / 2)),
+    ).toBeLessThan(1);
+    expect(columnLabel!.y).toBeGreaterThanOrEqual(cell!.y + cell!.height);
+    expect(rowLabel!.x).toBeGreaterThanOrEqual(cell!.x + cell!.width);
+  }
+}
+
 export async function assertLayout(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const overflows = await page

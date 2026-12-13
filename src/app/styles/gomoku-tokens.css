@@ -1,6 +1,7 @@
 :root {
   --color-gomoku-board: #ead6ae;
   --color-gomoku-grid: #8b7049;
+  --color-gomoku-coordinate: #5d492d;
   --color-gomoku-black: #252629;
   --color-gomoku-white: #fffdf5;
   --color-gomoku-stone-edge: #797363;
@@ -8,6 +9,7 @@
 :root[data-color-mode='dark'] {
   --color-gomoku-board: #443e32;
   --color-gomoku-grid: #a2967c;
+  --color-gomoku-coordinate: #d4c4a3;
   --color-gomoku-black: #191a1c;
   --color-gomoku-white: #e9e7df;
   --color-gomoku-stone-edge: #999582;

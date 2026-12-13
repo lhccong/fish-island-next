@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { act, assertLayout, playPoint, scrollRegion, setupGomoku } from './gomoku-fixture';
+import {
+  act,
+  assertBoardCoordinates,
+  assertLayout,
+  playPoint,
+  scrollRegion,
+  setupGomoku,
+} from './gomoku-fixture';
 
 test.setTimeout(180_000);
 for (const skin of builtinSkins)
@@ -27,6 +34,7 @@ for (const skin of builtinSkins)
         await expect(
           page.getByRole('region', { name: '当前对局' }).getByRole('status').first(),
         ).toContainText('等待岛友加入');
+        await assertBoardCoordinates(page.getByRole('grid', { name: '五子棋棋盘' }));
         await assertLayout(page, width);
         if (width > 760) {
           const room = await page.getByRole('region', { name: '房间信息' }).boundingBox();
@@ -185,6 +193,7 @@ for (const skin of builtinSkins)
         await act(page, '独立窗口打开五子棋', width);
         const win = page.getByRole('dialog', { name: '五子棋', exact: true });
         await expect(win.locator('[data-point="8-8"]')).toHaveAttribute('data-stone', 'white');
+        await assertBoardCoordinates(win.getByRole('grid', { name: '五子棋棋盘' }));
         const content = win.getByRole('region', { name: '五子棋内容', exact: true });
         expect(await content.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
         await win.getByRole('button', { name: '收起游戏窗口', exact: true }).click();

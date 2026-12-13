@@ -134,7 +134,7 @@ function AccessList({ day, userId, port }: ApiAccessQuery & { port: AdminPort })
   return (
     <>
       <div className={styles.toolbar}>
-        <p>异常信号供人工复核，按当天首次触发倒序。</p>
+        <p>仅显示当天累计异常满 100 次的账号，按首次触发倒序。</p>
         <Button variant="secondary" disabled={result.status === 'loading'} onClick={refresh}>
           刷新
         </Button>
@@ -150,7 +150,7 @@ function AccessList({ day, userId, port }: ApiAccessQuery & { port: AdminPort })
         </div>
       ) : result.data.items.length === 0 ? (
         <p className={base.empty}>
-          {userId ? '该账号当天暂无接口异常记录' : '当天暂无接口异常记录'}
+          {userId ? '该账号当天异常未达 100 次' : '当天暂无异常满 100 次的账号'}
         </p>
       ) : (
         <>
