@@ -1,0 +1,292 @@
+.dialog.dialog {
+  width: min(820px, calc(100% - 40px));
+  height: min(560px, calc(100dvh - 48px));
+  overflow: hidden;
+  padding: 0;
+  color: var(--color-text);
+  background:
+    radial-gradient(ellipse at 8% 20%, var(--color-report-glow), transparent 62%),
+    radial-gradient(ellipse at 95% 110%, var(--color-report-glow), transparent 48%),
+    var(--color-surface);
+}
+.reader {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+}
+.header {
+  position: relative;
+  justify-content: space-between;
+  padding: var(--space-3) 72px var(--space-3) var(--space-6);
+  min-height: 60px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.header span + span {
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.progress {
+  position: absolute;
+  inset: auto var(--space-6) 0;
+  display: flex;
+  gap: var(--space-1);
+}
+.progress i {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-control);
+  background: var(--color-border);
+}
+.progress i[data-active='true'] {
+  background: var(--color-report-swell);
+}
+.scroll {
+  --scroll-area-reserved-gutter: 24px;
+}
+.story,
+.error {
+  min-height: 100%;
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  align-items: center;
+  gap: var(--space-6);
+  overflow-wrap: anywhere;
+}
+.story[data-island='true'] {
+  padding-block: var(--space-3);
+}
+.error {
+  grid-template-columns: 1fr;
+  text-align: center;
+  color: var(--color-danger);
+}
+.copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  line-height: 1.85;
+  font-size: 1rem;
+}
+.copy p,
+.copy blockquote,
+.copy h3 {
+  margin: 0;
+}
+.copy .kicker {
+  color: var(--color-accent-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.copy h3 {
+  font-size: 1.625rem;
+  line-height: 1.45;
+  font-weight: 650;
+  margin-bottom: var(--space-1);
+}
+.copy strong {
+  display: block;
+  color: var(--color-accent-text);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  padding-bottom: var(--space-2);
+  letter-spacing: -0.035em;
+}
+.copy small {
+  font-size: 1.375rem;
+  letter-spacing: 0;
+}
+.copy strong.persona {
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.25;
+  padding-bottom: 0;
+}
+.copy .motto {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.copy .date,
+.copy .name {
+  font-size: 2.125rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.copy b,
+.copy blockquote,
+.titles {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.copy blockquote {
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+.comment {
+  margin: 0;
+  border-top: 1px solid var(--color-report-line);
+  padding-block-start: var(--space-2);
+}
+.comment figcaption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: baseline;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.comment figcaption span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+.copy .comment blockquote {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--color-text);
+  white-space: pre-line;
+}
+.notice {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.times {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.times dt {
+  color: var(--color-muted);
+}
+.times dd {
+  margin: 0;
+}
+.footer {
+  justify-content: flex-end;
+  min-height: 76px;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+}
+.footer time {
+  color: var(--color-muted);
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+.footer button {
+  flex: none;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--color-report-swell) 28%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy > * {
+    animation: enter 0.45s ease-out backwards;
+  }
+  .copy > :nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .copy > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .copy > :nth-child(n + 4) {
+    animation-delay: 0.2s;
+  }
+  .copy strong {
+    animation: rise 0.62s cubic-bezier(0.2, 0.95, 0.3, 1) both;
+    transform-origin: left center;
+  }
+  .progress i {
+    transition: background-color 0.3s ease;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .dialog.dialog {
+    border-radius: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+  .dialog .dismiss {
+    top: calc(env(safe-area-inset-top) + 8px);
+  }
+  .header {
+    padding-inline: var(--space-4) 58px;
+    font-size: 0.75rem;
+  }
+  .progress {
+    inset-inline: var(--space-4);
+  }
+  .scroll {
+    --scroll-area-reserved-gutter: 20px;
+  }
+  .story,
+  .error {
+    padding: var(--space-3) var(--space-1) var(--space-5) var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: var(--space-4);
+  }
+  .copy {
+    max-width: 28rem;
+    justify-self: center;
+    width: 100%;
+    gap: var(--space-2);
+    line-height: 1.75;
+  }
+  .story[data-island='true'] > svg {
+    max-width: clamp(112px, 21dvh, 210px);
+  }
+  .copy h3 {
+    font-size: 1.5rem;
+  }
+  .copy strong {
+    font-size: 3.25rem;
+  }
+  .copy .name,
+  .copy .date {
+    font-size: 1.875rem;
+  }
+  .footer {
+    padding: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .footer time {
+    font-size: 0.75rem;
+  }
+  .footer[data-finale='true'] time {
+    flex-basis: 100%;
+  }
+}

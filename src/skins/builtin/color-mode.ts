@@ -3,7 +3,7 @@ import type { BuiltinSkinId, SkinTokens } from './types';
 
 export type ColorMode = 'light' | 'dark';
 
-const darkAccents: Record<
+const darkOverrides: Record<
   BuiltinSkinId,
   Pick<
     SkinTokens,
@@ -12,8 +12,22 @@ const darkAccents: Record<
     | '--color-accent-text'
     | '--color-selected-muted'
     | '--color-message-outgoing'
-  >
+  > &
+    Partial<SkinTokens>
 > = {
+  'whale-bay': {
+    '--color-accent': '#2167b7',
+    '--color-accent-soft': '#203b58',
+    '--color-accent-text': '#91d4ff',
+    '--color-selected-muted': '#e2f5ff',
+    '--color-rail': '#101e34',
+    '--color-rail-active': '#213c5d',
+    '--color-sidebar': '#1c2330',
+    '--color-message-outgoing': '#20466b',
+    '--color-message-incoming': '#2b3546',
+    '--color-hover': '#28374a',
+    '--color-surface': '#212935',
+  },
   'moyu-island': {
     '--color-accent': '#2168bb',
     '--color-accent-soft': '#20364c',
@@ -77,6 +91,6 @@ export function getSkinTokens(id: BuiltinSkinId, mode: ColorMode): SkinTokens {
     '--color-message-incoming': '#2a2d31',
     '--color-rail-active': '#32363b',
     '--color-hover': '#2e3237',
-    ...darkAccents[id],
+    ...darkOverrides[id],
   };
 }

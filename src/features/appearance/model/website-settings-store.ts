@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 
-export const defaultTabIdentity = { name: '摸鱼岛', icon: '/favicon.ico?v=moyudao-2' };
+export const defaultTabIdentity = { name: '摸鱼岛', icon: '/favicon.ico?v=moyudao-4' };
+const previousDefaultIcons = [
+  '/favicon.ico?v=moyudao',
+  '/favicon.ico?v=moyudao-2',
+  '/favicon.ico?v=moyudao-3',
+];
 export const tabIdentityStorageKey = 'fish-island:tab-identity';
 export const defaultFontScale = '100';
 export const fontScaleOptions = [
@@ -59,7 +64,7 @@ export function normalizeTabIdentity(value: unknown): TabIdentity | null {
   if (typeof item.name !== 'string' || typeof item.icon !== 'string') return null;
   const name = item.name.trim();
   const storedIcon = item.icon.trim();
-  const icon = storedIcon === '/favicon.ico?v=moyudao' ? defaultTabIdentity.icon : storedIcon;
+  const icon = previousDefaultIcons.includes(storedIcon) ? defaultTabIdentity.icon : storedIcon;
   return name && name.length <= 60 && isTabIcon(icon) ? { name, icon } : null;
 }
 

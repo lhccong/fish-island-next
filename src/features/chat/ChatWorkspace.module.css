@@ -802,3 +802,19 @@
     grid-column: 1 / -1;
   }
 }
+
+.messages[data-decoration='tide'] {
+  --chat-bubble-radius: 16px;
+  position: relative;
+  isolation: isolate;
+}
+.messages[data-decoration='tide']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tide-panorama) 62% bottom / max(100%, 700px) auto no-repeat;
+  mask-image: linear-gradient(to top, currentColor, transparent min(100%, max(33cqw, 230px)));
+  opacity: 0.18;
+  pointer-events: none;
+}

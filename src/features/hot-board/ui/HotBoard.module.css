@@ -7,6 +7,14 @@
 .detail {
   min-height: 100%;
 }
+.detail[data-presentation='tide'] {
+  background:
+    linear-gradient(
+      var(--color-canvas) 10%,
+      color-mix(in srgb, var(--color-canvas) 84%, transparent)
+    ),
+    var(--tide-panorama) center bottom / max(100%, 680px) auto no-repeat;
+}
 .board[data-presentation='classic'] {
   background: var(--color-canvas);
   padding: 32px 40px 24px;
@@ -108,4 +116,36 @@
 .board[data-loading='true'] {
   display: flex;
   flex-direction: column;
+}
+
+.board[data-presentation='tide'] {
+  --color-hot-text: var(--color-text);
+  --color-hot-muted: var(--color-muted);
+  --color-hot-surface: var(--color-surface);
+  --color-hot-border: var(--color-divider);
+  min-height: 0;
+  max-width: var(--tide-width);
+  margin-inline: auto;
+  padding: var(--space-4) var(--tide-inset) var(--space-5);
+  background: transparent;
+}
+.board[data-presentation='tide'] .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(14px, 1.45vw, 24px);
+}
+.board[data-presentation='tide'][data-loading='true'],
+.board[data-presentation='tide'] .empty {
+  min-height: 44dvh;
+  align-content: center;
+}
+.board[data-presentation='tide'] .error {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .board[data-presentation='tide'] {
+    padding-top: var(--space-2);
+  }
+  .board[data-presentation='tide'] .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

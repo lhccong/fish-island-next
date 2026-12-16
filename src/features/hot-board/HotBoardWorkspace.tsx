@@ -1,5 +1,5 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { SearchX } from 'lucide-react';
 import type { HotBoardPort } from '@/domain/hot-board';
 import type { AuthUser } from '@/domain/auth';
@@ -18,7 +18,7 @@ import styles from './ui/HotBoard.module.css';
 interface HotBoardWorkspaceProps {
   service: HotBoardPort;
   currentUser: Pick<AuthUser, 'name' | 'avatarUrl'> | null;
-  presentation?: 'cards' | 'table' | 'island' | 'classic';
+  presentation?: 'cards' | 'table' | 'island' | 'classic' | 'tide';
   renderLayout: (slots: {
     sidebar: ReactNode;
     header: ReactNode;
@@ -35,6 +35,8 @@ export function HotBoardWorkspace({
   presentation = 'cards',
 }: HotBoardWorkspaceProps) {
   const { resource, refresh } = useHotBoard(service);
+  const pickerTrigger = useRef<HTMLButtonElement>(null);
+  const tide = presentation === 'tide';
   const [sourceId, setSourceId] = useState('all');
   const [category, setCategory] = useState('all');
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
@@ -77,11 +79,13 @@ export function HotBoardWorkspace({
     header:
       presentation === 'table' ? null : (
         <HotBoardHeader
+          tide={tide}
           title={selected?.name ?? '今日热榜'}
           onBack={selected ? clearFilters : null}
           sourcePicker={
             <MobileSourcePicker
-              decoration={presentation === 'island' ? 'island' : 'none'}
+              triggerRef={pickerTrigger}
+              decoration={presentation === 'island' ? 'island' : tide ? 'tide' : 'none'}
               sources={resource.sources}
               selectedId={effectiveSourceId}
               onSelect={selectSource}
@@ -108,6 +112,7 @@ export function HotBoardWorkspace({
         >
           {!selected && (
             <HotBoardToolbar
+              tide={tide}
               sources={resource.sources}
               categories={categories}
               category={category}
@@ -157,7 +162,7 @@ export function HotBoardWorkspace({
                     key={source.id}
                     source={source}
                     onOpen={selectSource}
-                    presentation={presentation === 'island' ? 'island' : 'default'}
+                    presentation={presentation === 'island' || tide ? presentation : 'default'}
                   />
                 ))}
               </div>

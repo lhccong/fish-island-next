@@ -8,6 +8,7 @@ import { AppRoutes } from '@/app/AppRoutes';
 import { ChatConnectionProvider } from '@/app/providers/ChatConnectionProvider';
 import { NotificationSessionProvider } from '@/app/providers/NotificationSessionProvider';
 import { SignInSessionProvider } from '@/app/providers/SignInSessionProvider';
+import { AnnualReportProvider } from '@/app/providers/AnnualReportProvider';
 import { PageFooterProvider } from '@/shared/ui/PageFooter';
 import { trackFocusInput } from '@/shared/ui/FocusOutline';
 import { WindowDock } from '@/shared/ui/FloatingWindow';
@@ -31,7 +32,9 @@ export function App() {
               <SignInSessionProvider>
                 <PageFooterProvider footer={<SiteFooter />}>
                   <WindowDock>
-                    <AppRoutes />
+                    <AnnualReportProvider>
+                      <AppRoutes />
+                    </AnnualReportProvider>
                   </WindowDock>
                 </PageFooterProvider>
               </SignInSessionProvider>

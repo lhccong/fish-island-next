@@ -29,9 +29,11 @@
 }
 
 @media (max-width: 760px) {
-  :global([data-skin='moyu-island']) .footer[data-placement='mobile-overlay'] {
+  :global([data-skin='moyu-island']) .footer[data-placement='mobile-overlay'],
+  :global([data-skin='whale-bay']) .footer[data-placement='mobile-overlay'] {
     display: none;
   }
+  :global([data-skin='whale-bay'] [data-presentation='tide']) + .footer[data-placement='content'],
   :global([data-skin='moyu-island'] [data-presentation='classic'])
     + .footer[data-placement='content'] {
     display: flex;

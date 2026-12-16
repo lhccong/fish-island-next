@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { builtinSkins } from './registry';
 import { getSkinTokens } from './color-mode';
+import { getSkinPresentationTokens } from './presentation';
 
 function luminance(hex: string) {
   const values = hex
@@ -19,6 +20,32 @@ function contrast(a: string, b: string) {
 }
 
 describe('independent color modes', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    test(`whale-bay ${mode} keeps navigation, messages and actions readable`, () => {
+      const palette = getSkinTokens('whale-bay', mode);
+      const appearance = getSkinPresentationTokens('whale-bay', mode);
+      for (const background of [
+        palette['--color-canvas'],
+        palette['--color-surface'],
+        palette['--color-sidebar'],
+      ]) {
+        expect(contrast(appearance['--color-muted']!, background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(appearance['--color-text']!, background)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const background of [
+        palette['--color-message-incoming'],
+        palette['--color-message-outgoing'],
+      ]) {
+        expect(contrast(appearance['--color-text']!, background)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const background of [palette['--color-rail'], palette['--color-rail-active']]) {
+        expect(contrast(appearance['--color-rail-text']!, background)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast('#ffffff', palette['--color-accent'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast('#ffffff', appearance['--color-action-hover']!)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
   for (const skin of builtinSkins) {
     test(`${skin.id} preserves light colors and supplies readable dark surfaces and actions`, () => {
       const original = structuredClone(skin.tokens);

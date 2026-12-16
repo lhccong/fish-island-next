@@ -1,10 +1,12 @@
 import { Grid2X2, Music, PlayCircle, Settings, Trophy, Zap } from 'lucide-react';
+import { Button } from '@/shared/ui/Button';
 import type { HotSource } from '@/domain/hot-board';
 import { Dialog } from '@/shared/ui/Dialog';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import styles from './HotBoardToolbar.module.css';
 
 interface HotBoardToolbarProps {
+  tide: boolean;
   sources: readonly HotSource[];
   categories: readonly string[];
   category: string;
@@ -23,6 +25,7 @@ function categoryIcon(name: string) {
 }
 
 export function HotBoardToolbar({
+  tide,
   sources,
   categories,
   category,
@@ -32,7 +35,7 @@ export function HotBoardToolbar({
   onReset,
 }: HotBoardToolbarProps) {
   return (
-    <div className={styles.toolbar}>
+    <div className={styles.toolbar} data-tide={tide}>
       <div className={styles.tabs} role="group" aria-label="热榜分类">
         <div className={styles.pills}>
           <button
@@ -61,16 +64,18 @@ export function HotBoardToolbar({
       </div>
       <Dialog
         trigger={
-          <button type="button" className={styles.settings}>
+          <Button variant="secondary" disabled={!sources.length}>
             <Settings size={16} aria-hidden="true" />
             设置
-          </button>
+          </Button>
         }
         title="热榜设置"
-        description="选择总览中显示的来源，即时生效；左侧来源列表仍可访问全部平台。"
+        description="勾选要在总览中显示的来源，修改后立即生效。"
+        className={styles.panel ?? ''}
+        dismissLabel="关闭热榜设置"
       >
         <div className={styles.options}>
-          <ScrollArea label="热榜设置来源">
+          <ScrollArea label="热榜设置来源" gutter="reserved">
             <fieldset className={styles.fieldset}>
               <legend>显示来源</legend>
               {sources.map((source) => (
@@ -86,9 +91,9 @@ export function HotBoardToolbar({
             </fieldset>
           </ScrollArea>
         </div>
-        <button className={styles.reset} type="button" onClick={onReset}>
+        <Button variant="secondary" disabled={!hiddenIds.length} onClick={onReset}>
           恢复全部来源
-        </button>
+        </Button>
       </Dialog>
     </div>
   );

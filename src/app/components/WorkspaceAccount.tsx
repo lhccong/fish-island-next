@@ -1,11 +1,12 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useLocation, useNavigate } from 'react-router';
 import { AccountControl, InvitationDialog, useAuth } from '@/features/auth';
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useContext, useRef, useState } from 'react';
 import { signInPort } from '@/app/config/sign-in';
 import { SignInLauncher } from '@/features/sign-in';
 import {
   ContactRound,
+  BookOpen,
   Ban,
   LockKeyhole,
   Plug,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAppearanceStore, WebsiteSettingsForm } from '@/features/appearance';
 import { Dialog } from '@/shared/ui/Dialog';
+import { AnnualReportContext } from '@/app/providers/annual-report-context';
 import type { AccountTool } from '@/features/account-tools';
 import { accountTools, blacklist } from '@/app/config/account-tools';
 import { useWorkTimeVisibility, AccountToolPanel } from '@/features/account-tools';
@@ -29,6 +31,7 @@ type WorkspaceAccountTool = AccountTool | 'website' | 'invitation';
 
 export function WorkspaceAccount() {
   const { session, logout, notify } = useAuth();
+  const openReport = useContext(AnnualReportContext);
   const [tool, setTool] = useState<WorkspaceAccountTool | null>(null);
   const origin = useRef<HTMLElement | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -45,10 +48,11 @@ export function WorkspaceAccount() {
   const navigate = useNavigate();
   const navigateToTask = useDailyPointTaskNavigation();
   return (
-    <div ref={wrapper}>
+    <div ref={wrapper} data-account-menu="">
       <AccountControl
         menuItems={[
           { label: '我的卡片', icon: <ContactRound size={16} />, onSelect: () => open('card') },
+          { label: '年终总结', icon: <BookOpen size={16} />, onSelect: openReport },
           { label: '我的黑名单', icon: <Ban size={16} />, onSelect: () => open('blacklist') },
           { label: '找回密码', icon: <LockKeyhole size={16} />, onSelect: () => open('password') },
           { label: '开放平台', icon: <Plug size={16} />, onSelect: () => open('apps') },

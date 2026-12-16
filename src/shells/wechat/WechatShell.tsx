@@ -29,10 +29,17 @@ export function WechatShell({
   hideDesktopHeader?: boolean;
   sidebarVariant?: 'default' | 'chat';
   sidebarPosition?: 'left' | 'right';
-  presentation?: 'default' | 'island' | 'classic';
+  presentation?: 'default' | 'island' | 'classic' | 'tide';
   showScene?: boolean;
   mainContentId?: string | null;
 }) {
+  const scrollHeader = slots.scrollHeader && slots.contentScroll !== false;
+  const header = (
+    <header className={styles.header} data-scrolling={scrollHeader}>
+      {presentation === 'island' && showScene && <PixelIslandScene />}
+      {slots.header}
+    </header>
+  );
   return (
     <div
       className={styles.shell}
@@ -53,10 +60,7 @@ export function WechatShell({
         {slots.sidebar}
       </aside>
       <div className={styles.workspace}>
-        <header className={styles.header}>
-          {presentation === 'island' && showScene && <PixelIslandScene />}
-          {slots.header}
-        </header>
+        {!scrollHeader && header}
         {slots.status}
         <main
           className={styles.content}
@@ -71,6 +75,7 @@ export function WechatShell({
               label="主内容滚动区"
               fillContent={slots.contentFill ?? false}
             >
+              {scrollHeader && header}
               {slots.content}
               <PageFooterOutlet />
             </ScrollArea>

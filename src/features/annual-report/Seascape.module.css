@@ -1,0 +1,116 @@
+.art {
+  width: 100%;
+  max-width: 345px;
+  justify-self: center;
+  color: var(--color-accent-text);
+}
+@media (max-width: 760px) {
+  .art {
+    max-width: clamp(130px, 29dvh, 270px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit,
+  .stars use,
+  .boat,
+  .ripple,
+  .emblem {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .orbit {
+    animation: orbit 36s linear infinite;
+  }
+  .boat {
+    animation: float 3.6s ease-in-out infinite;
+  }
+  .wave,
+  .reflections {
+    animation: rock 5s ease-in-out infinite alternate;
+  }
+  .swell {
+    animation: rock 6.5s ease-in-out -2s infinite alternate-reverse;
+  }
+  .clouds {
+    animation: drift 9s ease-in-out infinite alternate;
+  }
+  .gulls {
+    animation: drift 7s ease-in-out -2s infinite alternate-reverse;
+  }
+  .emblem {
+    animation: pop 0.68s cubic-bezier(0.22, 1, 0.42, 1.22) both;
+  }
+  .ripple {
+    animation: ripple 3.8s ease-out infinite;
+  }
+  .stars use {
+    animation: sparkle 2.6s ease-in-out infinite;
+  }
+  .stars use:nth-child(even) {
+    animation-delay: -1.25s;
+  }
+  .stars use:nth-child(3) {
+    animation-delay: -0.64s;
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes rock {
+    from {
+      transform: translate(-10px, 1px);
+    }
+    to {
+      transform: translate(11px, -3px);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate(-7px, 3px);
+    }
+    to {
+      transform: translate(7px, -4px);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(2px) rotate(-4deg);
+    }
+    50% {
+      transform: translateY(-5px) rotate(5deg);
+    }
+  }
+  @keyframes sparkle {
+    0%,
+    100% {
+      transform: scale(0.5) rotate(-15deg);
+      opacity: 0.4;
+    }
+    50% {
+      transform: scale(1.15) rotate(15deg);
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.6) translateY(15px);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes ripple {
+    0% {
+      transform: scale(0.86);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.27);
+      opacity: 0;
+    }
+  }
+}

@@ -33,23 +33,27 @@ test('restores valid preferences and rejects unsafe or corrupt configuration', a
   ).toBeNull();
 });
 
-test('upgrades the saved default icon while restoring the name and font scale', async () => {
-  vi.stubGlobal('localStorage', {
-    getItem: () =>
-      JSON.stringify({
-        name: '工作台',
-        icon: '/favicon.ico?v=moyudao',
-        fontScale: '110',
-        menuPosition: 'side',
-      }),
-  });
-  const { defaultTabIdentity, useWebsiteSettingsStore } = await import('./website-settings-store');
-  expect(useWebsiteSettingsStore.getState()).toMatchObject({
-    identity: { name: '工作台', icon: defaultTabIdentity.icon },
-    fontScale: '110',
-    menuPosition: 'side',
-  });
-});
+test.each(['/favicon.ico?v=moyudao', '/favicon.ico?v=moyudao-2', '/favicon.ico?v=moyudao-3'])(
+  'upgrades %s while preserving the saved name and layout',
+  async (icon) => {
+    vi.stubGlobal('localStorage', {
+      getItem: () =>
+        JSON.stringify({
+          name: '工作台',
+          icon,
+          fontScale: '110',
+          menuPosition: 'side',
+        }),
+    });
+    const { defaultTabIdentity, useWebsiteSettingsStore } =
+      await import('./website-settings-store');
+    expect(useWebsiteSettingsStore.getState()).toMatchObject({
+      identity: { name: '工作台', icon: defaultTabIdentity.icon },
+      fontScale: '110',
+      menuPosition: 'side',
+    });
+  },
+);
 
 test('storage failure preserves applied preferences and retry saves them together', async () => {
   let fail = true;

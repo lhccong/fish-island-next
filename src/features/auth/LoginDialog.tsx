@@ -28,7 +28,9 @@ export function LoginDialog({
       showCloseAction={false}
       dismissLabel="关闭登录弹窗"
       className={`${styles.modal} ${mode === 'register' ? styles.registerModal : ''}`}
-      illustration={<img className={styles.logo} src="/moyu.png" alt="" aria-hidden="true" />}
+      illustration={
+        <img className={styles.logo} src="/moyu.png?v=moyudao-4" alt="" aria-hidden="true" />
+      }
     >
       <div className={styles.tabs} role="group" aria-label="账号操作">
         <button

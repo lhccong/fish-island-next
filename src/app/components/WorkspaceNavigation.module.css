@@ -518,3 +518,68 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+@media (min-width: 761px) {
+  .navigation[data-shell='whale-bay'] {
+    --color-text: var(--color-rail-text);
+    --color-muted: var(--color-rail-text);
+    --color-border: color-mix(in srgb, var(--color-rail-text) 17%, transparent);
+    --color-hover: var(--color-rail-active);
+    padding-block: var(--space-4);
+    background: linear-gradient(160deg, var(--color-rail-active), transparent 48%);
+  }
+  .navigation[data-shell='whale-bay'] .classicBrand {
+    min-width: 0;
+    gap: 10px;
+    margin: 0 var(--space-3) var(--space-2);
+    font-size: 1.125rem;
+    color: var(--color-on-accent);
+    letter-spacing: 0.05em;
+  }
+  .navigation[data-shell='whale-bay'] .classicBrand img {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-control);
+  }
+  .navigation[data-shell='whale-bay'] .item {
+    gap: 14px;
+    padding-inline: var(--space-4);
+    font-size: 0.875rem;
+  }
+  .navigation[data-shell='whale-bay'] .item svg {
+    width: 19px;
+    height: 19px;
+  }
+  .navigation[data-shell='whale-bay'] .item[aria-current='page'] {
+    color: var(--color-on-accent);
+    background: var(--color-action);
+  }
+  .navigation[data-shell='whale-bay'] .item[aria-current='page']::before {
+    inset-block: 12px;
+    inset-inline-start: 0;
+    width: 3px;
+    background: var(--color-rail-highlight);
+  }
+  .navigation[data-shell='whale-bay'] :focus-visible {
+    outline: 2px var(--focus-outline-style, solid) var(--color-rail-highlight);
+    outline-offset: 2px;
+  }
+  .navigation[data-shell='whale-bay'] .account {
+    --color-text: var(--color-accent-text);
+    margin-left: var(--space-4);
+  }
+  .navigation[data-shell='whale-bay'] .bottom {
+    margin-right: var(--space-4);
+  }
+}
+@media (max-width: 760px) {
+  .navigation[data-shell='whale-bay'] .item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 28px;
+    height: 3px;
+    border-radius: var(--radius-control);
+    background: currentColor;
+  }
+}

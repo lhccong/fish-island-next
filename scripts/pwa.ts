@@ -10,14 +10,16 @@ export function pwa(): Plugin {
     enforce: 'post',
     generateBundle(_options, bundle) {
       const template = readFileSync(new URL('./pwa-worker.js', import.meta.url), 'utf8');
-      const publicUrls = [
-        'manifest.webmanifest',
+      const icons = [
         'pwa/app-192.png',
         'pwa/app-512.png',
         'pwa/app-maskable-512.png',
         'pwa/apple-touch-icon-180.png',
-        'favicon.ico?v=moyudao-2',
+        'favicon.ico',
+        'skins/moyu-island/logo.png',
+        'moyu.png',
       ];
+      const publicUrls = ['manifest.webmanifest', ...icons.map((path) => `${path}?v=moyudao-4`)];
       const builtFiles = Object.keys(bundle)
         .filter((name) => name === 'index.html' || /\.(js|css)$/.test(name))
         .sort();

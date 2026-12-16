@@ -10,6 +10,7 @@ import {
   Info,
   Wrench,
   Trophy,
+  Flame,
 } from 'lucide-react';
 import { Link, matchPath, NavLink, useLocation } from 'react-router';
 import type { ReactNode } from 'react';
@@ -35,6 +36,8 @@ export function WorkspaceNavigation({
   ribbonAction?: ReactNode;
 }) {
   const location = useLocation();
+  const expanded = layout === 'side' || layout === 'topbar';
+  const HotIcon = shellId === 'whale-bay' ? Flame : ContactRound;
   const siteName = useWebsiteSettingsStore((state) => state.identity.name);
   const account = (
     <div className={styles.account} key="account">
@@ -47,7 +50,7 @@ export function WorkspaceNavigation({
         {shellId === 'pixel-island' ? (
           <PixelIcon name="flame" />
         ) : (
-          <ContactRound size={23} aria-hidden="true" />
+          <HotIcon size={23} aria-hidden="true" />
         )}
         <span>{shellId === 'moyu-island' ? '最新' : '热榜'}</span>
       </NavLink>
@@ -64,7 +67,7 @@ export function WorkspaceNavigation({
         className={`${styles.item} ${styles.desktopEntry}`}
         aria-label="鱼小圈"
         aria-current={
-          (shellId !== 'moyu-island' &&
+          (!expanded &&
             (location.pathname.startsWith('/discover/') ||
               location.pathname === '/discover' ||
               location.pathname === '/reader' ||
@@ -96,7 +99,7 @@ export function WorkspaceNavigation({
         <NotificationBadge />
       </NavLink>
       {layout !== 'side' && <AdminEntry placement="rail" />}
-      {shellId === 'moyu-island' && (
+      {expanded && (
         <div className={styles.classicLinks}>
           {[
             { to: '/post', name: '岛闻', icon: MessagesSquare },
@@ -113,7 +116,7 @@ export function WorkspaceNavigation({
           ))}
         </div>
       )}
-      {shellId === 'moyu-island' && (
+      {expanded && (
         <NavLink to="/rank/reward" className={`${styles.item} ${styles.desktopEntry}`}>
           <Info size={16} aria-hidden="true" />
           <span>关于</span>
@@ -145,9 +148,9 @@ export function WorkspaceNavigation({
   );
   return (
     <div className={styles.navigation} data-shell={shellId} data-layout={layout}>
-      {shellId === 'moyu-island' && (
+      {expanded && (
         <Link to="/" className={styles.classicBrand} title={siteName}>
-          <img src="/skins/moyu-island/logo.png" alt="" />
+          <img src="/skins/moyu-island/logo.png?v=moyudao-4" alt="" />
           <span>{siteName}</span>
         </Link>
       )}

@@ -1,5 +1,5 @@
 import { useAppearanceStore, useWebsiteSettingsStore } from '@/features/appearance';
-import type { ShellId, WorkspaceNavigationLayout, WorkspaceShellSlots } from '@/shells/contracts';
+import type { WorkspaceNavigationLayout, WorkspaceShellSlots } from '@/shells/contracts';
 import { WechatShell } from '@/shells/wechat';
 import { WorkspaceNavigation } from './WorkspaceNavigation';
 import { Link, useLocation } from 'react-router';
@@ -8,6 +8,7 @@ import styles from './WorkspaceLayout.module.css';
 import { WorkspaceAccount } from './WorkspaceAccount';
 import type { ReactNode } from 'react';
 import { AccountToolsHost } from './AccountToolsHost';
+import { workspaceAppearance } from '@/app/config/workspace-appearance';
 
 export function WorkspaceLayout({
   slots,
@@ -62,34 +63,25 @@ export function WorkspaceLayout({
           ? '返回热榜'
           : '返回发现';
   const mobileRoot = pathname === '/' || pathname === '/discover' || pathname === '/user/login';
-  const shellId: ShellId =
-    skinId === 'moyu-island'
-      ? 'moyu-island'
-      : skinId === 'wps'
-        ? 'wps'
-        : skinId === 'pixel-island'
-          ? 'pixel-island'
-          : 'wechat';
+  const { shellId, decoration } = workspaceAppearance[skinId];
+  const expandedNavigation = shellId === 'moyu-island' || shellId === 'whale-bay';
   const mobileNavigationMode = mobileNavigation ?? (mobileRoot ? 'tabs' : 'hidden');
-  const navigationLayout: WorkspaceNavigationLayout =
-    shellId === 'moyu-island'
-      ? sideMenu
-        ? 'side'
-        : 'topbar'
-      : shellId === 'wps'
-        ? 'ribbon'
-        : 'rail';
+  const navigationLayout: WorkspaceNavigationLayout = expandedNavigation
+    ? sideMenu || shellId === 'whale-bay'
+      ? 'side'
+      : 'topbar'
+    : shellId === 'wps'
+      ? 'ribbon'
+      : 'rail';
   return (
     <WechatShell
       {...(sidebarLabel ? { sidebarLabel } : {})}
       navigationLayout={navigationLayout}
-      presentation={
-        shellId === 'moyu-island' ? 'classic' : shellId === 'pixel-island' ? 'island' : 'default'
-      }
+      presentation={decoration ?? 'default'}
       showScene={pathname === '/' || pathname === '/chat' || pathname === '/discover'}
       hideSidebar={
         hideSidebar ||
-        (skinId === 'moyu-island' && !adminPage && pathname !== '/admin' && pathname !== '/chat')
+        (expandedNavigation && !adminPage && pathname !== '/admin' && pathname !== '/chat')
       }
       centerContent={
         centerContent ??
@@ -112,6 +104,7 @@ export function WorkspaceLayout({
           <div
             className={styles.header}
             data-mobile-header={mobileHeader}
+            data-scrolling={slots.scrollHeader}
             data-island={shellId === 'pixel-island'}
           >
             {!mobileRoot && (

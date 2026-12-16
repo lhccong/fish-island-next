@@ -45,6 +45,12 @@
   }
 }
 @media (max-width: 760px) {
+  .header[data-scrolling='true'] .mobileAccount {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    right: max(4px, env(safe-area-inset-right));
+    padding: 0;
+  }
   .headerAction {
     padding-left: 4px;
   }

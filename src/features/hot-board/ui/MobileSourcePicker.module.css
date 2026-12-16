@@ -143,3 +143,23 @@
 .option:focus-visible {
   outline-offset: -3px;
 }
+
+.trigger[data-tide-title='true'] {
+  letter-spacing: 0.055em;
+  padding: 0;
+  gap: 0.2em;
+  line-height: 1.35;
+}
+.trigger[data-tide-title='true'] > svg {
+  color: inherit;
+  stroke-width: 2.5;
+}
+.trigger[data-tide-title='true']:hover {
+  background: transparent;
+  color: var(--color-accent-text);
+}
+@media (max-width: 760px) {
+  .search input {
+    font-size: max(16px, 1rem);
+  }
+}

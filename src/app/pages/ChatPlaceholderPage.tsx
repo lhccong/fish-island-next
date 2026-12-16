@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { MoreHorizontal, PanelLeftOpen, PanelRightOpen } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { WorkspaceLayout } from '@/app/components/WorkspaceLayout';
+import { workspaceAppearance } from '@/app/config/workspace-appearance';
 import { chatRealtime, chatPreferences, chatListPreferences } from '@/app/config/chat';
 import { useAuth } from '@/features/auth';
 import { ThemePicker, useAppearanceStore, useChatPanelStore } from '@/features/appearance';
@@ -175,13 +176,7 @@ export function ChatPlaceholderPage({ active }: { active: boolean }) {
                     groupName={groupName}
                     onRenameGroup={saveGroupName}
                     presentation={presentation}
-                    decoration={
-                      skinId === 'moyu-island'
-                        ? 'classic'
-                        : skinId === 'pixel-island'
-                          ? 'island'
-                          : 'none'
-                    }
+                    decoration={workspaceAppearance[skinId].decoration ?? 'none'}
                     toolbarAction={
                       presentation === 'worksheet' && (
                         <>

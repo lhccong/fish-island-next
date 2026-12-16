@@ -1,0 +1,44 @@
+:root {
+  --color-report-sun: #f6bc79;
+  --color-report-sky: #ffe1b5;
+  --color-report-foam: #fff6df;
+  --color-report-swell: #f28b3e;
+  --color-report-tide: #d65720;
+  --color-report-hull: #173653;
+  --color-report-paper: #fffaf3;
+  --color-report-text: #272e3b;
+  --color-report-ink: #a7410b;
+  --color-report-muted: #735d50;
+  --color-report-line: #e2c7ac;
+  --color-report-glow: #ffedd5;
+  --color-report-hover: #ffab55;
+}
+
+:root[data-color-mode='dark'] {
+  --color-report-sky: #653721;
+  --color-report-swell: #eb7635;
+  --color-report-tide: #b6481d;
+  --color-report-paper: #191a1c;
+  --color-report-text: #fff2e5;
+  --color-report-ink: #ffb36d;
+  --color-report-muted: #dbc2af;
+  --color-report-line: #735744;
+  --color-report-glow: #39271f;
+  --color-report-hover: #ffcd8e;
+}
+
+:root .annual-report {
+  --color-surface: var(--color-report-paper);
+  --color-canvas: var(--color-report-glow);
+  --color-sidebar: var(--color-report-glow);
+  --color-text: var(--color-report-text);
+  --color-muted: var(--color-report-muted);
+  --color-accent: var(--color-report-ink);
+  --color-accent-text: var(--color-report-ink);
+  --color-border: var(--color-report-line);
+  --color-action: var(--color-report-sun);
+  --color-action-hover: var(--color-report-hover);
+  --color-on-accent: var(--color-report-hull);
+  --color-scrollbar: var(--color-report-line);
+  --color-scrollbar-hover: var(--color-report-ink);
+}

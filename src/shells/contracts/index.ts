@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-export type ShellId = 'wechat' | 'feishu' | 'dingtalk' | 'wps' | 'pixel-island' | 'moyu-island';
+export type ShellId =
+  'wechat' | 'feishu' | 'dingtalk' | 'wps' | 'pixel-island' | 'moyu-island' | 'whale-bay';
 export type WorkspaceNavigationLayout = 'rail' | 'ribbon' | 'topbar' | 'side';
 
 export interface ChatShellSlots {
@@ -19,6 +20,7 @@ export interface ChatShellProps {
 
 export interface WorkspaceShellSlots {
   status?: ReactNode;
+  scrollHeader?: boolean;
   contentScroll?: boolean;
   contentFill?: boolean;
   footer?: ReactNode;

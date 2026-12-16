@@ -836,3 +836,10 @@
     display: none;
   }
 }
+
+:global([data-chat-decoration='tide']) .row[data-self='true'] {
+  --chat-bubble-radius: 16px 4px 16px 16px;
+}
+:global([data-chat-decoration='tide']) .row[data-self='false'] {
+  --chat-bubble-radius: 4px 16px 16px 16px;
+}

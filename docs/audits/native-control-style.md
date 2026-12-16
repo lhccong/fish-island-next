@@ -1,5 +1,9 @@
 # 浏览器默认控件样式排查与整改
 
+## 热榜设置（ADR-123）
+
+热榜 → 设置的来源复选框原先仅配置 accent-color。已在 `src/features/hot-board/ui/HotBoardToolbar.module.css` 统一勾选、悬停和键盘焦点外观，保留原生复选框及整行标签。对应的 `HotBoardToolbar.tsx` 使用共享 Button、Dialog 和 reserved ScrollArea。
+
 ## 聊天小窗模式（ADR-092）
 
 入口：聊天 → 小窗模式 → 标题栏模式图标，以及 /chat/mini。源码：`src/features/chat/ChatWindow.tsx`。模式选择复用 shared/ui/Select 的单图标触发器及 Radix 选项面板，当前值位于隐藏的无障碍标签，图标 44px 命中区；不保留可见的默认按钮文字或系统下拉。消息菜单与文件菜单复用统一 ContextMenu/DropdownMenu，并修复浮窗遮挡。没有新增原生 select 或系统确认。验证记录见 ADR-092。

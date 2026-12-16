@@ -25,7 +25,11 @@ test('install assets, cache isolation, offline deep links and safe updates', asy
     { sizes: '512x512', purpose: 'any' },
     { sizes: '512x512', purpose: 'maskable' },
   ]);
-  const appleIcon = { src: '/pwa/apple-touch-icon-180.png', sizes: '180x180', purpose: 'any' };
+  const appleIcon = {
+    src: '/pwa/apple-touch-icon-180.png?v=moyudao-4',
+    sizes: '180x180',
+    purpose: 'any',
+  };
   const icons = [...manifest.icons, appleIcon];
   for (const icon of icons) {
     const response = await request.get(icon.src);
@@ -47,7 +51,7 @@ test('install assets, cache isolation, offline deep links and safe updates', asy
       const isOrange = (x: number, y: number) => {
         const index = (y * width + x) * 4;
         const [red, green, blue, alpha] = data.subarray(index, index + 4);
-        return red! > 220 && green! > 150 && blue! < 150 && alpha === 255;
+        return red === 246 && green === 188 && blue === 121 && alpha === 255;
       };
       for (let i = 0; i < width; i++) {
         if (
@@ -69,7 +73,7 @@ test('install assets, cache isolation, offline deep links and safe updates', asy
     expect(artworkFits, icon.src).toBe(true);
   }
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', appleIcon.src);
-  const favicon = '/favicon.ico?v=moyudao-2';
+  const favicon = '/favicon.ico?v=moyudao-4';
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', favicon);
   const entries = await page.evaluate(async () => {
     const names = await caches.keys();
@@ -78,7 +82,12 @@ test('install assets, cache isolation, offline deep links and safe updates', asy
   });
   expect(entries.some((url) => url.endsWith('/index.html'))).toBe(true);
   expect(entries.every((url) => !url.includes('/api/') && !url.includes('api.yucoder'))).toBe(true);
-  const appAssets = [...icons.map((icon) => icon.src), favicon];
+  const appAssets = [
+    ...icons.map((icon) => icon.src),
+    favicon,
+    '/skins/moyu-island/logo.png?v=moyudao-4',
+    '/moyu.png?v=moyudao-4',
+  ];
   expect(appAssets.every((asset) => entries.some((url) => url.endsWith(asset)))).toBe(true);
   await context.setOffline(true);
   await page.goto('/foundation');

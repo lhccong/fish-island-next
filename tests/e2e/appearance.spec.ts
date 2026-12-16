@@ -176,7 +176,7 @@ for (const theme of [
     await trigger.click();
     await dialog.getByRole('button', { name: '微信绿', exact: true }).click();
     await dialog.getByRole('button', { name: '关闭', exact: true }).click();
-    await expect(outgoing).toHaveCSS('background-color', 'rgb(149, 236, 105)');
+    await expect(outgoing).toHaveCSS('background-color', 'rgb(157, 242, 159)');
     await expect(incoming).toHaveCSS('background-color', 'rgb(237, 237, 237)');
   });
 }

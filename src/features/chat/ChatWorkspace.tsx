@@ -32,7 +32,7 @@ export function ChatWorkspace({
   presentation?: ChatPresentation;
   toolbarAction?: ReactNode;
   toolsSlot?: ReactNode;
-  decoration?: 'none' | 'island' | 'classic';
+  decoration?: 'none' | 'island' | 'classic' | 'tide';
   standalone?: boolean;
   miniChatHref?: string;
 }) {

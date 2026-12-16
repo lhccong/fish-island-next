@@ -1,5 +1,5 @@
 export type BuiltinSkinId =
-  'wechat' | 'wecom' | 'feishu' | 'dingtalk' | 'wps' | 'pixel-island' | 'moyu-island';
+  'wechat' | 'wecom' | 'feishu' | 'dingtalk' | 'wps' | 'pixel-island' | 'moyu-island' | 'whale-bay';
 
 // Trusted built-in presentation overrides; never part of the import whitelist.
 export type SkinPresentationTokens = Partial<
@@ -21,7 +21,9 @@ export type SkinPresentationTokens = Partial<
     | '--color-hot-ribbon'
     | '--color-hot-ribbon-fold'
     | '--color-hot-link'
-    | '--color-classic-navigation',
+    | '--color-classic-navigation'
+    | '--tide-panorama'
+    | '--tide-preview',
     string
   >
 >;

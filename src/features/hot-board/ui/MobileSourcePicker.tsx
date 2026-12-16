@@ -1,5 +1,5 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { Check, ChevronDown, Flame, Search } from 'lucide-react';
 import type { HotSource } from '@/domain/hot-board';
 import { Dialog } from '@/shared/ui/Dialog';
@@ -13,7 +13,8 @@ interface MobileSourcePickerProps {
   selectedId: string;
   onSelect: (id: string) => void;
   loading: boolean;
-  decoration?: 'none' | 'island';
+  decoration?: 'none' | 'island' | 'tide';
+  triggerRef: RefObject<HTMLButtonElement | null>;
 }
 
 export function MobileSourcePicker({
@@ -21,6 +22,7 @@ export function MobileSourcePicker({
   selectedId,
   onSelect,
   loading,
+  triggerRef,
   decoration = 'none',
 }: MobileSourcePickerProps) {
   const [open, setOpen] = useState(false);
@@ -45,14 +47,20 @@ export function MobileSourcePicker({
       className={styles.panel ?? ''}
       showCloseAction={false}
       dismissLabel="关闭来源选择"
+      returnFocusRef={triggerRef}
       trigger={
         <button
+          ref={triggerRef}
+          data-tide-title={decoration === 'tide' && !selected}
           type="button"
           className={styles.trigger}
           aria-label={`热榜来源：${selected?.name ?? '全部热榜'}`}
         >
-          <span>{selected?.name ?? '全部热榜'}</span>
-          <ChevronDown size={16} aria-hidden="true" />
+          <span>{selected?.name ?? (decoration === 'tide' ? '今日热榜' : '全部热榜')}</span>
+          <ChevronDown
+            size={decoration === 'tide' && !selected ? '0.8em' : 16}
+            aria-hidden="true"
+          />
         </button>
       }
     >

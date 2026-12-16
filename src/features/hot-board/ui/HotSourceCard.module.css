@@ -212,3 +212,92 @@
     transform: none;
   }
 }
+
+.card[data-presentation='tide'] {
+  border-radius: var(--radius-panel);
+  border-color: var(--color-border);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-rail) 5%, transparent);
+  transition: border-color 180ms ease;
+}
+.card[data-presentation='tide']:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--color-accent-text) 36%, var(--color-border));
+}
+.card[data-presentation='tide'] .header {
+  height: 66px;
+  padding-inline: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.card[data-presentation='tide'] .open {
+  font-size: 1rem;
+  font-weight: 600;
+  gap: var(--space-2);
+  border-radius: var(--radius-control);
+}
+.card[data-presentation='tide'] .open > svg {
+  flex: none;
+  color: var(--color-muted);
+}
+.meta {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  max-width: 38%;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+.meta > * {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card[data-presentation='tide'] .body {
+  height: 416px;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+}
+.card[data-presentation='tide'] .entries {
+  padding-inline-end: var(--space-3);
+}
+.card[data-presentation='tide'] .entry {
+  padding: 0;
+  border: 0;
+}
+.card[data-presentation='tide'] .link {
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
+}
+.card[data-presentation='tide'] a.link:is(:hover, :focus-visible) {
+  background: var(--color-hover);
+  color: var(--color-accent-text);
+  outline-offset: -3px;
+}
+.card[data-presentation='tide'] .rank {
+  margin-right: 10px;
+  background: transparent;
+  color: var(--color-muted);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.card[data-presentation='tide'] .rank:is([data-rank='1'], [data-rank='2'], [data-rank='3']) {
+  color: var(--color-accent-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-style: italic;
+}
+.card[data-presentation='tide'] .rank[data-rank='1'] {
+  color: var(--color-danger);
+}
+.card[data-presentation='tide'] .rank[data-rank='2'] {
+  color: var(--color-warning);
+}
+.card[data-presentation='tide'] .heat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 0;
+  color: var(--color-muted);
+}
