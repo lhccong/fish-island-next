@@ -5,8 +5,8 @@ import { WorkspaceNavigation } from './WorkspaceNavigation';
 import { Link, useLocation } from 'react-router';
 import { ArrowLeft, ChevronLeft } from 'lucide-react';
 import styles from './WorkspaceLayout.module.css';
-import { WorkspaceAccount } from './WorkspaceAccount';
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
+import { useMobileViewport } from './use-mobile-viewport';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { AccountToolsHost } from './AccountToolsHost';
 import { useWorkspaceNotifications } from './use-workspace-notifications';
@@ -28,7 +28,9 @@ export function WorkspaceLayout({
   headerAction,
   ribbonAction,
 }: {
-  slots: Omit<WorkspaceShellSlots, 'navigation' | 'detail'>;
+  slots: Omit<WorkspaceShellSlots, 'navigation' | 'detail' | 'header'> & {
+    header: ReactNode | ((mobileNotification: ReactNode) => ReactNode);
+  };
   sidebarLabel?: string;
   hideSidebar?: boolean;
   centerContent?: boolean;
@@ -71,6 +73,21 @@ export function WorkspaceLayout({
   const { shellId, decoration } = workspaceAppearance[skinId];
   const expandedNavigation = shellId === 'moyu-island' || shellId === 'whale-bay';
   const mobileNavigationMode = mobileNavigation ?? (mobileRoot ? 'tabs' : 'hidden');
+  const isMobile = useMobileViewport();
+  const header =
+    typeof slots.header === 'function'
+      ? slots.header(isMobile ? notifications.entry : null)
+      : slots.header;
+  // The tide header moves inside the scroll area. Keep the same portal and open dialogs.
+  const [actions] = useState(() => document.createElement('div'));
+  const attachActions = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot) slot.appendChild(actions);
+      else actions.remove();
+    },
+    [actions],
+  );
+  const headerActions = isMobile && mobileRoot && mobileNavigationMode === 'tabs' ? actions : null;
   const navigationLayout: WorkspaceNavigationLayout = expandedNavigation
     ? sideMenu || shellId === 'whale-bay'
       ? 'side'
@@ -134,18 +151,17 @@ export function WorkspaceLayout({
             )}
             {headerAction && <div className={styles.headerAction}>{headerAction}</div>}
             <div className={styles.title}>
-              {slots.header ?? (mobileRoot && <h1 className={styles.mobileHeading}>今日热榜</h1>)}
+              {header ?? (mobileRoot && <h1 className={styles.mobileHeading}>今日热榜</h1>)}
             </div>
-            {mobileRoot && mobileNavigationMode === 'tabs' && (
-              <div className={styles.mobileAccount}>
-                <WorkspaceAccount />
-              </div>
-            )}
+            {headerActions && <div className={styles.mobileActions} ref={attachActions} />}
           </div>
         ),
         navigation: (
           <WorkspaceNavigation
-            notifications={notifications.entry}
+            headerActions={headerActions}
+            notifications={
+              isMobile && typeof slots.header === 'function' ? null : notifications.entry
+            }
             shellId={shellId}
             layout={navigationLayout}
             ribbonAction={ribbonAction}

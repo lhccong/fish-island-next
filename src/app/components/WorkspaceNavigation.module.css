@@ -538,6 +538,13 @@
   .navigation:has([data-sign-in-entry]) .items {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .navigation[data-tabs-only] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .headerSignIn svg {
+    width: 21px;
+    height: 21px;
+  }
 }
 
 @media (min-width: 761px) {

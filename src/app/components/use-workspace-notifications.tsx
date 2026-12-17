@@ -33,7 +33,8 @@ export function useWorkspaceNotifications() {
             reminder: selection.reminder,
             onClose: () => {
               setSelection(null);
-              selection.trigger?.focus({ preventScroll: true });
+              // The mobile trigger becomes visible again after the header is restored.
+              requestAnimationFrame(() => selection.trigger?.focus({ preventScroll: true }));
             },
           }
         : null,

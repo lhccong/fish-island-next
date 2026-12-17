@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ThemePicker, useWebsiteSettingsStore } from '@/features/appearance';
 import type { ShellId, WorkspaceNavigationLayout } from '@/shells/contracts';
 import { WpsChrome } from './WpsChrome';
@@ -24,11 +25,13 @@ import { AdminEntry } from './AdminEntry';
 import { WorkspaceSignIn } from './WorkspaceSignIn';
 
 export function WorkspaceNavigation({
+  headerActions,
   shellId,
   layout,
   ribbonAction,
   notifications,
 }: {
+  headerActions: HTMLDivElement | null;
   shellId: ShellId;
   layout: WorkspaceNavigationLayout;
   ribbonAction?: ReactNode;
@@ -38,6 +41,15 @@ export function WorkspaceNavigation({
   const expanded = layout === 'side' || layout === 'topbar';
   const HotIcon = shellId === 'whale-bay' ? Flame : ContactRound;
   const siteName = useWebsiteSettingsStore((state) => state.identity.name);
+  const signIn = (
+    <WorkspaceSignIn
+      presentation={shellId === 'moyu-island' ? 'classic' : 'default'}
+      className={(headerActions ? styles.headerSignIn : styles.item) ?? ''}
+      label={
+        !headerActions && (shellId === 'pixel-island' || layout === 'side') ? '签到' : undefined
+      }
+    />
+  );
   const account = (
     <div className={styles.account} key="account">
       <WorkspaceAccount />
@@ -120,13 +132,25 @@ export function WorkspaceNavigation({
         </NavLink>
       )}
       {layout === 'side' && <AdminEntry placement="rail" />}
-      <WorkspaceSignIn
-        presentation={shellId === 'moyu-island' ? 'classic' : 'default'}
-        className={styles.item ?? ''}
-        label={shellId === 'pixel-island' || layout === 'side' ? '签到' : undefined}
-      />
+      {!headerActions && signIn}
     </nav>
   );
+  if (headerActions) {
+    return (
+      <div className={styles.navigation} data-shell={shellId} data-layout={layout} data-tabs-only>
+        {items}
+        {createPortal(
+          <>
+            {signIn}
+            {notifications}
+            <ThemePicker />
+            <WorkspaceAccount />
+          </>,
+          headerActions,
+        )}
+      </div>
+    );
+  }
   return (
     <div className={styles.navigation} data-shell={shellId} data-layout={layout}>
       {expanded && (

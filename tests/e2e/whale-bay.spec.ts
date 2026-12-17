@@ -260,6 +260,8 @@ for (const mode of ['light', 'dark'] as const) {
       await page.screenshot({ path: test.info().outputPath('chat.png'), animations: 'disabled' });
     }
     const before = chat.stats();
+    const viewport = page.viewportSize()!;
+    if (mobile(page)) await page.setViewportSize({ width: 1280, height: 900 });
     const trigger = button(page, '切换主题');
     const dialog = page.getByRole('dialog', { name: '主题模式' });
     await activate(page, trigger);
@@ -273,12 +275,18 @@ for (const mode of ['light', 'dark'] as const) {
       await activate(page, button(dialog, skin.name));
       await activate(page, button(dialog, '关闭'));
       await expect(trigger).toBeFocused();
+      if (viewport.width <= 760) {
+        await page.setViewportSize(viewport);
+        await expect(button(page, '消息通知')).toBeInViewport();
+        await expect(trigger).toHaveCount(0);
+      }
       await expect(draft).toHaveText('保留草稿');
       await expect(incoming).toBeInViewport();
       await expect(outgoing).toBeInViewport();
       await layout(page);
       expect(chat.stats().connections).toBe(before.connections);
       expect(chat.stats().historyRequests).toBe(before.historyRequests);
+      if (mobile(page)) await page.setViewportSize({ width: 1280, height: 900 });
     }
   });
 }

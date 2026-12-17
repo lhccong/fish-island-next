@@ -112,15 +112,9 @@
 .more[aria-expanded='true'] {
   background: var(--color-hover);
 }
-.mobileAppearance {
-  display: none;
-}
 @media (max-width: 760px) {
   .formulaShortcuts {
     display: none;
-  }
-  .mobileAppearance {
-    display: block;
   }
   .formulaDetails {
     display: none;

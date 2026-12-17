@@ -50,10 +50,15 @@ for (const skin of builtinSkins)
         if (mobile) {
           expect(bounds.y).toBeGreaterThan(page.viewportSize()!.height - 100);
           expect(main.y + main.height).toBeLessThanOrEqual(bounds.y + 1);
+          await expect(rail.getByRole('button')).toHaveCount(0);
+          await expect(rail.getByRole('link')).toHaveCount(3);
+          const theme = page.locator('header').getByRole('button', { name: '切换主题' });
+          await expect(theme).toBeInViewport();
           for (const name of ['热榜', '聊天', '发现']) {
             const link = rail.getByRole('link', { name, exact: true });
             await expect(link).toBeVisible();
             expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+            expect((await link.boundingBox())!.width).toBeGreaterThan(bounds.width * 0.3);
           }
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

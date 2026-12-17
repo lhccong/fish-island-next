@@ -1,11 +1,11 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState } from 'react';
 import { MoreHorizontal, PanelLeftOpen, PanelRightOpen } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { WorkspaceLayout } from '@/app/components/WorkspaceLayout';
 import { workspaceAppearance } from '@/app/config/workspace-appearance';
 import { chatRealtime, chatPreferences, chatListPreferences } from '@/app/config/chat';
 import { useAuth } from '@/features/auth';
-import { ThemePicker, useAppearanceStore, useChatPanelStore } from '@/features/appearance';
+import { useAppearanceStore, useChatPanelStore } from '@/features/appearance';
 import { MyIslandProvider } from '@/features/my-island';
 import { ChatGameShortcuts } from '@/app/components/ChatGameShortcuts';
 import { ChatFarmHarvestStatus } from '@/app/components/ChatFarmHarvestStatus';
@@ -25,20 +25,13 @@ import {
 } from '@/features/chat';
 import styles from './ChatPlaceholderPage.module.css';
 import { ChatMusicTool } from '@/app/components/MusicSession';
-import { CirclePositionPicker } from '@/app/components/CirclePositionPicker';
-
-const desktopQuery = '(min-width: 761px)';
-function subscribeDesktop(onChange: () => void) {
-  const media = window.matchMedia(desktopQuery);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-}
+import { useMobileViewport } from '@/app/components/use-mobile-viewport';
 
 export function ChatPlaceholderPage({ active }: { active: boolean }) {
   const { session } = useAuth();
   const skinId = useAppearanceStore((state) => state.skinId);
   const presentation = skinId === 'wps' ? 'worksheet' : 'conversation';
-  const desktop = useSyncExternalStore(subscribeDesktop, () => matchMedia(desktopQuery).matches);
+  const desktop = !useMobileViewport();
   const { mode } = useChatWindow();
   const [ribbonTarget, setRibbonTarget] = useState<HTMLDivElement | null>(null);
   const showRibbonAction = active && mode === 'inline' && presentation === 'worksheet' && desktop;
@@ -100,7 +93,7 @@ export function ChatPlaceholderPage({ active }: { active: boolean }) {
                     )}
                   </>
                 ),
-                header: (
+                header: (mobileNotification) => (
                   <div className={styles.header} data-classic={skinId === 'moyu-island'}>
                     <div className={styles.headerTitle}>
                       {skinId === 'moyu-island' && circleCollapsed && (
@@ -132,15 +125,8 @@ export function ChatPlaceholderPage({ active }: { active: boolean }) {
                       <h1 title={groupName}>{groupName}</h1>
                     </div>
                     <div className={styles.headerActions}>
-                      {skinId === 'moyu-island' && (
-                        <div className={styles.mobileAppearance}>
-                          <CirclePositionPicker mobile />
-                        </div>
-                      )}
                       <ChatGameShortcuts />
-                      <div className={styles.mobileAppearance}>
-                        <ThemePicker />
-                      </div>
+                      {mobileNotification}
                       <MobileOnlineUsers
                         groupName={groupName}
                         visibility={

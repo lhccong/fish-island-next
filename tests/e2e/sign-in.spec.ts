@@ -128,7 +128,9 @@ for (const viewport of [
           await expect(entry).toBeVisible();
           await expect.poll(() => statusReads).toBeGreaterThan(0);
           await expect(entry.locator('svg')).toBeVisible();
-          await expect(entry).toHaveText(skin.id === 'pixel-island' ? '签到' : '');
+          const mobile = viewport.width <= 760;
+          const hasLabel = !mobile && ['pixel-island', 'whale-bay'].includes(skin.id);
+          await expect(entry).toHaveText(hasLabel ? '签到' : '');
           await expect(entry.locator('[data-sign-in-reminder]')).toHaveCount(0);
           statusAvailable = true;
           await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -137,6 +139,22 @@ for (const viewport of [
           const entryBox = await entry.boundingBox();
           expect(entryBox!.width).toBeGreaterThanOrEqual(44);
           expect(entryBox!.height).toBeGreaterThanOrEqual(44);
+          if (mobile) {
+            const header = page.locator('header').filter({ has: entry });
+            const rail = page.getByRole('complementary', { name: '应用导航' });
+            await expect(rail.getByRole('button')).toHaveCount(0);
+            await expect(rail.getByRole('link')).toHaveCount(3);
+            let right = entryBox!.x + entryBox!.width;
+            for (const name of ['消息通知', '切换主题', '用户菜单']) {
+              const button = header.getByRole('button', { name, exact: true });
+              await expect(button).toBeInViewport({ ratio: 1 });
+              const box = (await button.boundingBox())!;
+              expect(box.x).toBeGreaterThanOrEqual(right);
+              expect(box.y).toBe(entryBox!.y);
+              expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+              right = box.x + box.width;
+            }
+          }
           if (skin.id === 'wps' && viewport.width > 760) {
             const themeEntry = page.getByRole('button', { name: '切换主题', exact: true });
             for (const width of [761, 1024, 1280, 1920]) {
@@ -176,7 +194,6 @@ for (const viewport of [
           calendarState = 'ready';
           await dialog.getByRole('button', { name: '重新读取' }).click();
           await expect(dialog.getByLabel('月度签到日历')).toBeVisible();
-          const mobile = page.viewportSize()!.width <= 760;
           await assertArea(scroll, mobile);
           if (mobile) {
             const rect = await dialog.getByRole('button', { name: /11月13日/ }).boundingBox();

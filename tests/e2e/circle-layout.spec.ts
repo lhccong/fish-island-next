@@ -62,8 +62,17 @@ for (const skin of builtinSkins)
           true,
         );
         const beforeAppearance = fixture.stats();
+        const checkMobileHeader = async () => {
+          await expect(page.getByRole('button', { name: '消息通知' })).toBeInViewport();
+          await expect(page.getByRole('button', { name: '切换主题' })).toHaveCount(0);
+          await expect(page.getByRole('combobox', { name: /鱼小圈.*布局/ })).toHaveCount(0);
+          await expect(draft).toHaveText('布局切换保留草稿');
+        };
+        if (mobile) {
+          await checkMobileHeader();
+          await page.setViewportSize({ width: 1440, height: 900 });
+        }
         if (skin.id !== 'moyu-island') await appearance(page, '摸鱼岛', mode);
-        if (mobile) await page.setViewportSize({ width: 1440, height: 900 });
         const bounds = async () => {
           expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -85,9 +94,8 @@ for (const skin of builtinSkins)
         await feed.getByRole('button', { name: '刷新动态', exact: true }).click();
         await expect(feed.getByText('布局验证动态 1', { exact: true })).toBeVisible();
         await bounds();
-        if (mobile) await page.setViewportSize(originalViewport);
         const picker = page.getByRole('combobox', {
-          name: mobile ? '鱼小圈电脑布局' : '调整鱼小圈布局',
+          name: '调整鱼小圈布局',
           exact: true,
         });
         const choose = async (side: string) => {
@@ -147,15 +155,18 @@ for (const skin of builtinSkins)
         expect(requests).toBe(requestCount);
         await expect(draft).toHaveText('布局切换保留草稿');
         await expect(page.getByText('布局切换保留消息', { exact: true })).toBeVisible();
-        if (mobile) await page.setViewportSize({ width: 1440, height: 900 });
         await page.getByRole('button', { name: '收起鱼小圈', exact: true }).click();
         await expect(page.locator('#classic-circle-sidebar')).toBeHidden();
         await page.getByRole('button', { name: '展开鱼小圈', exact: true }).click();
         await verifyPosition(true);
         if (!mobile) expect(await scroll.evaluate((el) => el.scrollTop)).toBe(top);
-        if (mobile) await page.setViewportSize(originalViewport);
         await appearance(page, skin.name, mode === 'light' ? 'dark' : 'light');
         await appearance(page, '摸鱼岛', mode);
+        if (mobile) {
+          await page.setViewportSize(originalViewport);
+          await checkMobileHeader();
+          await page.setViewportSize({ width: 1440, height: 900 });
+        }
         await expect(draft).toHaveText('布局切换保留草稿');
         expect(fixture.stats().connections).toBe(beforeAppearance.connections);
         expect(fixture.stats().historyRequests).toBe(beforeAppearance.historyRequests);
