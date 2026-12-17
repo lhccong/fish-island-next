@@ -52,6 +52,30 @@
 .scroll {
   --scroll-area-reserved-gutter: 24px;
 }
+.generating {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  padding-inline-start: calc(var(--scroll-area-reserved-gutter) + var(--space-2));
+  text-align: center;
+}
+.generating > svg {
+  width: min(100%, clamp(112px, 28dvh, 176px));
+}
+.generating strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.generating p {
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: var(--color-muted);
+}
 .story,
 .error {
   min-height: 100%;

@@ -21,6 +21,7 @@ export async function setup(
     brokenCover?: boolean;
     commentTotal?: number;
     paginate?: boolean;
+    redirect?: '/discover' | '/';
     role?: 'admin' | 'user';
   } = {},
 ) {
@@ -220,11 +221,12 @@ export async function setup(
     if (path === 'lottery/start') data = { winners: [{ userName: '合成中奖岛友' }] };
     return r.fulfill({ json: { code: 0, data } });
   });
-  await page.goto('/user/login?redirect=%2Fmoments%2Ffish-circle');
+  const redirect = options.redirect ?? '/moments/fish-circle';
+  await page.goto(`/user/login?redirect=${encodeURIComponent(redirect)}`);
   await page.getByRole('textbox', { name: '账号或邮箱', exact: true }).fill('synthetic-account');
   await page.getByLabel('密码', { exact: true }).fill('synthetic-password');
   await page.getByRole('button', { name: '登录', exact: true }).last().click();
-  await expect(page).toHaveURL('/moments/fish-circle');
+  await expect(page).toHaveURL(redirect);
   return state;
 }
 export async function noOverflow(page: Page) {

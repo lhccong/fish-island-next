@@ -150,7 +150,7 @@ for (const skin of builtinSkins)
           true,
         );
 
-        await activate(feed.getByRole('button', { name: '消息通知', exact: true }));
+        await activate(page.getByRole('button', { name: '消息通知', exact: true }));
         const notifications = page.getByRole('dialog', { name: '全部互动消息' });
         await activate(notifications.getByRole('button', { name: /合成通知发送者/ }));
         const detail = page.getByRole('region', { name: '动态详情', exact: true });

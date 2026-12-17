@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AnnualReport, AnnualReportPort } from '@/domain/annual-report';
+import type { AnnualReport } from '@/domain/annual-report';
+import type { ReportSession } from './use-report-session';
 
 type State =
   | { kind: 'reading' | 'generating' }
@@ -7,7 +8,7 @@ type State =
   | { kind: 'invitation'; year: number }
   | { kind: 'ready'; report: AnnualReport };
 
-export function useReport(port: AnnualReportPort) {
+export function useReport(session: ReportSession) {
   const [state, setState] = useState<State>({ kind: 'reading' });
   const pending = useRef<AbortController | null>(null);
   const request = useCallback(
@@ -16,11 +17,10 @@ export function useReport(port: AnnualReportPort) {
       const controller = new AbortController();
       pending.current = controller;
       const { signal } = controller;
-      setState({ kind: year ? 'generating' : 'reading' });
+      const { kind, result } = session(signal, year);
+      setState({ kind });
       try {
-        const view = year
-          ? { year, report: await port.generate(year, signal) }
-          : await port.read(signal);
+        const view = await result;
         if (!signal.aborted)
           setState(
             view.report
@@ -31,15 +31,16 @@ export function useReport(port: AnnualReportPort) {
         if (!signal.aborted)
           setState({
             kind: 'error',
-            message: year
-              ? '暂时无法确认生成结果。请重新查询，已保存的总结会直接打开。'
-              : '暂时无法读取年终总结，请稍后重试。',
+            message:
+              kind === 'generating'
+                ? '暂时无法确认生成结果。请重新查询，已保存的总结会直接打开。'
+                : '暂时无法读取年终总结，请稍后重试。',
           });
       } finally {
         if (pending.current === controller) pending.current = null;
       }
     },
-    [port],
+    [session],
   );
 
   useEffect(() => {

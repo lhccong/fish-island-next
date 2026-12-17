@@ -80,7 +80,7 @@
   .navigation[data-layout='topbar'] .item[data-sign-in-entry] {
     position: absolute;
     top: 4px;
-    right: 64px;
+    right: 116px;
     width: 44px;
     height: 44px;
     padding: 0;
@@ -108,13 +108,14 @@
   .navigation[data-layout='topbar'] .bottom {
     order: 3;
     margin: 0;
+    flex-direction: row;
   }
   .navigation[data-layout='topbar'] .mobileEntry {
     display: none;
   }
   .navigation[data-layout='side'] {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr) auto;
     row-gap: var(--space-2);
     padding: var(--space-3) 0;
@@ -198,6 +199,8 @@
   }
   .navigation[data-layout='side'] .bottom {
     justify-self: end;
+    flex-direction: row;
+    gap: 4px;
   }
 }
 .brand {
@@ -246,6 +249,9 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+.navigation[data-shell='moyu-island'] .bottom [data-navigation-label] {
+  display: none;
+}
 .item > span:not([aria-label]) {
   display: none;
 }
@@ -260,7 +266,7 @@
 .navigation[data-shell='wps'] {
   position: relative;
   display: grid;
-  grid-template-columns: 44px 184px minmax(0, 1fr) 108px;
+  grid-template-columns: 44px 184px minmax(0, 1fr) 160px;
   grid-template-rows: 72px 76px;
   gap: 0;
   height: auto;
@@ -357,7 +363,7 @@
 @media (min-width: 761px) {
   .navigation[data-shell='wps'] .bottom {
     justify-self: end;
-    width: 52px;
+    width: auto;
     flex-direction: row;
     align-items: center;
     justify-content: flex-end;
@@ -365,7 +371,7 @@
   .navigation[data-shell='wps'] .items [data-sign-in-entry] {
     position: absolute;
     top: 88px;
-    right: 72px;
+    right: 124px;
     width: 44px;
     min-height: 44px;
     height: 44px;
@@ -387,7 +393,7 @@
     content: '';
     position: absolute;
     z-index: -1;
-    inset: auto 0 92px;
+    inset: auto 0 144px;
     height: 160px;
     background: url('/skins/pixel-island/shore.svg') center bottom / 100% auto no-repeat;
     image-rendering: pixelated;
@@ -410,6 +416,17 @@
       0 2px 0 var(--color-accent-text),
       0 -2px 0 var(--color-accent-text),
       3px 4px 0 var(--color-border);
+  }
+}
+@media (min-width: 761px) {
+  .navigation[data-layout='rail'] .items {
+    min-height: 0;
+    overflow-y: auto;
+    width: calc(100% + 12px);
+    padding-block: 4px;
+  }
+  .navigation[data-layout='rail'] .item {
+    flex-shrink: 0;
   }
 }
 @media (max-width: 760px) {
@@ -448,6 +465,10 @@
   .navigation .bottom,
   .navigation[data-shell='wps'] .bottom {
     grid-column: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
   }
   .navigation .items,
   .navigation[data-shell='wps'] .items {
@@ -508,11 +529,11 @@
     color: var(--color-text);
     font-size: 0.6875rem;
   }
-  .bottom > button > span {
+  .bottom [data-navigation-label] {
     display: inline;
   }
   .navigation:has([data-sign-in-entry]) {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 2fr);
   }
   .navigation:has([data-sign-in-entry]) .items {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -566,10 +587,10 @@
   }
   .navigation[data-shell='whale-bay'] .account {
     --color-text: var(--color-accent-text);
-    margin-left: var(--space-4);
+    margin-left: var(--space-2);
   }
   .navigation[data-shell='whale-bay'] .bottom {
-    margin-right: var(--space-4);
+    margin-right: var(--space-2);
   }
 }
 @media (max-width: 760px) {

@@ -79,13 +79,17 @@ for (const skin of builtinSkins)
           r.fulfill({ json: { code: 0, data: post } }),
         );
         const cover = page.getByRole('region', { name: '鱼小圈封面', exact: true });
-        for (const name of ['全部动态', '我的鱼小圈', '刷新动态', '消息通知', '发布动态']) {
+        for (const name of ['全部动态', '我的鱼小圈', '刷新动态', '发布动态']) {
           await expect(cover.getByRole('button', { name, exact: true })).toBeVisible();
           const box = await cover.getByRole('button', { name, exact: true }).boundingBox();
           expect(box!.width).toBeGreaterThanOrEqual(44);
           expect(box!.height).toBeGreaterThanOrEqual(44);
         }
-        await cover.getByRole('button', { name: '消息通知', exact: true }).click();
+        await expect(cover.getByRole('button', { name: '消息通知' })).toHaveCount(0);
+        const bell = page
+          .getByRole('complementary', { name: '应用导航' })
+          .getByRole('button', { name: '消息通知', exact: true });
+        await bell.click();
         const dialog = page.getByRole('dialog', { name: '全部互动消息', exact: true });
         await expect(dialog.getByText('通知测试岛友', { exact: true }).first()).toBeVisible();
         listGate = new Promise<void>((resolve) => {
@@ -116,7 +120,7 @@ for (const skin of builtinSkins)
         const detail = page.getByRole('region', { name: '动态详情', exact: true });
         await expect(detail.getByText(post.content, { exact: true })).toBeVisible();
         await detail.getByRole('button', { name: '返回鱼小圈' }).click();
-        await cover.getByRole('button', { name: '消息通知', exact: true }).click();
+        await bell.click();
         await dialog.getByRole('button', { name: '管理', exact: true }).click();
         await dialog.getByRole('checkbox', { name: '选择通知 801' }).check();
         await dialog.getByRole('button', { name: '确认删除', exact: true }).click();
@@ -131,7 +135,7 @@ for (const skin of builtinSkins)
         await expect(dialog.getByText('暂无互动消息', { exact: true })).toBeVisible();
         await page.screenshot({ path: info.outputPath('notifications-empty.png') });
         await dialog.getByRole('button', { name: '关闭消息通知' }).click();
-        await expect(cover.getByRole('button', { name: '消息通知', exact: true })).toBeFocused();
+        await expect(bell).toBeFocused();
         await cover.getByRole('button', { name: '发布动态', exact: true }).click();
         const editor = page.getByRole('dialog', { name: '发布朋友圈', exact: true });
         await expect(editor).toBeVisible();

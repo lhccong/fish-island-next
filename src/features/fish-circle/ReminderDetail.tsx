@@ -22,14 +22,18 @@ type Props = {
   user: AuthUser;
   onClose: () => void;
   onViewUser: (id: string, name: string) => void;
-  reminderActions: ReminderActions;
-} & ({ reminder: CircleReminder; momentId?: never } | { reminder?: never; momentId: string });
+  backLabel?: string;
+} & (
+  | { reminder: CircleReminder; momentId?: never; reminderActions: ReminderActions }
+  | { reminder?: never; momentId: string; reminderActions?: never }
+);
 export function ReminderDetail({
   reminder,
   momentId = reminder?.momentId,
   service,
   user,
   onClose,
+  backLabel = '返回鱼小圈',
   onViewUser,
   reminderActions,
 }: Props) {
@@ -54,7 +58,7 @@ export function ReminderDetail({
           ref={back}
           type="button"
           className={styles.back}
-          aria-label="返回鱼小圈"
+          aria-label={backLabel}
           onClick={onClose}
         >
           <ChevronLeft size={22} aria-hidden="true" />

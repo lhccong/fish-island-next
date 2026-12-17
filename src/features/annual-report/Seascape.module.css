@@ -21,6 +21,14 @@
   .orbit {
     animation: orbit 36s linear infinite;
   }
+  .sailing {
+    animation: sail 9s ease-in-out infinite alternate;
+  }
+  @keyframes sail {
+    to {
+      translate: 134px 0;
+    }
+  }
   .boat {
     animation: float 3.6s ease-in-out infinite;
   }

@@ -1,24 +1,19 @@
 .badge {
   position: absolute;
   top: 0;
-  right: 0;
+  left: calc(50% + 4px);
+  width: max-content;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 17px;
   height: 17px;
-  padding: 0 4px;
+  padding: 0 3px;
   border-radius: 10px;
   background: var(--color-danger);
-  color: var(--color-on-accent);
+  color: var(--color-surface);
   font-size: 0.625rem;
   font-weight: 600;
   line-height: 1;
   pointer-events: none;
-}
-.badge[data-placement='inline'] {
-  position: static;
-  flex: none;
-  margin-inline-start: auto;
-  padding-inline: 3px;
 }

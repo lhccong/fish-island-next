@@ -1,10 +1,10 @@
 import { useRef, useState, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw, Share2 } from 'lucide-react';
-import type { AnnualReportPort } from '@/domain/annual-report';
 import { Button } from '@/shared/ui/Button';
 import { Dialog } from '@/shared/ui/Dialog';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
+import type { ReportSession } from './use-report-session';
 import { useReport } from './use-report';
 import { Chapter } from './Chapter';
 import { PosterDialog } from './PosterDialog';
@@ -23,14 +23,14 @@ const chapters = [
   '摸鱼人格',
 ] as const;
 interface Props {
-  port: AnnualReportPort;
+  session: ReportSession;
   name: string;
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
-export default function AnnualReportDialog({ port, name, returnFocusRef, onClose }: Props) {
-  const { state, request } = useReport(port);
+export default function AnnualReportDialog({ session, name, returnFocusRef, onClose }: Props) {
+  const { state, request } = useReport(session);
   const [chapter, setChapter] = useState(0);
   const [posterOpen, setPosterOpen] = useState(false);
   const posterButton = useRef<HTMLButtonElement>(null);
@@ -100,10 +100,21 @@ export default function AnnualReportDialog({ port, name, returnFocusRef, onClose
           viewportRef={region}
           className={styles.scroll ?? ''}
         >
-          {state.kind === 'reading' || state.kind === 'generating' ? (
-            <LoadingIndicator>
-              {state.kind === 'reading' ? '正在读取年终总结…' : '正在整理这一年的回忆…'}
-            </LoadingIndicator>
+          {state.kind === 'reading' ? (
+            <LoadingIndicator>正在读取年终总结…</LoadingIndicator>
+          ) : state.kind === 'generating' ? (
+            <div className={styles.generating}>
+              <Seascape chapter={-1} persona={null} sailing />
+              <LoadingIndicator compact>
+                <strong>正在生成你的年终总结</strong>
+              </LoadingIndicator>
+              <p>
+                关闭弹窗后会继续生成。
+                <br />
+                稍后点头像，选择「年终总结」即可查看。
+              </p>
+              <Button onClick={onClose}>稍后再看</Button>
+            </div>
           ) : state.kind === 'error' ? (
             <div className={styles.error}>
               <p role="alert">{state.message}</p>

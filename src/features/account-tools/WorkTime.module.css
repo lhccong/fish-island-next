@@ -5,24 +5,14 @@
     max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   pointer-events: none;
 }
-.orb {
+.orb,
+.foodTarget {
   position: absolute;
   left: calc((100% - 80px) * var(--orb-x));
   top: calc((100% - 80px) * var(--orb-y));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 80px;
-  height: 80px;
-  padding: 8px;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  cursor: grab;
   touch-action: none;
   user-select: none;
   pointer-events: auto;
@@ -32,6 +22,38 @@
     width 180ms ease,
     height 180ms ease;
 }
+/* 图标随计时内容排版，独立命中区避开中央的作息入口。 */
+.foodTarget {
+  translate: 18px -12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+.orbit:has(.foodTarget:hover) .pixelIcon,
+.orbit:has(.foodTarget:focus-visible) .pixelIcon {
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-radius: var(--radius-control);
+}
+.foodTarget:focus-visible {
+  outline: 2px var(--focus-outline-style, solid) var(--color-accent-text);
+  outline-offset: -3px;
+}
+.orb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 80px;
+  height: 80px;
+  padding: 8px;
+  color: var(--color-text);
+  font: inherit;
+  cursor: grab;
+}
+.foodTarget[data-dragging='true'],
 .orb[data-dragging='true'] {
   transition: none;
 }
@@ -201,13 +223,17 @@
   color: var(--color-muted);
   font-size: 0.75rem;
 }
+.foodLink {
+  margin-inline-end: auto;
+}
 @media (max-width: 760px) {
   .orbit {
     bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orb {
+  .orb,
+  .foodTarget {
     transition: none;
   }
 }

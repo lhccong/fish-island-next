@@ -19,6 +19,7 @@ export interface ChatShellProps {
 }
 
 export interface WorkspaceShellSlots {
+  detail?: ReactNode;
   status?: ReactNode;
   scrollHeader?: boolean;
   contentScroll?: boolean;

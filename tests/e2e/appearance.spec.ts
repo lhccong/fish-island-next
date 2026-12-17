@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const response = {
   code: 0,
@@ -12,6 +12,25 @@ const response = {
   ],
 };
 
+const wechatOutgoing = 'rgb(157, 242, 159)';
+
+async function prepareThemeSwitch(page: Page) {
+  const open = page.getByRole('button', { name: '查看知乎热榜消息' });
+  // Mobile detail hides the navigation, so switch on the overview with a filter selected.
+  if (page.viewportSize()!.width <= 760) {
+    const category = page.getByRole('button', { name: '综合资讯', exact: true });
+    await category.tap();
+    return async () => {
+      await expect(category).toHaveAttribute('aria-pressed', 'true');
+      await open.tap();
+    };
+  }
+  await open.click();
+  const input = page.getByRole('textbox', { name: '消息输入框', exact: true });
+  await input.fill('换肤保留草稿');
+  return () => expect(input).toHaveValue('换肤保留草稿');
+}
+
 test('switches the workspace theme without losing content and restores after reload', async ({
   page,
 }, testInfo) => {
@@ -19,9 +38,7 @@ test('switches the workspace theme without losing content and restores after rel
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/api/hot/list', (route) => route.fulfill({ json: response }));
   await page.goto('/');
-  await page.getByRole('button', { name: '查看知乎热榜消息' }).click();
-  const input = page.getByRole('textbox', { name: '消息输入框', exact: true });
-  await input.fill('切换主题时保留草稿');
+  const verifySelection = await prepareThemeSwitch(page);
   const trigger = page.getByRole('button', { name: '切换主题', exact: true });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: '主题模式' });
@@ -45,7 +62,7 @@ test('switches the workspace theme without losing content and restores after rel
   ).toBe('#2678df');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await expect(input).toHaveValue('切换主题时保留草稿');
+  await verifySelection();
   await expect(page.getByRole('region', { name: '知乎热榜消息', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'wecom');
@@ -118,9 +135,8 @@ for (const theme of [
   test(`${theme.id} synchronizes bubble colors, tails and previews`, async ({ page }, testInfo) => {
     await page.route('**/api/hot/list', (route) => route.fulfill({ json: response }));
     await page.goto('/');
-    await page.getByRole('button', { name: '查看知乎热榜消息' }).click();
-    const input = page.getByRole('textbox', { name: '消息输入框', exact: true });
-    await input.fill('换肤保留草稿');
+    const mobile = page.viewportSize()!.width <= 760;
+    const verifySelection = await prepareThemeSwitch(page);
     const trigger = page.getByRole('button', { name: '切换主题', exact: true });
     await trigger.click();
     const dialog = page.getByRole('dialog', { name: '主题模式' });
@@ -138,7 +154,7 @@ for (const theme of [
     await expect(page.locator('html')).toHaveAttribute('data-skin', theme.id);
     await dialog.getByRole('button', { name: '关闭', exact: true }).click();
     await expect(trigger).toBeFocused();
-    await expect(input).toHaveValue('换肤保留草稿');
+    await verifySelection();
     const incoming = page.getByRole('article').first().locator('div').first();
     const outgoing = page.getByText('看看今天的热榜', { exact: true });
     await expect(incoming).toHaveCSS('background-color', theme.incoming);
@@ -149,12 +165,12 @@ for (const theme of [
     expect(await outgoing.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).toBe(
       theme.outgoing,
     );
-    await expect(page.getByRole('complementary', { name: '应用导航', exact: true })).toHaveCSS(
-      'background-color',
-      theme.rail,
-    );
-    const sidebar = page.getByRole('complementary', { name: '热榜来源', exact: true });
-    if (!testInfo.project.name.startsWith('mobile')) {
+    const navigation = page.getByRole('complementary', { name: '应用导航', exact: true });
+    if (mobile) {
+      await expect(navigation).toBeHidden();
+    } else {
+      await expect(navigation).toHaveCSS('background-color', theme.rail);
+      const sidebar = page.getByRole('complementary', { name: '热榜来源', exact: true });
       await expect(sidebar).toHaveCSS('background-color', theme.sidebar);
       await trigger.hover();
       await expect(trigger).toHaveCSS('background-color', theme.railActive);
@@ -171,12 +187,20 @@ for (const theme of [
     );
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-skin', theme.id);
-    await page.getByRole('button', { name: '查看知乎热榜消息' }).click();
+    const open = page.getByRole('button', { name: '查看知乎热榜消息' });
+    await open.click();
     await expect(outgoing).toHaveCSS('background-color', theme.outgoing);
+    if (mobile) await page.getByRole('button', { name: '返回全部热榜' }).tap();
     await trigger.click();
-    await dialog.getByRole('button', { name: '微信绿', exact: true }).click();
+    const wechat = dialog.getByRole('button', { name: '微信绿', exact: true });
+    await expect(wechat.locator('[class*="outgoing"]')).toHaveCSS(
+      'background-color',
+      wechatOutgoing,
+    );
+    await wechat.click();
     await dialog.getByRole('button', { name: '关闭', exact: true }).click();
-    await expect(outgoing).toHaveCSS('background-color', 'rgb(157, 242, 159)');
+    if (mobile) await open.tap();
+    await expect(outgoing).toHaveCSS('background-color', wechatOutgoing);
     await expect(incoming).toHaveCSS('background-color', 'rgb(237, 237, 237)');
   });
 }

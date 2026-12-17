@@ -16,6 +16,7 @@ interface WorkTimeOrbProps {
   phase: WorkTimePhase;
   suspended: boolean;
   onOpen: () => void;
+  onOpenFood: () => void;
 }
 
 export function WorkTimeOrb({
@@ -27,6 +28,7 @@ export function WorkTimeOrb({
   phase,
   suspended,
   onOpen,
+  onOpenFood,
 }: WorkTimeOrbProps) {
   const button = useRef<HTMLButtonElement>(null);
   const workDescriptionId = useId();
@@ -35,7 +37,11 @@ export function WorkTimeOrb({
     suspended || previewOpen,
   );
   return (
-    <div ref={area} className={styles.orbit}>
+    <div
+      ref={area}
+      className={styles.orbit}
+      style={{ '--orb-x': position.x, '--orb-y': position.y } as CSSProperties}
+    >
       <HoverPreview
         label="节假日倒计时"
         content={<HolidaySummary holiday={holiday} />}
@@ -50,7 +56,6 @@ export function WorkTimeOrb({
             {...events}
             type="button"
             className={styles.orb}
-            style={{ '--orb-x': position.x, '--orb-y': position.y } as CSSProperties}
             data-collapsed={collapsed}
             data-side={side}
             data-dragging={dragging}
@@ -87,6 +92,22 @@ export function WorkTimeOrb({
           </button>
         )}
       </HoverPreview>
+      {!collapsed && (
+        <button
+          {...events}
+          className={styles.foodTarget}
+          type="button"
+          aria-label="今天吃什么"
+          aria-haspopup="dialog"
+          title="今天吃什么"
+          data-dragging={dragging}
+          onClick={(event) => activate(event.detail, onOpenFood)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && side !== 'none') button.current?.focus();
+            events.onKeyDown(event);
+          }}
+        />
+      )}
     </div>
   );
 }

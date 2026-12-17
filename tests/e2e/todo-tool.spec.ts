@@ -46,19 +46,15 @@ for (const skin of builtinSkins) {
         await route.fulfill({ json: { code: 0, data: null } });
       });
 
-      await page.goto('/');
-      const navigation = page.getByRole('navigation', { name: '主要功能' });
-      if (mobile) await activate(navigation.getByRole('link', { name: '发现', exact: true }));
-      const menu = mobile ? page.getByRole('navigation', { name: '发现菜单' }) : navigation;
-      const toolLink = menu.getByRole('link', { name: '工具', exact: true });
-      await activate(toolLink);
+      await page.goto('/discover');
+      const menu = page.getByRole('navigation', { name: '发现菜单' });
+      await activate(menu.getByRole('link', { name: '工具', exact: true }));
       const tab = page.getByRole('tab', { name: '待办', exact: true });
       await activate(tab);
       await expect(page).toHaveURL('/utils/todo');
       await expect(tab).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
-      if (!mobile) await expect(toolLink).toHaveAttribute('aria-current', 'page');
       const panel = page.getByRole('tabpanel', { name: '待办' });
       const button = (name: string | RegExp) => panel.getByRole('button', { name, exact: true });
       try {

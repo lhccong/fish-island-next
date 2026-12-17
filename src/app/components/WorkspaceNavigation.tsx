@@ -8,20 +8,17 @@ import {
   Gamepad2,
   Store,
   Info,
-  Wrench,
   Trophy,
   Flame,
 } from 'lucide-react';
-import { Link, matchPath, NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import type { ReactNode } from 'react';
 import { ThemePicker, useWebsiteSettingsStore } from '@/features/appearance';
 import type { ShellId, WorkspaceNavigationLayout } from '@/shells/contracts';
-import { defaultToolPath, tools } from '@/app/config/tools';
 import { WpsChrome } from './WpsChrome';
 import { WpsOfficeTools } from './WpsOfficeTools';
 import styles from './WorkspaceNavigation.module.css';
 import { WorkspaceAccount } from './WorkspaceAccount';
-import { NotificationBadge } from '@/features/fish-circle/notifications';
 import { PixelIcon } from '@/shared/ui/PixelIcon';
 import { AdminEntry } from './AdminEntry';
 import { WorkspaceSignIn } from './WorkspaceSignIn';
@@ -30,10 +27,12 @@ export function WorkspaceNavigation({
   shellId,
   layout,
   ribbonAction,
+  notifications,
 }: {
   shellId: ShellId;
   layout: WorkspaceNavigationLayout;
   ribbonAction?: ReactNode;
+  notifications: ReactNode;
 }) {
   const location = useLocation();
   const expanded = layout === 'side' || layout === 'topbar';
@@ -87,7 +86,6 @@ export function WorkspaceNavigation({
           <Compass size={23} aria-hidden="true" />
         )}
         <span>鱼小圈</span>
-        <NotificationBadge placement={layout === 'side' ? 'inline' : 'corner'} />
       </Link>
       <NavLink to="/discover" className={`${styles.item} ${styles.mobileEntry}`} aria-label="发现">
         {shellId === 'pixel-island' ? (
@@ -96,7 +94,6 @@ export function WorkspaceNavigation({
           <Compass size={23} aria-hidden="true" />
         )}
         <span>发现</span>
-        <NotificationBadge />
       </NavLink>
       {layout !== 'side' && <AdminEntry placement="rail" />}
       {expanded && (
@@ -122,22 +119,6 @@ export function WorkspaceNavigation({
           <span>关于</span>
         </NavLink>
       )}
-      <Link
-        to={defaultToolPath}
-        className={`${styles.item} ${styles.desktopEntry}`}
-        aria-label="工具"
-        title="工具"
-        aria-current={
-          tools.some(({ path }) => matchPath(path, location.pathname)) ? 'page' : undefined
-        }
-      >
-        {shellId === 'pixel-island' ? (
-          <PixelIcon name="toolbox" />
-        ) : (
-          <Wrench size={23} aria-hidden="true" />
-        )}
-        <span>工具</span>
-      </Link>
       {layout === 'side' && <AdminEntry placement="rail" />}
       <WorkspaceSignIn
         presentation={shellId === 'moyu-island' ? 'classic' : 'default'}
@@ -167,6 +148,7 @@ export function WorkspaceNavigation({
             items,
           ]}
       <div className={styles.bottom}>
+        {notifications}
         <ThemePicker presentation={shellId === 'wps' ? 'ribbon' : 'rail'} />
       </div>
       {shellId === 'wps' && <WpsOfficeTools />}

@@ -8,17 +8,27 @@ import {
   isWorkDay,
   timeMinute as minute,
   validSchedule,
+  type FoodOptionsPort,
 } from '@/domain/account-tools';
 import { Select } from '@/shared/ui/Select';
 import { readSchedule, scheduleKey } from './work-schedule';
 import { WorkTimeOrb } from './WorkTimeOrb';
 import workStyles from './WorkTime.module.css';
 import { HolidaySummary } from './HolidaySummary';
-export function WorkTime({ visible }: { visible: boolean }) {
+import { FoodRecommender } from './FoodRecommender';
+
+export function WorkTime({
+  visible,
+  foodStorage,
+}: {
+  visible: boolean;
+  foodStorage: FoodOptionsPort;
+}) {
   const [saved, setSaved] = useState(readSchedule);
   const [draft, setDraft] = useState(saved);
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState(false);
+  const [foodOpen, setFoodOpen] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   useEffect(() => {
@@ -54,7 +64,8 @@ export function WorkTime({ visible }: { visible: boolean }) {
         time={!working ? '好好放松' : clock}
         income={income}
         progress={progress}
-        suspended={open}
+        suspended={open || foodOpen}
+        onOpenFood={() => setFoodOpen(true)}
         phase={
           !working
             ? 'rest'
@@ -207,6 +218,13 @@ export function WorkTime({ visible }: { visible: boolean }) {
             {notice && <p role="status">{notice}</p>}
           </div>
           <div className={styles.actions}>
+            <Button
+              variant="secondary"
+              className={workStyles.foodLink}
+              onClick={() => setFoodOpen(true)}
+            >
+              今天吃什么
+            </Button>
             <Button variant="secondary" onClick={() => setOpen(false)}>
               取消
             </Button>
@@ -214,6 +232,9 @@ export function WorkTime({ visible }: { visible: boolean }) {
           </div>
         </form>
       </Dialog>
+      {foodOpen && (
+        <FoodRecommender storage={foodStorage} nested={open} onClose={() => setFoodOpen(false)} />
+      )}
     </>
   );
 }

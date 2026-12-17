@@ -15,10 +15,7 @@ for (const mode of ['light', 'dark'])
     const nav = page.getByRole('navigation', { name: '主要功能', exact: true });
     await expect(nav.getByRole('link', { name: '玩法', exact: true })).toHaveCount(0);
     if (!mobile) {
-      await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveAttribute(
-        'href',
-        '/utils/json',
-      );
+      await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveCount(0);
       await nav.getByRole('link', { name: '关于', exact: true }).click();
       await expect(page).toHaveURL(/\/rank\/reward$/);
     } else await page.goto('/rank/reward');
@@ -87,14 +84,10 @@ async function expectCenteredSidebar(page: Page) {
 async function expectSidebarGroups(page: Page) {
   const nav = page.getByRole('navigation', { name: '主要功能', exact: true });
   const circle = nav.getByRole('link', { name: '鱼小圈', exact: true });
-  const badge = circle.getByLabel('105 条未读通知');
-  await expect(badge).toHaveText('99+');
+  const bell = page.getByRole('button', { name: '消息通知', exact: true });
+  await expect(circle.getByLabel('105 条未读通知')).toHaveCount(0);
+  await expect(bell.getByLabel('105 条未读通知')).toHaveText('99+');
   const circleBox = (await circle.boundingBox())!;
-  const badgeBox = (await badge.boundingBox())!;
-  const labelBox = (await circle.getByText('鱼小圈', { exact: true }).boundingBox())!;
-  expect(badgeBox.x).toBeGreaterThan(labelBox.x + labelBox.width);
-  expect(badgeBox.x + badgeBox.width).toBeLessThan(circleBox.x + circleBox.width);
-  expect(badgeBox.y + badgeBox.height / 2).toBeCloseTo(circleBox.y + circleBox.height / 2, 1);
 
   const row = (name: string) => nav.getByRole('link', { name, exact: true }).boundingBox();
   const chat = (await row('聊天'))!;
@@ -212,9 +205,9 @@ test('classic side menu keeps its position across theme and mode changes', async
     await about.focus();
     await expect(about).toBeInViewport();
     await page.keyboard.press('Tab');
-    const tools = nav.getByRole('link', { name: '工具', exact: true });
-    await expect(tools).toBeFocused();
-    await expect(tools).toHaveCSS('outline-style', 'solid');
+    const admin = nav.getByRole('link', { name: '管理页', exact: true });
+    await expect(admin).toBeFocused();
+    await expect(admin).toHaveCSS('outline-style', 'solid');
     const dimensions = await nav.evaluate((el) => ({
       paddingStart: parseFloat(getComputedStyle(el).paddingInlineStart),
       paddingEnd: parseFloat(getComputedStyle(el).paddingInlineEnd),
@@ -222,8 +215,6 @@ test('classic side menu keeps its position across theme and mode changes', async
     }));
     expect(dimensions).toEqual({ paddingStart: 8, paddingEnd: 8, overflow: false });
     await expectCenteredSidebar(page);
-    await page.keyboard.press('Tab');
-    await expect(nav.getByRole('link', { name: '管理页', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(nav.getByRole('button', { name: /^每日签到/ })).toBeFocused();
     await page.keyboard.press('Tab');

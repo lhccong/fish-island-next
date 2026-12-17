@@ -54,6 +54,16 @@ test('theme and mode changes preserve notification page without requests', async
       await picker.getByRole('button', { name: '关闭', exact: true }).click();
       await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
+      for (const [name, label] of [
+        ['消息通知', '通知'],
+        ['切换主题', '主题'],
+      ] as const) {
+        const button = page.getByRole('button', { name, exact: true });
+        await expect(button.locator('svg')).toBeVisible();
+        await expect(button.getByText(label, { exact: true })).toBeVisible({
+          visible: skin.id !== 'moyu-island',
+        });
+      }
       const cover = page.getByRole('region', { name: '鱼小圈封面', exact: true });
       await cover.getByRole('button', { name: '发布动态', exact: true }).focus();
       await expect(cover.getByRole('button', { name: '发布动态', exact: true })).toBeFocused();

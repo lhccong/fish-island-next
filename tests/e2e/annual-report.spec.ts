@@ -3,6 +3,7 @@ import { builtinSkins } from '../../src/skins/builtin';
 import { scrollRegion } from './account-menu-layout';
 import { checkLayout, checkPersona, checkPoster, host, quiet } from './annual-poster';
 import { checkMoment, report } from './annual-moment';
+import { checkGenerating, checkReportAccess, mockGeneration } from './annual-generation';
 import { checkIsland, checkLongIsland } from './annual-island';
 
 async function swipe(page: Page, region: Locator) {
@@ -40,32 +41,9 @@ for (const skin of builtinSkins)
       );
       await page.routeWebSocket(/\/ws\//, (socket) => socket.onMessage(() => {}));
       await page.route('**/api/**', (route) => route.fulfill({ json: { code: 0, data: [] } }));
-      await page.route('**/api/user/get/login', (route) =>
-        route.fulfill({
-          json: { code: 0, data: { id: 'synthetic-user', userName: '合成岛民', userRole: 'user' } },
-        }),
-      );
-      let reads = 0,
-        posts = 0;
-      let release!: () => void;
-      const pending = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      await page.route('**/api/user/annual-report*', async (route) => {
-        const req = route.request();
-        expect(req.headers()['synthetic-session']).toBe('synthetic');
-        if (req.method() === 'POST') {
-          expect(new URL(req.url()).search).toBe('?year=2026');
-          if (++posts === 1) {
-            await pending;
-            return route.fulfill({ json: { code: 50000 } });
-          }
-        } else if (++reads === 1) return route.fulfill({ status: 503 });
-        return route.fulfill({
-          json: { code: 0, data: { year: 2026, report: posts > 1 ? report : null } },
-        });
-      });
-      await page.goto('/');
+      const { calls, fail, save } = await mockGeneration(page);
+      await checkReportAccess(page, mobile, mode, info);
+      expect(calls).toEqual({ reads: 0, posts: 0 });
       const account = page.getByRole('button', { name: '用户菜单', exact: true });
       const open = async () => {
         await press(account);
@@ -75,6 +53,31 @@ for (const skin of builtinSkins)
       const dialog = page.getByRole('dialog', { name: '年终总结' });
       const action = (name: string) => dialog.getByRole('button', { name, exact: true });
       const region = dialog.getByRole('region', { name: '年终总结正文' });
+      const switchAppearance = async () => {
+        await page.evaluate(async () => {
+          const path = '/src/features/appearance/index.ts';
+          const { useAppearanceStore } = await import(path);
+          const store = useAppearanceStore.getState();
+          store.setSkinId(store.skinId === 'wechat' ? 'wps' : 'wechat');
+          store.setColorMode(store.colorMode === 'dark' ? 'light' : 'dark');
+        });
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-color-mode',
+          mode === 'dark' ? 'light' : 'dark',
+        );
+      };
+      const restoreAppearance = async () => {
+        await page.evaluate(
+          async ({ skin, mode }) => {
+            const path = '/src/features/appearance/index.ts';
+            const { useAppearanceStore } = await import(path);
+            const store = useAppearanceStore.getState();
+            store.setSkinId(skin);
+            store.setColorMode(mode);
+          },
+          { skin: skin.id, mode },
+        );
+      };
       const capture = async (label: string) => {
         if (process.env.ANNUAL_CAPTURE)
           await dialog.screenshot({
@@ -99,7 +102,7 @@ for (const skin of builtinSkins)
       await expect(region).toContainText('只能生成一次');
       await expect(region).toContainText('赞助金额从上岛那天算起');
       await checkLayout(dialog, mobile);
-      expect(posts).toBe(0);
+      expect(calls.posts).toBe(0);
       expect((await generate.boundingBox())!.height).toBe(mobile ? 44 : 32);
       await capture('intro');
       if (!mobile) {
@@ -111,13 +114,27 @@ for (const skin of builtinSkins)
         await generate.focus();
         await page.keyboard.press('Enter');
       } else await generate.tap();
-      await expect(dialog.getByRole('status')).toContainText('正在整理');
       await expect(generate).toHaveCount(0);
-      await checkLayout(dialog, mobile);
-      release();
+      await switchAppearance();
+      await expect(region.getByRole('status')).toContainText('正在生成');
+      await restoreAppearance();
+      await capture('generating');
+      await checkGenerating(page, dialog, mobile);
+      await expect(account).toBeFocused();
+      await open();
+      await expect(dialog.getByRole('status')).toContainText('正在生成');
+      expect(calls).toEqual({ reads: 2, posts: 1 });
+      fail();
       await expect(dialog.getByRole('alert')).toContainText('确认生成结果');
       await press(action('重新查询'));
       await press(generate);
+      await press(action('稍后再看'));
+      await expect(account).toBeFocused();
+      const response = page.waitForResponse(/annual-report\?year=2026/);
+      save();
+      expect(await (await response).finished()).toBeNull();
+      await expect(dialog).toHaveCount(0);
+      await open();
       await expect(region).toContainText('合成短句');
       await expect(region).toContainText('12,680');
       await expect(region.locator('dt')).toHaveText(['最晚冒泡', '初次上岛']);
@@ -173,31 +190,12 @@ for (const skin of builtinSkins)
         )
         .toBeLessThan(2);
       await capture('end');
-      const requests = reads + posts;
-      await page.evaluate(async () => {
-        const path = '/src/features/appearance/index.ts';
-        const { useAppearanceStore } = await import(path);
-        const store = useAppearanceStore.getState();
-        store.setSkinId(store.skinId === 'wechat' ? 'wps' : 'wechat');
-        store.setColorMode(store.colorMode === 'dark' ? 'light' : 'dark');
-      });
-      await expect(page.locator('html')).toHaveAttribute(
-        'data-color-mode',
-        mode === 'dark' ? 'light' : 'dark',
-      );
+      const requests = calls.reads + calls.posts;
+      await switchAppearance();
       await expect(region).toContainText('合成称号95');
       expect(await region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-      await page.evaluate(
-        async ({ skin, mode }) => {
-          const path = '/src/features/appearance/index.ts';
-          const { useAppearanceStore } = await import(path);
-          const store = useAppearanceStore.getState();
-          store.setSkinId(skin);
-          store.setColorMode(mode);
-        },
-        { skin: skin.id, mode },
-      );
-      expect(reads + posts).toBe(requests);
+      await restoreAppearance();
+      expect(calls.reads + calls.posts).toBe(requests);
       await checkIsland(dialog, mobile, capture);
       await checkPersona(dialog, mobile, host);
       await capture('persona');
@@ -209,7 +207,7 @@ for (const skin of builtinSkins)
       await expect(region).toContainText('合成称号95');
       await press(action('全岛之最'));
       await checkPersona(dialog, mobile, host);
-      expect(reads + posts).toBe(requests);
+      expect(calls.reads + calls.posts).toBe(requests);
       await press(action('再读一遍'));
       await expect(region).toContainText('合成短句');
       expect(await region.evaluate((el) => el.scrollTop)).toBe(0);
@@ -221,8 +219,8 @@ for (const skin of builtinSkins)
       await press(action('关闭年终总结'));
       await expect(dialog).toHaveCount(0);
       await expect(account).toBeFocused();
-      expect(posts).toBe(2);
-      expect(reads).toBe(4);
+      expect(calls.posts).toBe(2);
+      expect(calls.reads).toBe(5);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.reload();
       await page.route('**/api/user/annual-report', (route) =>

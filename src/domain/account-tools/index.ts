@@ -18,6 +18,8 @@ export { defaultSchedule, timeMinute, validSchedule, isWorkDay } from './work-ti
 export type { WorkSchedule } from './work-time';
 export { getHolidayCountdown } from './holiday';
 export type { HolidayCountdown } from './holiday';
+export { defaultFoodOptions, meals, parseFoodOptions, foodChoices, pickFood } from './food';
+export type { Meal, FoodOptions, FoodOptionsPort } from './food';
 export type AppInput = Pick<
   DeveloperApp,
   'appName' | 'appDesc' | 'appWebsite' | 'redirectUri' | 'status'

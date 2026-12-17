@@ -22,6 +22,14 @@
   font-size: 0.8125rem;
   color: var(--color-muted);
 }
+.heading {
+  margin: 0;
+  padding-block: 18px;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 24px;
+  font-weight: 600;
+}
 .header > span {
   flex: 1;
 }

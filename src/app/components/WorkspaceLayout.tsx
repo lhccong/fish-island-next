@@ -6,9 +6,13 @@ import { Link, useLocation } from 'react-router';
 import { ArrowLeft, ChevronLeft } from 'lucide-react';
 import styles from './WorkspaceLayout.module.css';
 import { WorkspaceAccount } from './WorkspaceAccount';
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { AccountToolsHost } from './AccountToolsHost';
+import { useWorkspaceNotifications } from './use-workspace-notifications';
 import { workspaceAppearance } from '@/app/config/workspace-appearance';
+
+const NotificationDetail = lazy(() => import('./NotificationDetail'));
 
 export function WorkspaceLayout({
   slots,
@@ -24,7 +28,7 @@ export function WorkspaceLayout({
   headerAction,
   ribbonAction,
 }: {
-  slots: Omit<WorkspaceShellSlots, 'navigation'>;
+  slots: Omit<WorkspaceShellSlots, 'navigation' | 'detail'>;
   sidebarLabel?: string;
   hideSidebar?: boolean;
   centerContent?: boolean;
@@ -42,6 +46,7 @@ export function WorkspaceLayout({
     (state) => skinId === 'moyu-island' && state.menuPosition === 'side',
   );
   const { pathname } = useLocation();
+  const notifications = useWorkspaceNotifications();
   const gamePage = pathname.startsWith('/game/');
   const adminPage = pathname.startsWith('/admin/');
   const backTo = adminPage
@@ -99,6 +104,11 @@ export function WorkspaceLayout({
       mobileNavigation={mobileNavigationMode}
       slots={{
         ...slots,
+        detail: notifications.detail && (
+          <Suspense fallback={<LoadingIndicator>正在打开通知详情…</LoadingIndicator>}>
+            <NotificationDetail key={notifications.detail.reminder.id} {...notifications.detail} />
+          </Suspense>
+        ),
         status: slots.status === undefined ? <AccountToolsHost /> : slots.status,
         header: (
           <div
@@ -135,6 +145,7 @@ export function WorkspaceLayout({
         ),
         navigation: (
           <WorkspaceNavigation
+            notifications={notifications.entry}
             shellId={shellId}
             layout={navigationLayout}
             ribbonAction={ribbonAction}

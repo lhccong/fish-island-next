@@ -38,12 +38,14 @@ for (const skin of builtinSkins) {
         await route.continue();
       });
 
-      await page.goto('/');
+      await page.goto(mobile ? '/' : '/discover');
       const nav = page.getByRole('navigation', { name: '主要功能' });
+      await expect(nav).toBeVisible();
+      await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveCount(0);
       if (mobile) await activate(nav.getByRole('link', { name: '发现', exact: true }));
-      const menu = mobile ? page.getByRole('navigation', { name: '发现菜单' }) : nav;
+      const menu = page.getByRole('navigation', { name: '发现菜单' });
       const tools = menu.getByRole('link', { name: '工具', exact: true });
-      await expect(tools).toBeVisible();
+      await expect(tools).toHaveAttribute('href', '/utils/json');
       if (mobile) expect((await tools.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await activate(tools);
       const tablist = page.getByRole('tablist', { name: '工具切换' });
@@ -76,7 +78,6 @@ for (const skin of builtinSkins) {
       await activate(jsonTab);
       await expect(page).toHaveURL('/utils/json');
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', colorMode);
-      if (!mobile) await expect(tools).toHaveAttribute('aria-current', 'page');
 
       const input = page.getByRole('textbox', { name: '输入 JSON' });
       const output = page.getByRole('region', { name: '结果滚动区' });

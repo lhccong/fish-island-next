@@ -37,7 +37,7 @@ export function ThemePicker({ presentation = 'rail' }: { presentation?: 'rail' |
           title="切换主题"
         >
           <Palette size={21} aria-hidden="true" />
-          <span>主题</span>
+          <span data-navigation-label>主题</span>
         </button>
       }
     >

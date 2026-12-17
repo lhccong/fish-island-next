@@ -1,34 +1,28 @@
 .bell {
   position: relative;
-}
-.panel {
   display: flex;
   flex-direction: column;
-  width: min(360px, calc(100% - 24px));
-  padding: 0;
-  left: auto;
-  top: var(--notification-top, 100px);
-  right: var(--notification-right, 24px);
-  transform: none;
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: var(--shadow-panel);
-  max-height: calc(100dvh - 24px);
-}
-.panel h2 {
-  flex-shrink: 0;
-  height: 60px;
-  display: flex;
   align-items: center;
-  margin: 0;
-  padding: 0 192px 0 16px;
-  border-bottom: 1px solid var(--color-border);
-  font-size: 0.875rem;
-  font-weight: 600;
-  justify-content: flex-start;
-  white-space: nowrap;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-rail-text);
+  font-size: 0.625rem;
+  cursor: pointer;
+}
+.bell:hover,
+.bell[aria-expanded='true'] {
+  background: var(--color-rail-active);
+  color: var(--color-rail-highlight);
+}
+.panel {
+  position: relative;
+  width: min(360px, calc(100vw - 24px));
 }
 .item {
   min-height: 44px;
@@ -63,7 +57,7 @@
 .toolbar {
   position: absolute;
   top: 8px;
-  right: 52px;
+  right: 48px;
   display: flex;
   align-items: center;
 }
@@ -77,6 +71,9 @@
   border: 0;
   background: transparent;
 }
+.toolbar .iconButton:hover:not(:disabled) {
+  background: var(--color-hover);
+}
 .toolbar .iconButton[aria-pressed='true'] {
   background: var(--color-accent-soft);
   border-color: var(--color-accent-text);
@@ -85,7 +82,7 @@
 .deleteAction {
   color: var(--color-danger);
 }
-.list {
+.panel .list {
   min-height: 0;
   flex: 0 1 auto;
   --scroll-area-reserved-gutter: 24px;
@@ -246,14 +243,11 @@
 }
 
 @media (max-width: 760px) {
-  .panel {
-    left: 12px;
-    right: 12px;
-    top: auto;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    width: auto;
+  .bell {
+    color: var(--color-text);
+    font-size: 0.6875rem;
   }
-  .list {
+  .panel .list {
     --scroll-area-reserved-gutter: 20px;
     height: min(380px, 56dvh);
   }

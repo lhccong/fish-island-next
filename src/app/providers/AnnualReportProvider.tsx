@@ -1,7 +1,7 @@
 import { Suspense, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { annualReport } from '@/app/config/annual-report';
-import { AnnualReportDialog } from '@/features/annual-report';
+import { AnnualReportDialog, useReportSession } from '@/features/annual-report';
 import { useAuth } from '@/features/auth';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { AnnualReportContext } from './annual-report-context';
@@ -9,7 +9,9 @@ import { AnnualReportContext } from './annual-report-context';
 export function AnnualReportProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const { key } = useLocation();
-  const user = session.status === 'authenticated' ? session.user : null;
+  // Temporarily limit the annual report preview to one account.
+  const user = session.status === 'authenticated' && session.user.id === '1' ? session.user : null;
+  const reportSession = useReportSession(annualReport, user?.id);
   const [opened, setOpened] = useState<{ id: string; route: string } | null>(null);
   const origin = useRef<HTMLElement | null>(null);
   const active = opened && user && opened.id === user.id && opened.route === key;
@@ -26,13 +28,15 @@ export function AnnualReportProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AnnualReportContext.Provider value={() => user && setOpened({ id: user.id, route: key })}>
+    <AnnualReportContext.Provider
+      value={user ? () => setOpened({ id: user.id, route: key }) : null}
+    >
       {children}
       {active && (
         <Suspense fallback={<LoadingIndicator>正在打开年终总结…</LoadingIndicator>}>
           <AnnualReportDialog
             name={user.name}
-            port={annualReport}
+            session={reportSession}
             returnFocusRef={origin}
             onClose={close}
           />

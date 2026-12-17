@@ -9,6 +9,7 @@ export function Popover({
   onOpenChange,
   trigger,
   label,
+  heading,
   children,
   className = '',
   side = 'top',
@@ -18,6 +19,7 @@ export function Popover({
   onOpenChange: (open: boolean) => void;
   trigger: ReactElement;
   label: string;
+  heading?: string;
   children: ReactNode;
   className?: string;
   side?: 'top' | 'bottom';
@@ -32,7 +34,7 @@ export function Popover({
       <Primitive.Portal>
         <Primitive.Content
           ref={surface}
-          aria-label={label}
+          aria-label={heading ?? label}
           side={side}
           align="start"
           sideOffset={8}
@@ -43,7 +45,7 @@ export function Popover({
           onInteractOutside={pinnable ? (event) => event.preventDefault() : undefined}
         >
           <div className={styles.header}>
-            <span>{label}</span>
+            {heading ? <h2 className={styles.heading}>{heading}</h2> : <span>{label}</span>}
             {pinnable && <WindowPinButton pinned={pinned} onChange={setPinned} />}
             <Primitive.Close className={styles.close} aria-label={`关闭${label}`}>
               <X size={18} aria-hidden="true" />

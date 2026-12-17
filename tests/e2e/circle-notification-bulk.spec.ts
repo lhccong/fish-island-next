@@ -13,7 +13,13 @@ for (const skin of builtinSkins)
         },
         { id: skin.id, mode },
       );
-      await setup(page);
+      const requests: string[] = [];
+      page.on('request', (request) => {
+        const path = new URL(request.url()).pathname;
+        if (path.endsWith('/moments/list') || path.endsWith('/event_remind/my/list/page'))
+          requests.push(path);
+      });
+      await setup(page, false, { redirect: '/discover' });
       let count = 105;
       let deleted = false;
       let failure = false;
@@ -77,18 +83,37 @@ for (const skin of builtinSkins)
           return route.fulfill({ json: { code: 0, data: true } });
         });
         const bell = page.getByRole('button', { name: '消息通知', exact: true });
-        await bell.click();
-        await expect(bell.getByLabel('105 条未读通知')).toHaveText('99+');
+        await expect(bell).toBeInViewport();
+        expect(requests).toEqual([]);
         const mobile = page.viewportSize()!.width <= 760;
-        if (!mobile)
-          await expect(
-            page.getByRole('link', { name: '鱼小圈', exact: true }).getByLabel('105 条未读通知'),
-          ).toBeVisible();
+        if (mobile) await bell.tap();
+        else {
+          await bell.hover();
+          await bell.focus();
+          await bell.press('Enter');
+        }
+        await expect(bell.getByLabel('105 条未读通知')).toHaveText('99+');
+        await expect(page.getByLabel('105 条未读通知')).toHaveCount(1);
+        const theme = page.getByRole('button', { name: '切换主题', exact: true });
+        const a = (await bell.boundingBox())!;
+        const b = (await theme.boundingBox())!;
+        expect(a.width).toBeGreaterThanOrEqual(44);
+        expect(a.height).toBeGreaterThanOrEqual(44);
+        if (mobile || ['moyu-island', 'whale-bay', 'wps'].includes(skin.id)) {
+          expect(a.x + a.width).toBeLessThanOrEqual(b.x + 1);
+        } else {
+          expect(a.y + a.height).toBeLessThanOrEqual(b.y);
+        }
         const panel = page.getByRole('dialog', { name: '全部互动消息', exact: true });
         const list = panel.getByRole('region', { name: '互动消息列表', exact: true });
         await panel.getByText('合成通知 1', { exact: true }).click();
         expect(actions.filter((p) => p.endsWith('/set/read'))).toHaveLength(0);
-        await page.getByRole('button', { name: '返回鱼小圈', exact: true }).click();
+        const back = page.getByRole('button', { name: '返回原页面', exact: true });
+        await expect(back).toBeFocused();
+        await expect(page).toHaveURL('/discover');
+        await back.click();
+        await expect(bell).toBeFocused();
+        expect(requests.some((path) => path.endsWith('/moments/list'))).toBe(false);
         await expect(bell.getByLabel('104 条未读通知')).toHaveText('99+');
         await bell.click();
         await expect(panel.getByText('合成通知 2', { exact: true })).toBeVisible();

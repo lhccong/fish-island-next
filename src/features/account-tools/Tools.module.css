@@ -48,6 +48,7 @@
   --tool-height: 400px;
 }
 .work {
+  --scroll-area-reserved-gutter: 24px;
   --tool-height: 640px;
   width: min(520px, calc(100% - 32px));
 }
@@ -236,6 +237,9 @@
   line-height: 1.9;
 }
 @media (max-width: 760px) {
+  .work {
+    --scroll-area-reserved-gutter: 20px;
+  }
   .apps:has([data-view='list'][data-many='false']) {
     --tool-height: 556px;
   }

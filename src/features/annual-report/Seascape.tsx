@@ -47,7 +47,13 @@ const emblems: Record<PersonaKey, LucideIcon> = {
   quiet: Shell,
 };
 
-export function Seascape({ chapter, persona }: { chapter: number; persona: PersonaKey | null }) {
+interface Props {
+  chapter: number;
+  persona: PersonaKey | null;
+  sailing?: boolean;
+}
+
+export function Seascape({ chapter, persona, sailing }: Props) {
   const id = useId();
   const Symbol = persona ? emblems[persona] : symbols[chapter];
   const boatX = chapter < 0 || persona ? 83 : 74 + (chapter * 146) / (symbols.length - 1);
@@ -157,7 +163,7 @@ export function Seascape({ chapter, persona }: { chapter: number; persona: Perso
         >
           <path d="M39 211l24-2m122 13q25-8 37-8m-117 44q24 1 45-5m24-4 16-4m-24 40 21-5m-48-7 10 1m84-19 18 2" />
         </g>
-        <g transform={`translate(${boatX},195)`}>
+        <g className={sailing ? styles.sailing : undefined} transform={`translate(${boatX},195)`}>
           <g className={styles.boat} strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 33V-9" stroke="var(--color-report-hull)" strokeWidth="3" />
             <path d="M22-11L42-6 22-1Z" fill="var(--color-report-tide)" />

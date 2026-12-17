@@ -52,7 +52,9 @@ export function WorkspaceAccount() {
       <AccountControl
         menuItems={[
           { label: '我的卡片', icon: <ContactRound size={16} />, onSelect: () => open('card') },
-          { label: '年终总结', icon: <BookOpen size={16} />, onSelect: openReport },
+          ...(openReport
+            ? [{ label: '年终总结', icon: <BookOpen size={16} />, onSelect: openReport }]
+            : []),
           { label: '我的黑名单', icon: <Ban size={16} />, onSelect: () => open('blacklist') },
           { label: '找回密码', icon: <LockKeyhole size={16} />, onSelect: () => open('password') },
           { label: '开放平台', icon: <Plug size={16} />, onSelect: () => open('apps') },

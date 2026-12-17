@@ -35,7 +35,7 @@ export function WechatShell({
 }) {
   const scrollHeader = slots.scrollHeader && slots.contentScroll !== false;
   const header = (
-    <header className={styles.header} data-scrolling={scrollHeader}>
+    <header className={styles.header} data-scrolling={scrollHeader} hidden={!!slots.detail}>
       {presentation === 'island' && showScene && <PixelIslandScene />}
       {slots.header}
     </header>
@@ -64,7 +64,8 @@ export function WechatShell({
         {slots.status}
         <main
           className={styles.content}
-          id={mainContentId ?? undefined}
+          hidden={!!slots.detail}
+          id={slots.detail ? undefined : (mainContentId ?? undefined)}
           data-island-backdrop={presentation === 'island' && showScene}
         >
           {slots.contentScroll === false ? (
@@ -81,7 +82,16 @@ export function WechatShell({
             </ScrollArea>
           )}
         </main>
-        {slots.footer && <footer className={styles.footer}>{slots.footer}</footer>}
+        {slots.detail && (
+          <main className={styles.content} id={mainContentId ?? undefined}>
+            {slots.detail}
+          </main>
+        )}
+        {slots.footer && (
+          <footer className={styles.footer} hidden={!!slots.detail}>
+            {slots.footer}
+          </footer>
+        )}
       </div>
       {presentation === 'classic' && (!hideSidebar || sidebarVariant === 'chat') && (
         <div className={styles.classicFooter}>

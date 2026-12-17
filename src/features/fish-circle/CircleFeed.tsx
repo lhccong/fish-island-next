@@ -1,16 +1,14 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { PageFooterOutlet } from '@/shared/ui/PageFooter';
 import { InfiniteScroll } from '@/shared/ui/InfiniteScroll';
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import type { AuthUser } from '@/domain/auth';
-import type { CircleReminder, FishCirclePort } from '@/domain/fish-circle';
+import type { FishCirclePort } from '@/domain/fish-circle';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { ReminderDetail } from './ReminderDetail';
-import type { ReminderActions } from './reminder-actions';
 import { MomentCard } from './MomentCard';
 import { MomentEditor } from './MomentEditor';
 import { Camera, RefreshCw, Images, UserRound } from 'lucide-react';
-import { CircleNotifications } from './CircleNotifications';
 import { CircleCover } from './CircleCover';
 import { PinnedMoments } from './PinnedMoments';
 import { BackToTop } from '@/shared/ui/BackToTop';
@@ -28,7 +26,6 @@ interface Props {
   name: string;
   onExit: () => void;
   onViewUser: (id: string, name: string) => void;
-  reminderActions: ReminderActions;
   sharedMoment: { id: string; close: (() => void) | undefined };
 }
 export function CircleFeed({
@@ -39,7 +36,6 @@ export function CircleFeed({
   onViewUser,
   renderLayout,
   onExit,
-  reminderActions,
   sharedMoment,
 }: Props) {
   const load = useCallback(
@@ -49,19 +45,9 @@ export function CircleFeed({
   const { result, refresh, loadMore, loadingMore, error: pageError, hasMore } = usePage(load);
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState('');
-  const [selected, setSelected] = useState<CircleReminder | null>(null);
-  const detail = sharedMoment.id
-    ? { momentId: sharedMoment.id }
-    : selected
-      ? { reminder: selected }
-      : null;
-  const showingDetail = detail !== null;
+  const showingDetail = !!sharedMoment.id;
   const feedViewport = useRef<HTMLDivElement>(null);
-  const returnFocus = useRef<HTMLButtonElement | null>(null);
   const hasMoments = result.status === 'ready' && result.data.items.length > 0;
-  useLayoutEffect(() => {
-    if (!showingDetail) returnFocus.current?.focus({ preventScroll: true });
-  }, [showingDetail]);
   const content = (
     <div className={styles.feed}>
       <CircleCover
@@ -97,13 +83,6 @@ export function CircleFeed({
             >
               <RefreshCw size={16} aria-hidden="true" />
             </button>
-            <CircleNotifications
-              service={service}
-              onViewDetail={(reminder, trigger) => {
-                returnFocus.current = trigger;
-                setSelected(reminder);
-              }}
-            />
             <button
               type="button"
               aria-label="发布动态"
@@ -206,18 +185,14 @@ export function CircleFeed({
             <PageFooterOutlet />
           </ScrollArea>
         </div>
-        {detail && (
+        {showingDetail && (
           <ReminderDetail
-            key={sharedMoment.id ? `share:${sharedMoment.id}` : selected?.id}
-            {...detail}
+            key={sharedMoment.id}
+            momentId={sharedMoment.id}
             service={service}
             user={user}
-            onClose={() => {
-              if (sharedMoment.id) sharedMoment.close?.();
-              else setSelected(null);
-            }}
+            onClose={() => sharedMoment.close?.()}
             onViewUser={onViewUser}
-            reminderActions={reminderActions}
           />
         )}
       </div>
