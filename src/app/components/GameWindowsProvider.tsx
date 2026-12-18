@@ -179,6 +179,7 @@ export function GameWindowsProvider({
                 <div key={id} hidden={id !== active} className={styles.pane}>
                   <ScrollArea
                     label={`${gameTitles[id]}内容`}
+                    hideScrollbar={id === 'pet'}
                     gutter="reserved"
                     fillContent={id === 'dark-room' || id === '2048'}
                   >

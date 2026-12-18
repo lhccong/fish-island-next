@@ -1,5 +1,7 @@
 # 浏览器默认控件样式排查与整改
 
+伙伴营地 → 自动喂食、补给铺、爬塔等面板的表单在 `src/features/pet/Panels.module.css` 统一数字框和勾选框外观，保留原生输入语义与键盘步进。`src/features/pet/CampSurface.tsx` 将共享 Select 的触发器及 Portal 面板统一为海岸风格。
+
 ## 热榜设置（ADR-123）
 
 热榜 → 设置的来源复选框原先仅配置 accent-color。已在 `src/features/hot-board/ui/HotBoardToolbar.module.css` 统一勾选、悬停和键盘焦点外观，保留原生复选框及整行标签。对应的 `HotBoardToolbar.tsx` 使用共享 Button、Dialog 和 reserved ScrollArea。

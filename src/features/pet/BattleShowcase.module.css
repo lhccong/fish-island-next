@@ -63,10 +63,6 @@
 .popover {
   z-index: 90;
   width: min(280px, calc(100vw - 24px));
-  --color-surface: var(--color-pixel-paper);
-  --color-border: var(--color-pixel-border);
-  --color-text: var(--color-pixel-ink);
-  --color-muted: var(--color-pixel-muted);
 }
 .scroll {
   min-height: 0;

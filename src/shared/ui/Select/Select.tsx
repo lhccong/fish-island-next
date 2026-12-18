@@ -8,6 +8,7 @@ interface SelectProps {
   value: string;
   options: readonly { value: string; label: string; disabled?: boolean }[];
   disabled?: boolean;
+  className?: string;
   appearance?: 'default' | 'pixel';
   placeholder?: string;
   onValueChange: (value: string) => void;
@@ -20,6 +21,7 @@ export function Select({
   value,
   options,
   disabled = false,
+  className = '',
   appearance = 'default',
   placeholder = '请选择',
   onValueChange,
@@ -39,7 +41,7 @@ export function Select({
     <Primitive.Root value={value} onValueChange={onValueChange} disabled={disabled}>
       <Primitive.Trigger
         ref={trigger}
-        className={`${styles.trigger} ${appearance === 'pixel' ? styles.pixel : ''}`}
+        className={`${styles.trigger} ${appearance === 'pixel' ? styles.pixel : ''} ${className}`}
         aria-label={label}
         data-icon-only={!!triggerIcon}
         title={triggerIcon ? `${label}：${selected?.label ?? placeholder}` : undefined}
@@ -61,7 +63,7 @@ export function Select({
       </Primitive.Trigger>
       <Primitive.Portal>
         <Primitive.Content
-          className={`${styles.content} ${appearance === 'pixel' ? styles.pixel : ''}`}
+          className={`${styles.content} ${appearance === 'pixel' ? styles.pixel : ''} ${className}`}
           position="popper"
           sideOffset={6}
           collisionPadding={8}

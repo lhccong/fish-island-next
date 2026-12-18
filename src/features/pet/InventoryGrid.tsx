@@ -72,7 +72,12 @@ export function InventoryGrid({
           </button>
         ))}
       </div>
-      <ScrollArea label="行囊物品网格" gutter="reserved" className={styles.scroll ?? ''}>
+      <ScrollArea
+        label="行囊物品网格"
+        gutter="reserved"
+        hideScrollbar
+        className={styles.scroll ?? ''}
+      >
         <div className={styles.grid}>
           {visible.map((item) => (
             <button
@@ -86,8 +91,10 @@ export function InventoryGrid({
               onClick={() => setSelectedId(item.id)}
             >
               <ItemIcon url={item.icon} name={item.name} level={item.slot ? item.level : 0} />
-              <small className={styles.quantity}>{item.quantity}</small>
-              {equipped(item) && <Check className={styles.check} size={15} aria-hidden="true" />}
+              {item.quantity !== 1 && <small className={styles.quantity}>×{item.quantity}</small>}
+              {equipped(item) && (
+                <Check className={styles.check} size={17} strokeWidth={3} aria-hidden="true" />
+              )}
             </button>
           ))}
         </div>

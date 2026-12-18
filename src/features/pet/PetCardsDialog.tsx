@@ -1,7 +1,7 @@
 import { useCallback, type RefObject } from 'react';
 import type { PetCardPlayPort, PetCardPlayState } from '@/domain/pet';
 import { Button } from '@/shared/ui/Button';
-import { Dialog } from '@/shared/ui/Dialog';
+import { CampDialog } from './CampSurface';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { PetCardPlayExperience } from './PetCardPlayExperience';
 import { PetCardCatalogContext } from './cards/catalog-context';
@@ -38,7 +38,7 @@ export function PetCardsDialog({
   );
 
   return (
-    <Dialog
+    <CampDialog
       open
       title="宠物卡包"
       description="领取、购买和开启卡包，收集宠物卡片。"
@@ -79,6 +79,6 @@ export function PetCardsDialog({
             />
           </PetCardCatalogContext.Provider>
         ))}
-    </Dialog>
+    </CampDialog>
   );
 }

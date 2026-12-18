@@ -54,9 +54,7 @@ async function inspectScroll(page: Page) {
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark'])
     for (const width of [1440, 375, 390]) {
-      test(`${skin.id} ${mode} ${width}: pixel boss and tower adventures`, async ({
-        page,
-      }, info) => {
+      test(`${skin.id} ${mode} ${width}: pixel boss adventure`, async ({ page }, info) => {
         test.setTimeout(120000);
         await page.setViewportSize({ width, height: width > 760 ? 1000 : 844 });
         const state = await setupPet(page, skin.id, mode);
@@ -192,10 +190,22 @@ for (const skin of builtinSkins)
         await expect(dialog.getByRole('button', { name: '首领已被击败' })).toBeDisabled();
         await assertPetLayout(page);
         await dialog.getByRole('button', { name: '关闭面板' }).click();
+      });
 
+      test(`${skin.id} ${mode} ${width}: tower adventure`, async ({ page }, info) => {
+        const mobile = width <= 760;
+        await page.setViewportSize({ width, height: mobile ? 844 : 1000 });
+        const state = await setupPet(page, skin.id, mode);
+        await page.route('**/api/pet/cards/art/*', (route) =>
+          route.fulfill({ path: 'public/assets/pet/card-art.jpg' }),
+        );
+        const dialog = page.getByRole('dialog', { name: '挑战', exact: true });
         state.holdChallenges = true;
-        await page.getByRole('button', { name: /^宠物爬塔/ }).click();
+        const entry = page.getByRole('button', { name: /^宠物爬塔/ });
+        if (mobile) await entry.tap();
+        else await entry.click();
         await expect(dialog.getByRole('status')).toContainText('正在整理');
+        await assertPetLayout(page);
         state.holdChallenges = false;
         state.panelFail = true;
         state.releaseChallenges();
@@ -209,10 +219,16 @@ for (const skin of builtinSkins)
         state.towerMissing = false;
         await dialog.getByRole('button', { name: '刷新进度' }).click();
         await expect(dialog.getByRole('heading', { name: '向第 3 层进发' })).toBeVisible();
+        const current = dialog.getByRole('button', { name: '预览第 3 层' });
+        await expect(current).toHaveAttribute('aria-current', 'step');
+        const start = dialog.getByRole('button', { name: '开始试炼' });
+        await expect(start).toHaveCSS('height', mobile ? '44px' : '32px');
+        await expect(dialog.getByText('已通关 2 / 100 层')).toBeVisible();
         if (skin.id === 'wechat')
           await page.screenshot({ path: info.outputPath('tower.png'), fullPage: true });
         await inspectScroll(page);
-        await dialog.getByRole('button', { name: '预览第 3 层' }).click();
+        if (mobile) await current.tap();
+        else await current.click();
         const floor = page.getByRole('dialog', { name: '第 3 层守卫', exact: true });
         await expect(floor.getByRole('heading', { name: '第 3 层守卫', exact: true })).toHaveCount(
           2,
@@ -240,7 +256,12 @@ for (const skin of builtinSkins)
           page.getByRole('dialog', { name: '爬塔排行', exact: true }).getByText('合成岛友（我）'),
         ).toBeVisible();
         await page.keyboard.press('Escape');
-        await dialog.getByRole('button', { name: '开始试炼' }).click();
+        if (mobile) await start.tap();
+        else await start.click();
+        await expect(dialog.locator('[aria-label="挑战演出"]')).toHaveCSS(
+          'background-image',
+          /trial-tower/,
+        );
         await expect(dialog.getByRole('progressbar', { name: '小苔生命' })).toHaveAttribute(
           'aria-valuenow',
           '920',

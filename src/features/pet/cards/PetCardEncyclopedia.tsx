@@ -9,7 +9,13 @@ import styles from './PetCardEncyclopedia.module.css';
 const allSeries = '__all__';
 const seriesPrefix = 'pool:';
 
-export function PetCardEncyclopedia({ owned }: { owned: readonly PetCardId[] }) {
+export function PetCardEncyclopedia({
+  owned,
+  selectClassName = '',
+}: {
+  owned: readonly PetCardId[];
+  selectClassName?: string;
+}) {
   const catalog = usePetCardCatalog();
   const [series, setSeries] = useState(allSeries);
   const pools = catalog.packIds.map((id) => catalog.packs[id]!);
@@ -23,6 +29,7 @@ export function PetCardEncyclopedia({ owned }: { owned: readonly PetCardId[] }) 
       <div className={styles.header}>
         {pools.length > 1 && (
           <Select
+            className={selectClassName}
             label="图鉴系列"
             value={selectedPool ? series : allSeries}
             options={[

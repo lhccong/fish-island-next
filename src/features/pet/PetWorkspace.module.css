@@ -1,38 +1,31 @@
 .scroll {
   display: flex;
   flex-direction: column;
-  position: relative;
-  isolation: isolate;
   container: pet-workspace / inline-size;
   min-height: 100%;
-  background: color-mix(in srgb, var(--color-pet-battle-sky) 78%, var(--color-canvas));
-}
-.scroll::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: url('/skins/pixel-island/home-island.png') center bottom / min(100%, 1180px) auto
-    no-repeat;
-  opacity: var(--pet-backdrop-opacity, 0.56);
-  pointer-events: none;
-}
-:global(:root[data-color-mode='dark']) .scroll {
-  --pet-backdrop-opacity: 0.32;
-  background: var(--color-canvas);
+  padding-block: var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  background-color: var(--color-canvas);
 }
 .workspace {
-  flex: 1;
-  width: 100%;
-  --color-surface: var(--color-pixel-paper);
-  --color-text: var(--color-pixel-ink);
-  --color-muted: var(--color-pixel-muted);
-  --color-border: var(--color-pixel-border);
-  --color-pet-panel: var(--color-pixel-paper);
-  --color-pet-frame: var(--color-pixel-border);
+  --camp-inset: var(--space-3);
+  width: calc(100% - 2 * var(--space-2));
   max-width: 1700px;
   margin: 0 auto;
-  padding: 16px 16px max(24px, env(safe-area-inset-bottom));
+  padding: var(--camp-inset);
+  border-radius: calc(var(--radius-panel) + var(--camp-inset));
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      color-mix(in srgb, var(--color-pet-shore-sea) 32%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-pet-shore-sky) 32%, transparent),
+      transparent 75%
+    ),
+    var(--color-canvas);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-border) 45%, transparent);
   color: var(--color-text);
 }
 .intro {
@@ -41,13 +34,15 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
-  padding: 6px 12px;
-  border: 3px solid var(--color-pixel-wood-dark);
-  border-radius: 4px;
-  background: var(--color-pixel-paper);
-  box-shadow:
-    inset 0 0 0 2px var(--color-pixel-wood-light),
-    3px 3px 0 var(--color-pet-shadow);
+  padding: 8px 14px;
+  background: var(--color-surface);
+}
+.intro,
+.companion,
+.inventory {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shore-shadow);
 }
 .intro h1 {
   display: flex;
@@ -56,6 +51,10 @@
   margin: 0;
   font-size: 1.125rem;
   white-space: nowrap;
+}
+.intro h1 svg,
+.tools .tool svg {
+  color: var(--color-pet-shore-tide);
 }
 .tools {
   display: flex;
@@ -68,7 +67,7 @@
   flex: 0 0 auto;
   gap: 6px;
   border-color: transparent;
-  border-radius: 3px;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-text);
   white-space: nowrap;
@@ -87,28 +86,19 @@
 .companion,
 .inventory {
   min-width: 0;
-  padding: 12px;
-  border: 3px solid var(--color-pixel-wood);
-  border-radius: 4px;
-  background: var(--color-pixel-paper);
-  box-shadow:
-    inset 0 0 0 2px var(--color-pixel-wood-light),
-    3px 3px 0 var(--color-pet-shadow);
-}
-.companion {
+  padding: 14px;
   min-height: 575px;
   display: flex;
   flex-direction: column;
+  background:
+    radial-gradient(ellipse 80% 80px at 26% 105%, var(--color-pet-shore-inset) 99%, transparent),
+    radial-gradient(ellipse 70% 100px at 92% 106%, var(--color-pet-shore-inset) 99%, transparent),
+    linear-gradient(165deg, var(--color-pet-shore-inset), transparent 120px), var(--color-surface);
 }
 .adventure {
   min-width: 0;
   display: grid;
   gap: 14px;
-}
-.inventory {
-  min-height: 575px;
-  display: flex;
-  flex-direction: column;
 }
 .careBar {
   position: relative;
@@ -125,17 +115,6 @@
   left: 0;
   top: 4px;
   font-size: 0.75rem;
-}
-.footnote {
-  justify-self: center;
-  max-width: 100%;
-  padding: 4px 8px;
-  background: var(--color-pixel-paper);
-  margin: 0;
-  text-align: center;
-  font-size: 0.6875rem;
-  line-height: 1.7;
-  color: var(--color-muted);
 }
 .locked {
   display: flex;
@@ -184,6 +163,30 @@
   border-radius: var(--radius-control);
   background: var(--color-surface);
 }
+@container pet-workspace (max-width: 1320px) {
+  .tools .tool {
+    flex-direction: column;
+    padding: 4px;
+    gap: 4px;
+    min-height: 48px;
+    min-width: 44px;
+  }
+}
+@container pet-workspace (max-width: 1010px) {
+  .intro {
+    flex-wrap: wrap;
+  }
+  .tools {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tools .tool {
+    padding-inline: 0;
+    white-space: normal;
+  }
+}
 @container pet-workspace (max-width: 930px) {
   .dashboard {
     grid-template-columns: minmax(240px, 0.85fr) minmax(280px, 1.15fr);
@@ -192,36 +195,67 @@
     grid-column: 1 / -1;
     min-height: 0;
   }
-  .intro {
-    flex-wrap: wrap;
+}
+@container pet-workspace (max-width: 690px) {
+  .tools {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 @container pet-workspace (min-width: 931px) {
-  .companion {
-    contain: size;
-    align-self: stretch;
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    max-height: 784px;
   }
+  .dashboard {
+    flex: 1 0 auto;
+    align-items: stretch;
+  }
+  .companion,
   .inventory {
-    align-self: stretch;
+    contain: size;
+  }
+  .adventure {
+    grid-template-rows: auto 1fr;
   }
   .careBar {
     flex-shrink: 0;
   }
 }
+@container pet-page (min-width: 931px) and (max-height: 850px) {
+  .scroll {
+    padding-block: var(--space-2);
+  }
+  .workspace {
+    --camp-inset: var(--space-2);
+  }
+  .intro {
+    margin-bottom: 10px;
+  }
+  .adventure {
+    gap: 8px;
+  }
+}
+@container pet-page (min-width: 931px) and (max-height: 680px) {
+  .companion,
+  .inventory {
+    min-height: 500px;
+  }
+  .careBar button > svg {
+    display: none;
+  }
+}
 @container pet-workspace (max-width: 590px) {
   .workspace {
-    padding: 10px 10px max(24px, env(safe-area-inset-bottom));
+    --camp-inset: var(--space-2);
   }
   .intro {
     gap: 8px;
-    padding: 8px;
+    padding: 10px;
   }
   .intro h1 {
     font-size: 1rem;
-  }
-  .tools {
-    width: 100%;
-    justify-content: flex-start;
   }
   .dashboard {
     grid-template-columns: minmax(0, 1fr);
@@ -235,6 +269,9 @@
   }
 }
 @media (max-width: 760px) {
+  .scroll {
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+  }
   .welcome input {
     height: 44px;
   }

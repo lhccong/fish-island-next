@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { PawPrint } from 'lucide-react';
 import { petSpriteAction, type PetSpriteAction } from './pet-sprite-actions';
 import styles from './PetSprite.module.css';
@@ -8,24 +8,37 @@ export function PetSprite({
   name,
   size = 96,
   action = 'idle',
+  loadingFallback,
 }: {
   url: string;
   name: string;
   size?: number;
   action?: PetSpriteAction;
+  loadingFallback?: ReactNode;
 }) {
-  return <SpriteImage key={url} url={url} name={name} size={size} action={action} />;
+  return (
+    <SpriteImage
+      key={url}
+      url={url}
+      name={name}
+      size={size}
+      action={action}
+      loadingFallback={loadingFallback}
+    />
+  );
 }
 function SpriteImage({
   url,
   name,
   size,
   action,
+  loadingFallback,
 }: {
   url: string;
   name: string;
   size: number;
   action: PetSpriteAction;
+  loadingFallback?: ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
   const [layout, setLayout] = useState<'loading' | 'sheet' | 'static'>('loading');
@@ -59,7 +72,8 @@ function SpriteImage({
       role="img"
       aria-label={name}
     >
-      {layout === 'loading' && <PawPrint size={Math.min(size / 2, 48)} aria-hidden="true" />}
+      {layout === 'loading' &&
+        (loadingFallback ?? <PawPrint size={Math.min(size / 2, 48)} aria-hidden="true" />)}
       <img
         src={url}
         alt=""

@@ -2,6 +2,7 @@ import type { Companion, TreasurePort } from '@/domain/pet';
 import { CampScene } from './CampScene';
 import { TreasureStatus } from './TreasureStatus';
 import { useCampTreasure } from './use-camp-treasure';
+import styles from './CampScene.module.css';
 
 export function CampAdventure({
   pet,
@@ -14,7 +15,7 @@ export function CampAdventure({
 }) {
   const treasure = useCampTreasure(service, !!pet, onSettled);
   return (
-    <div>
+    <div className={styles.journey}>
       <CampScene
         pet={pet}
         treasure={treasure.data?.active ?? null}

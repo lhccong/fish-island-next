@@ -1,0 +1,42 @@
+.palette {
+  --color-surface: var(--color-pet-shore-panel);
+  --color-canvas: var(--color-pet-shore-inset);
+  --color-sidebar: var(--color-pet-shore-inset);
+  --color-text: var(--color-pet-shore-ink);
+  --color-muted: var(--color-pet-shore-muted);
+  --color-border: var(--color-pet-shore-line);
+  --color-divider: color-mix(in srgb, var(--color-border) 45%, transparent);
+  --color-pet-panel: var(--color-pet-shore-inset);
+  --color-pet-frame: var(--color-pet-shore-line);
+  --radius-control: 9px;
+  --radius-panel: 16px;
+  --shore-shadow: 0 6px 18px color-mix(in srgb, var(--color-pet-card-night) 14%, transparent);
+  color: var(--color-text);
+}
+.palette.dialog {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background:
+    radial-gradient(ellipse 72% 100px at 16% 106%, var(--color-pet-shore-inset) 99%, transparent),
+    radial-gradient(ellipse 60% 90px at 86% 107%, var(--color-pet-shore-inset) 99%, transparent),
+    linear-gradient(165deg, var(--color-pet-shore-inset), transparent 130px), var(--color-surface);
+}
+.dialog > h2 {
+  color: var(--color-text);
+}
+.dialog input[type='number'] {
+  appearance: textfield;
+}
+.dialog input[type='number']::-webkit-inner-spin-button,
+.dialog input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.palette[role='listbox'] [role='option'] {
+  border-radius: 7px;
+}
+@media (max-width: 760px) {
+  .palette[role='listbox'] [role='option'] {
+    font-size: 1rem;
+  }
+}

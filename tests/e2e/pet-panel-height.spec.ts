@@ -1,5 +1,4 @@
-import { mkdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupPet } from './pet-fixture';
@@ -29,7 +28,7 @@ for (const skin of builtinSkins)
     for (const width of skin.id === 'pixel-island' ? [1440, 375, 390, 1920] : [1440, 375, 390]) {
       test(`${skin.id} ${mode} ${width}: equal desktop panels and reachable compact attributes`, async ({
         page,
-      }) => {
+      }, info) => {
         await page.setViewportSize({ width, height: width > 760 ? 1000 : 844 });
         const state = await setupPet(page, skin.id, mode);
         Object.assign(state.pet.equipStats, {
@@ -93,12 +92,10 @@ for (const skin of builtinSkins)
         expect(state.mineRequests).toBe(mineRequests);
         await assertPanels(page, width);
         if (skin.id === 'pixel-island') {
-          const folder = resolve('docs/audits/pet-panel-height');
-          mkdirSync(folder, { recursive: true });
           await page
             .getByRole('heading', { name: '伙伴营地', exact: true })
             .scrollIntoViewIfNeeded();
-          await page.screenshot({ path: resolve(folder, `${mode}-${width}.png`) });
+          await page.screenshot({ path: info.outputPath('pet-panel.png') });
         }
         await bag.getByRole('button', { name: '其他物品', exact: true }).click();
         await expect(
@@ -113,7 +110,7 @@ for (const skin of builtinSkins)
           if (await attributes.evaluate((el) => el.scrollHeight > el.clientHeight))
             await expect(
               attributes.locator('..').locator('[data-orientation="vertical"]'),
-            ).toHaveCSS('opacity', '1');
+            ).toHaveCSS('visibility', 'hidden');
         }
         state.empty = true;
         const beforeHeld = state.heldMineRequests;

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupPet } from './pet-fixture';
-import { assertPetLayout } from './pet-layout';
+import { assertCampBackdrop, assertPetLayout, swipePetContent } from './pet-layout';
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark'])
@@ -36,32 +36,30 @@ for (const skin of builtinSkins)
             .getByRole('complementary', { name: '营地行囊' })
             .getByRole('heading', { name: /^行囊/ }),
         ).toBeVisible();
-        const styles = await camp.evaluate((el) => ({
-          image: getComputedStyle(el, '::before').backgroundImage,
-          opacity: getComputedStyle(el, '::before').opacity,
-          events: getComputedStyle(el, '::before').pointerEvents,
-          base: getComputedStyle(el).backgroundColor,
-        }));
-        expect(styles.image).toContain('home-island.png');
-        expect(styles.opacity).toBe(mode === 'dark' ? '0.32' : '0.56');
-        expect(styles.events).toBe('none');
-        if (mode === 'dark') expect(styles.base).toBe('rgb(25, 26, 28)');
-        else expect(styles.base).not.toMatch(/rgb\(25[0-5], 25[0-5], 25[0-5]\)/);
+        await assertCampBackdrop(page);
+        if (mode === 'dark') await expect(camp).toHaveCSS('background-color', 'rgb(25, 26, 28)');
         expect(
           await page.evaluate(async () => {
             const image = new Image();
-            image.src = '/skins/pixel-island/home-island.png';
+            image.src = '/assets/pet/moyu-shore.webp';
             await image.decode();
             return image.naturalWidth;
           }),
         ).toBeGreaterThan(0);
         await assertPetLayout(page);
-        const viewportHeight = await page
-          .getByRole('region', { name: '主内容滚动区', exact: true })
-          .evaluate((el) => el.clientHeight);
+        const viewport = page.getByRole('region', { name: '主内容滚动区', exact: true });
+        const viewportHeight = await viewport.evaluate((el) => el.clientHeight);
         expect((await camp.boundingBox())!.height).toBeGreaterThanOrEqual(viewportHeight);
         await page.getByRole('heading', { name: '伙伴营地', exact: true }).scrollIntoViewIfNeeded();
         await page.screenshot({ path: info.outputPath('backdrop-ready.png') });
+        if (width <= 760) {
+          // Start above the nested attributes scroller so the gesture targets the page.
+          await swipePetContent(page, viewport, 'center');
+          await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+        } else {
+          await page.setViewportSize({ width: 1920, height: 911 });
+          await assertCampBackdrop(page);
+        }
         await page.getByRole('complementary', { name: '营地行囊' }).scrollIntoViewIfNeeded();
         await page.screenshot({ path: info.outputPath('backdrop-bottom.png') });
         await page.getByRole('button', { name: '喂食 · 5 积分', exact: true }).click();
@@ -69,18 +67,24 @@ for (const skin of builtinSkins)
           'value',
           '90',
         );
-        expect(await camp.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe(
-          styles.opacity,
-        );
+        await assertCampBackdrop(page);
         state.empty = true;
+        state.hold = true;
         await page.reload();
+        await expect.poll(() => state.heldMineRequests).toBeGreaterThan(0);
+        await expect(camp.getByText('正在整理营地资料…').first()).toBeVisible();
+        await assertCampBackdrop(page);
+        state.hold = false;
+        state.release();
         await expect(
           page.getByRole('heading', { name: '营地正等着第一位伙伴', exact: true }),
         ).toBeVisible();
         await assertPetLayout(page);
+        await assertCampBackdrop(page);
         state.fail = true;
         await page.reload();
         await expect(page.getByRole('alert')).toContainText('合成读取失败');
         await assertPetLayout(page);
+        await assertCampBackdrop(page);
       });
     }

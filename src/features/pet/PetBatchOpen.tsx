@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { petBatchPackLimit, type PetCardPlayAction } from '@/domain/pet';
-import { Select } from '@/shared/ui/Select';
+import { CampSelect } from './CampSurface';
 import { ConfirmAction } from './ConfirmAction';
 import styles from './cards/PetCards.module.css';
 
@@ -34,7 +34,7 @@ export function PetBatchOpen({
       {(submitting) => (
         <div className={styles.batchSelector}>
           <span>拆包数量</span>
-          <Select
+          <CampSelect
             label="拆包数量"
             value={quantity >= 2 ? String(quantity) : ''}
             options={options}

@@ -1,7 +1,7 @@
 import { ChevronRight, Star } from 'lucide-react';
 import { petCardGrades, type BattleShowcaseCard } from '@/domain/pet';
 import { CardAtlasImage } from '@/shared/ui/CardAtlasImage';
-import { Dialog } from '@/shared/ui/Dialog';
+import { CampDialog } from './CampSurface';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { ShowcaseCardDetails } from './ShowcaseCardDetails';
 import styles from './CompanionCards.module.css';
@@ -29,7 +29,7 @@ export function CompanionCards({ cards }: { cards: BattleShowcaseCard[] | undefi
 function CompanionCard({ entry }: { entry: BattleShowcaseCard }) {
   const { card } = entry;
   return (
-    <Dialog
+    <CampDialog
       layer="nested"
       title={card.name}
       description={`${petCardGrades[card.grade].name} · ${card.stars} 星`}
@@ -66,6 +66,6 @@ function CompanionCard({ entry }: { entry: BattleShowcaseCard }) {
           <ShowcaseCardDetails entry={entry} />
         </div>
       </ScrollArea>
-    </Dialog>
+    </CampDialog>
   );
 }

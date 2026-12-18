@@ -1,4 +1,14 @@
 :root {
+  --color-pet-shore-sky: #95dff9;
+  --color-pet-shore-sea: #7be5db;
+  --color-pet-shore-panel: #f9fdff;
+  --color-pet-shore-inset: #e1f4fb;
+  --color-pet-shore-line: #87bfd3;
+  --color-pet-shore-ink: #113b56;
+  --color-pet-shore-muted: #41667c;
+  --color-pet-shore-tide: #087da0;
+  --color-pet-shore-foam: #efffff;
+  --color-pet-shore-glow: #39e7fa;
   --color-pet-battle-sky: #c0e7e4;
   --color-pet-battle-haze: #e5efc8;
   --color-pet-battle-ink: #334943;
@@ -50,6 +60,15 @@
   --color-pet-panel: #f2f0fa;
 }
 :root[data-color-mode='dark'] {
+  --color-pet-shore-sky: #102349;
+  --color-pet-shore-sea: #0e475d;
+  --color-pet-shore-panel: #172944;
+  --color-pet-shore-inset: #213d5b;
+  --color-pet-shore-line: #487897;
+  --color-pet-shore-ink: #eefaff;
+  --color-pet-shore-muted: #b1d1e5;
+  --color-pet-shore-tide: #6be4ff;
+  --color-pet-shore-glow: #57fbef;
   --color-pet-battle-sky: #222d43;
   --color-pet-battle-haze: #364650;
   --color-pet-battle-ink: #a0b9ad;

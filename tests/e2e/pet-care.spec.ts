@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupPet } from './pet-fixture';
-import { assertPetLayout } from './pet-layout';
+import { assertCampBackdrop, assertPetLayout } from './pet-layout';
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark'])
@@ -87,15 +87,7 @@ for (const skin of builtinSkins)
         await expect(equipped).toBeVisible();
         expect(state.mineRequests).toBe(requests);
         await expect(page.getByText('已喂食伙伴', { exact: true })).toHaveCount(0);
-        const backdrop = await page
-          .getByRole('region', { name: '伙伴营地', exact: true })
-          .evaluate((el) => {
-            const css = getComputedStyle(el, '::before');
-            return { image: css.backgroundImage, opacity: css.opacity, events: css.pointerEvents };
-          });
-        expect(backdrop.image).toContain('home-island.png');
-        expect(backdrop.opacity).toBe(mode === 'dark' ? '0.32' : '0.56');
-        expect(backdrop.events).toBe('none');
+        await assertCampBackdrop(page);
         state.foodsFail = true;
         await page.getByRole('button', { name: '设置自动喂食', exact: true }).click();
         const dialog = page.getByRole('dialog', { name: '自动喂食', exact: true });

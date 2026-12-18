@@ -6,7 +6,7 @@ test.setTimeout(90_000);
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
-    test(`${skin.id} ${mode}: pet footer stays inside the camp scroll area`, async ({
+    test(`${skin.id} ${mode}: camp omits site footer and visible scrollbars`, async ({
       page,
     }, info) => {
       if (page.viewportSize()!.width > 760)
@@ -31,31 +31,16 @@ for (const skin of builtinSkins)
             page.getByRole('heading', { name: '营地正等着第一位伙伴', exact: true }),
           ).toBeVisible();
         if (phase === 'error') await expect(page.getByRole('alert')).toContainText('合成读取失败');
-        const footer = page.locator('footer[aria-label="网站备案与版权"]:visible');
-        if (mobile) {
-          await expect(footer).toHaveCount(0);
-          await scroll.focus();
-          await scroll.press('End');
-        } else {
-          await expect(footer).toHaveCount(1);
-          const camp = page.getByRole('region', { name: '伙伴营地', exact: true });
-          await expect(camp.locator('footer[aria-label="网站备案与版权"]')).toHaveCount(1);
-          await scroll.focus();
-          await scroll.press('End');
-          await expect(footer).toBeInViewport();
-          const bounds = await footer.boundingBox();
-          const viewport = await scroll.boundingBox();
-          const campBounds = await camp.boundingBox();
-          expect(bounds!.y + bounds!.height).toBeCloseTo(campBounds!.y + campBounds!.height, 0);
-          expect(bounds!.y).toBeGreaterThanOrEqual(viewport!.y);
-          expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(
-            viewport!.y + viewport!.height + 1,
-          );
-          await expect(footer).toHaveCSS('position', 'static');
-          await expect(footer).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-          await footer.getByRole('link').focus();
-          await expect(footer.getByRole('link')).toBeFocused();
-        }
+        await expect(page.locator('footer[aria-label="网站备案与版权"]:visible')).toHaveCount(0);
+        await scroll.focus();
+        await scroll.press('End');
+        await expect(
+          scroll.locator('..').locator('[data-orientation="vertical"]:visible'),
+        ).toHaveCount(0);
+        if (!mobile)
+          expect(
+            await scroll.evaluate((el) => el.scrollHeight - el.clientHeight),
+          ).toBeLessThanOrEqual(1);
         expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,

@@ -3,8 +3,12 @@
   margin: 16px 0 4px;
   list-style: none;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: 14px;
   background: var(--color-surface);
+}
+.row:first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
 }
 .row {
   display: grid;
@@ -19,6 +23,8 @@
   color: var(--color-text);
 }
 .row:last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
   border-bottom: 0;
 }
 .row:has(.actions) {
@@ -51,7 +57,7 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-accent-text);
-  border-radius: 3px;
+  border-radius: 50%;
 }
 .row[data-podium='1'] .rank {
   border-color: var(--color-life-legendary);
@@ -59,17 +65,17 @@
 }
 .portrait {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: var(--rank-avatar-size, 40px);
+  height: var(--rank-avatar-size, 40px);
   position: relative;
 }
 .avatar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  height: 100%;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--rank-avatar-radius, 6px);
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
   overflow: hidden;
@@ -83,15 +89,15 @@
 }
 .pet {
   position: absolute;
-  right: -5px;
-  bottom: -5px;
+  right: var(--rank-pet-right, -5px);
+  bottom: var(--rank-pet-bottom, -5px);
   display: grid;
   place-items: center;
   width: 25px;
   height: 25px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: 50%;
   background: var(--color-surface);
 }
 .identity {

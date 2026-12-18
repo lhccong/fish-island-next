@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { PetPort } from '@/domain/pet';
-import { Select } from '@/shared/ui/Select';
+import { CampSelect } from './CampSurface';
 import { InfiniteScroll } from '@/shared/ui/InfiniteScroll';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { Button } from '@/shared/ui/Button';
@@ -59,9 +59,8 @@ export function FoodSelect({
         </div>
       ) : (
         <>
-          <Select
+          <CampSelect
             label="选择食物"
-            appearance="pixel"
             value={value}
             placeholder="从背包选择食物"
             options={options}

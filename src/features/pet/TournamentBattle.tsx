@@ -40,7 +40,6 @@ export function TournamentBattle({
     <PanelDialog
       title="武道大会战斗"
       description="回放真实结算的战斗，关闭不会撤销挑战。"
-      appearance="pixel"
       onClose={onClose}
       returnFocusRef={returnFocusRef}
     >

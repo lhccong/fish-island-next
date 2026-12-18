@@ -11,7 +11,7 @@
   margin-bottom: 16px;
 }
 .balance {
-  color: var(--color-pixel-ink);
+  color: var(--color-text);
   font-size: 0.8125rem;
 }
 .balance strong {
@@ -31,9 +31,10 @@
 }
 .machine {
   padding: 12px;
-  border: 3px solid var(--color-pixel-border);
-  background: var(--color-pixel-paper-inset);
-  box-shadow: 4px 4px 0 var(--color-pet-shadow);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-pet-shore-inset);
+  box-shadow: var(--shore-shadow);
 }
 .grid,
 .results {
@@ -42,7 +43,7 @@
   gap: 8px;
 }
 .prize {
-  --prize-tone: var(--color-pixel-border);
+  --prize-tone: var(--color-border);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -52,8 +53,8 @@
   min-height: 138px;
   padding: 12px 6px;
   border: 2px solid var(--prize-tone);
-  border-bottom-width: 4px;
-  background: var(--color-pixel-paper);
+  border-radius: 12px;
+  background: var(--color-surface);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -81,13 +82,10 @@
   font-size: 0.75rem;
   color: var(--color-muted);
 }
-.prize img {
-  image-rendering: pixelated;
-}
 .prize > [data-size] {
-  border-radius: 2px;
-  background: var(--color-pixel-paper-inset);
-  border-color: var(--color-pixel-border);
+  border-radius: 10px;
+  background: var(--color-pet-shore-inset);
+  border-color: var(--color-border);
 }
 .actions {
   justify-content: flex-end;
@@ -111,12 +109,13 @@
   display: block;
   width: 100%;
   height: 10px;
-  border: 1px solid var(--color-pixel-border);
-  border-radius: 0;
-  background: var(--color-pixel-paper-inset);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-pet-shore-inset);
 }
 .guarantee progress::-webkit-progress-bar {
-  background: var(--color-pixel-paper-inset);
+  background: var(--color-pet-shore-inset);
 }
 .guarantee progress::-webkit-progress-value {
   background: var(--color-action);
@@ -127,14 +126,15 @@
 .records {
   min-width: 0;
   padding: 12px;
-  border: 2px solid var(--color-pixel-border);
-  background: var(--color-pixel-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
 }
 .records h3,
 .result h3 {
   margin: 0 0 12px;
   padding-bottom: 10px;
-  border-bottom: 2px solid var(--color-pixel-border);
+  border-bottom: 1px solid var(--color-border);
   font-size: 0.875rem;
 }
 .recordsScroll {

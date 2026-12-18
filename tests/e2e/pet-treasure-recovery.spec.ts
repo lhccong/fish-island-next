@@ -11,7 +11,7 @@ test('lost start, page reload, hourly refresh and reduced motion preserve one re
   t.failFinish = true;
   const status = page.getByRole('region', { name: '营地挖宝', exact: true });
   t.loseStart = true;
-  await page.getByRole('button', { name: '溪畔挖宝' }).tap();
+  await page.getByRole('button', { name: '礁石挖宝' }).tap();
   await expect(status.getByRole('alert')).toBeVisible();
   expect(t.used).toBe(1);
   const id = t.active!.id;
@@ -49,7 +49,7 @@ test('theme and mode changes keep active dig, location and requests', async ({ p
   const state = await setupPet(page, 'wechat', 'light');
   state.treasure.failFinish = true;
   const status = page.getByRole('region', { name: '营地挖宝', exact: true });
-  await page.getByRole('button', { name: '空地挖宝' }).click();
+  await page.getByRole('button', { name: '浅滩挖宝' }).click();
   await expect(status.getByRole('progressbar')).toBeVisible();
   const reads = state.treasure.reads;
   const id = state.treasure.active!.id;
@@ -77,7 +77,9 @@ test('theme and mode changes keep active dig, location and requests', async ({ p
   expect(state.treasure.credits).toBe(1);
   await page.keyboard.down('a');
   await expect(actor).toHaveAttribute('data-moving', 'true');
-  await expect.poll(() => actor.evaluate((el) => parseFloat(el.style.left))).toBeLessThan(54);
+  await expect
+    .poll(() => actor.evaluate((el) => parseFloat(el.style.left)))
+    .toBeLessThan(parseFloat(position[0]!));
   await page.keyboard.up('a');
   await expect(actor).toHaveAttribute('data-moving', 'false');
 });
@@ -89,7 +91,7 @@ test('hourly refresh runs at the boundary and ignores changes to the client wall
   const state = await setupPet(page, 'wps', 'dark');
   const t = state.treasure;
   const status = page.getByRole('region', { name: '营地挖宝', exact: true });
-  const button = page.getByRole('button', { name: '小径挖宝' });
+  const button = page.getByRole('button', { name: '沙滩挖宝' });
   await expect(button).toBeEnabled();
   await button.click();
   await expect(status.getByRole('progressbar')).toBeVisible();

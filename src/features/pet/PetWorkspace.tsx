@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { PageFooterOutlet } from '@/shared/ui/PageFooter';
 import { Button } from '@/shared/ui/Button';
 import {
   PawPrint,
+  TreePalm,
   Backpack,
   Palette,
   Swords,
@@ -31,6 +31,7 @@ import { ForgePanel } from './ForgePanel';
 import { SupplyPanel } from './SupplyPanel';
 import { ChallengeEntrances } from './ChallengeEntrances';
 import { PetCardsDialog } from './PetCardsDialog';
+import surface from './CampSurface.module.css';
 import styles from './PetWorkspace.module.css';
 
 const panels = [
@@ -124,10 +125,10 @@ export function PetWorkspace({
   }
   return (
     <section aria-label="伙伴营地" className={styles.scroll}>
-      <div className={styles.workspace}>
+      <div className={`${styles.workspace} ${surface.palette}`}>
         <header className={styles.intro}>
           <h1>
-            <PawPrint size={22} aria-hidden="true" />
+            <TreePalm size={22} aria-hidden="true" />
             伙伴营地
           </h1>
           <nav ref={navigationRef} className={styles.tools} aria-label="伙伴功能">
@@ -183,9 +184,8 @@ export function PetWorkspace({
             />
           </section>
           <div className={styles.adventure}>
-            <CampAdventure pet={pet} service={service} onSettled={onBalanceChanged} />
             <ChallengeEntrances disabled={!pet} onSelect={(mode) => openPanel('challenge', mode)} />
-            <p className={styles.footnote}>营地散步 · 不消耗积分，不产生收益</p>
+            <CampAdventure pet={pet} service={service} onSettled={onBalanceChanged} />
           </div>
           <aside className={styles.inventory} aria-label="营地行囊">
             {pet ? (
@@ -206,7 +206,6 @@ export function PetWorkspace({
           </aside>
         </div>
       </div>
-      <PageFooterOutlet />
       {panel === 'cards' && (
         <PetCardsDialog
           port={cardCollection}
@@ -226,9 +225,11 @@ export function PetWorkspace({
               ? '查看排位，直接挑战更高名次。'
               : selected.description
           }
+          hideDescription={
+            panel === 'challenge' && (challengeMode === 'tournament' || challengeMode === 'tower')
+          }
           onClose={closePanel}
-          appearance="pixel"
-          followVisualViewport={panel === 'shop'}
+          followVisualViewport={panel === 'shop' || panel === 'challenge'}
           returnFocusRef={returnFocusRef}
         >
           {panel === 'care' && <CarePanel service={service} pet={pet} onChange={onChange} />}

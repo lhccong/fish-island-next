@@ -4,7 +4,6 @@ import { Button } from '@/shared/ui/Button';
 import { usePetResource } from './resource';
 import { ResourceView } from './Feedback';
 import { BossSprite } from './BossSprite';
-import { PixelLandscape } from './PixelLandscape';
 import { BossRanks } from './BossRanks';
 import { ChallengerStats } from './ChallengerStats';
 import styles from './PixelBattle.module.css';
@@ -39,7 +38,6 @@ export function BossList({
             {bosses.map((boss) => (
               <article className={styles.bossCard} key={boss.id}>
                 <div className={styles.bossPortrait}>
-                  <PixelLandscape />
                   <BossSprite name={boss.name} />
                 </div>
                 <div className={styles.bossInfo}>

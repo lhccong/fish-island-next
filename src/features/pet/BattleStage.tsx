@@ -1,6 +1,5 @@
 import type { BattlePreview, BattleRound } from '@/domain/pet';
 import { CardAtlasImage } from '@/shared/ui/CardAtlasImage';
-import { PixelLandscape } from './PixelLandscape';
 import { CombatantStatus } from './CombatantStatus';
 import { BattleFighter } from './BattleFighter';
 import styles from './PixelBattle.module.css';
@@ -21,8 +20,7 @@ export function BattleStage({
   duel: boolean;
 }) {
   return (
-    <div className={styles.stage} aria-label="挑战演出">
-      <PixelLandscape tower={tower} />
+    <div className={styles.stage} data-tower={tower || undefined} aria-label="挑战演出">
       <div className={styles.self}>
         <BattleFighter
           fighter={preview.self}

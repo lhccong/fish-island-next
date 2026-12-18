@@ -19,6 +19,7 @@ import { PetSprite } from './PetSprite';
 import { ItemIcon } from './ItemIcon';
 import { EquipmentAffixes } from './EquipmentAffixes';
 import { formatPetStat } from './format-stat';
+import { CampAttributes } from './CampAttributes';
 import styles from './CompanionSummary.module.css';
 
 const slots = [
@@ -43,7 +44,9 @@ export function CompanionSummary({
   headerAction?: ReactNode;
   compact?: boolean;
 }) {
-  const attributes = (
+  const attributes = compact ? (
+    <CampAttributes stats={pet.stats} />
+  ) : (
     <dl className={styles.stats} aria-label="伙伴属性">
       {pet.stats.map(([label, value]) => (
         <div key={label}>
@@ -148,7 +151,12 @@ export function CompanionSummary({
         </div>
       </div>
       {compact ? (
-        <ScrollArea label="伙伴属性" gutter="reserved" className={styles.statsScroll ?? ''}>
+        <ScrollArea
+          label="伙伴属性"
+          gutter="reserved"
+          hideScrollbar
+          className={styles.statsScroll ?? ''}
+        >
           {attributes}
         </ScrollArea>
       ) : (

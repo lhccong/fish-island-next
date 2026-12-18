@@ -57,7 +57,7 @@ for (const skin of builtinSkins)
         const t = state.treasure;
         const scene = page.getByRole('region', { name: '伙伴营地场景', exact: true });
         const status = page.getByRole('region', { name: '营地挖宝', exact: true });
-        const grove = page.getByRole('button', { name: '林间挖宝', exact: true });
+        const grove = page.getByRole('button', { name: '椰林挖宝', exact: true });
         const adventure = scene.locator('..');
         const capture = (name: string) =>
           adventure.screenshot({ path: info.outputPath(`${name}.png`) });

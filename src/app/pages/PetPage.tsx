@@ -5,7 +5,7 @@ import { petCardCollection, petService } from '@/app/config/pet';
 import { useAuth } from '@/features/auth';
 import { PetWorkspace } from '@/features/pet';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
-import styles from './GamesPage.module.css';
+import styles from './PetPage.module.css';
 
 export function PetPage() {
   const { session, refreshUser } = useAuth();
@@ -24,19 +24,13 @@ export function PetPage() {
     <WorkspaceLayout
       sidebarLabel="发现导航"
       mobileHeader="back-only"
+      hideDesktopHeader
       slots={{
         contentScroll: false,
         sidebar: <DiscoveryNavigation />,
-        header: (
-          <>
-            <div className={styles.header}>
-              <h1>伙伴</h1>
-              <span>岛屿生活，有你相伴</span>
-            </div>
-          </>
-        ),
+        header: null,
         content: (
-          <ScrollArea label="主内容滚动区" fillContent>
+          <ScrollArea label="主内容滚动区" fillContent hideScrollbar className={styles.frame ?? ''}>
             <PetWorkspace
               key={session.user.id}
               service={petService}

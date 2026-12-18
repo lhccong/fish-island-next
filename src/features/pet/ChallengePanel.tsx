@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { BattleTarget, Companion, PetPort } from '@/domain/pet';
 import { Button } from '@/shared/ui/Button';
-import { Select } from '@/shared/ui/Select';
+import { CampSelect } from './CampSurface';
 import { usePetResource } from './resource';
 import { ResourceView } from './Feedback';
 import { PetRankRow } from './PetRankRow';
@@ -11,6 +11,7 @@ import { TournamentPanel } from './TournamentPanel';
 import { OtherCompanionPanel } from './OtherCompanionPanel';
 import { BossList } from './BossList';
 import { TowerCard } from './TowerCard';
+import towerStyles from './Tower.module.css';
 import styles from './Panels.module.css';
 
 export function ChallengePanel({
@@ -38,9 +39,8 @@ export function ChallengePanel({
       </>
     );
   return (
-    <>
-      <Select
-        appearance="pixel"
+    <div className={mode === 'tower' ? towerStyles.layout : undefined}>
+      <CampSelect
         label="挑战分类"
         value={mode}
         onValueChange={setMode}
@@ -57,7 +57,7 @@ export function ChallengePanel({
       {mode === 'tournament' && (
         <TournamentPanel service={service} userId={userId} onChange={onChange} />
       )}
-    </>
+    </div>
   );
 }
 function RankList({

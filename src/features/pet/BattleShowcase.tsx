@@ -5,6 +5,7 @@ import { HoverPreview } from '@/shared/ui/HoverPreview';
 import { Popover } from '@/shared/ui/Popover';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { ShowcaseCardDetails } from './ShowcaseCardDetails';
+import surface from './CampSurface.module.css';
 import styles from './BattleShowcase.module.css';
 
 export function BattleShowcase({ owner, cards }: { owner: string; cards: BattleShowcaseCard[] }) {
@@ -48,7 +49,7 @@ function BattleCard({ entry }: { entry: BattleShowcaseCard }) {
           open={open}
           onOpenChange={setOpen}
           label={label}
-          className={styles.popover ?? ''}
+          className={`${styles.popover} ${surface.palette}`}
           trigger={
             <button
               type="button"

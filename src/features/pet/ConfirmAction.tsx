@@ -1,7 +1,7 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/shared/ui/Button';
-import { Dialog } from '@/shared/ui/Dialog';
+import { CampDialog } from './CampSurface';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { usePetOperation } from './resource';
 import { OperationNotice } from './Feedback';
@@ -25,7 +25,7 @@ export function ConfirmAction({
   const [open, setOpen] = useState(false);
   const operation = usePetOperation();
   return (
-    <Dialog
+    <CampDialog
       title={label}
       description={description}
       hideDescription
@@ -66,6 +66,6 @@ export function ConfirmAction({
           {operation.pending ? <LoadingIndicator compact>{'处理中…'}</LoadingIndicator> : '确认'}
         </Button>
       </div>
-    </Dialog>
+    </CampDialog>
   );
 }

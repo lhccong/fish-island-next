@@ -36,7 +36,9 @@ export function PetCardShowcase({
   upgrades,
   bulkUpgrade,
   presetControls,
+  selectClassName = '',
 }: {
+  selectClassName?: string;
   cardIds: readonly PetCardId[];
   owned: PetCardId[];
   showcased: PetCardId[];
@@ -159,6 +161,7 @@ export function PetCardShowcase({
         <div className={styles.collectionFilters} role="group" aria-label="卡片筛选">
           {upgrades && (catalog.packIds.length > 1 || catalog.bonds.length > 0) && (
             <Select
+              className={selectClassName}
               label="卡片系列"
               value={series}
               options={[
@@ -175,7 +178,13 @@ export function PetCardShowcase({
               onValueChange={setSeries}
             />
           )}
-          <Select label="卡片品质" value={grade} options={gradeOptions} onValueChange={setGrade} />
+          <Select
+            className={selectClassName}
+            label="卡片品质"
+            value={grade}
+            options={gradeOptions}
+            onValueChange={setGrade}
+          />
         </div>
         <div className={styles.resultHeading}>
           <h3>我的卡片</h3>

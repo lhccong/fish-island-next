@@ -10,6 +10,7 @@ interface ScrollAreaProps {
   viewportRef?: Ref<HTMLDivElement>;
   fillContent?: boolean;
   persistentScrollbar?: boolean;
+  hideScrollbar?: boolean;
 }
 
 export function ScrollArea({
@@ -20,6 +21,7 @@ export function ScrollArea({
   viewportRef,
   fillContent = false,
   persistentScrollbar = false,
+  hideScrollbar = false,
 }: ScrollAreaProps) {
   return (
     <Primitive.Root
@@ -28,6 +30,7 @@ export function ScrollArea({
       data-gutter={gutter}
       data-fill-content={fillContent}
       data-scrollbar-persistent={persistentScrollbar || undefined}
+      data-scrollbar-hidden={hideScrollbar || undefined}
       className={`${styles.root} ${className}`}
     >
       <Primitive.Viewport

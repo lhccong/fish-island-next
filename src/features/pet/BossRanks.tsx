@@ -26,7 +26,6 @@ export function BossRanks({
       title="首领贡献排行"
       description="按服务端记录展示本次首领挑战的伤害贡献。"
       onClose={onClose}
-      appearance="pixel"
     >
       <ResourceView state={resource.state} reload={resource.reload}>
         {(ranks) => (

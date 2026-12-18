@@ -16,7 +16,7 @@ for (const skin of builtinSkins)
         const ground = page.getByRole('button', { name: /移动伙伴/ });
         const actor = page.getByTestId('camp-actor');
         const before = await actor.getAttribute('style');
-        if (width <= 760) await ground.tap({ position: { x: 180, y: 190 } });
+        if (width <= 760) await ground.tap({ position: { x: 60, y: 165 } });
         else {
           await ground.focus();
           await page.keyboard.down('ArrowRight');
@@ -48,14 +48,24 @@ for (const skin of builtinSkins)
           '自动喂食',
           '锻造台',
           '挑战',
-          '幸运补给',
+          '抽奖转盘',
         ]) {
-          await page.getByRole('button', { name: new RegExp(`^${title}`) }).click();
+          const launcher = page
+            .getByRole('navigation', { name: '伙伴功能' })
+            .getByRole('button', { name: title, exact: true });
+          const color = await launcher.evaluate((el) => getComputedStyle(el).color);
+          if (width <= 760) await launcher.tap();
+          else await launcher.click();
           const dialog = page.getByRole('dialog', { name: title, exact: true });
           await expect(dialog).toBeVisible();
+          await expect(dialog).toHaveCSS('border-radius', '16px');
+          await expect(dialog).toHaveCSS('background-image', /radial-gradient/);
+          await expect(dialog).toHaveCSS('color', color);
+          if (skin.id === 'moyu-island' && width !== 390)
+            await page.screenshot({ path: info.outputPath('dialog-' + title + '.png') });
           await expect(dialog.getByText('正在整理营地资料…')).toHaveCount(0);
           await assertPetLayout(page);
-          const viewport = dialog.locator('[data-radix-scroll-area-viewport]');
+          const viewport = dialog.locator('[data-radix-scroll-area-viewport]').first();
           await viewport.hover();
           if (title === '行囊' && width <= 760) {
             const bounds = (await viewport.boundingBox())!;
@@ -109,6 +119,17 @@ for (const skin of builtinSkins)
             await dialog.getByRole('button', { name: '保存名字', exact: true }).click();
             await expect.poll(() => state.pet.name).toBe('小苔新名字');
           }
+          if (title === '自动喂食' || title === '锻造台' || title === '挑战') {
+            const select = dialog.getByRole('combobox').first();
+            if (width <= 760) await select.tap();
+            else await select.click();
+            const list = page.getByRole('listbox');
+            await expect(list).toHaveCSS('border-radius', '9px');
+            await expect(list).toHaveCSS('color', color);
+            await expect(list).toBeInViewport({ ratio: 0.98 });
+            await page.keyboard.press('Escape');
+            await expect(select).toBeFocused();
+          }
           if (title === '挑战') {
             await dialog.getByRole('combobox', { name: '挑战分类' }).click();
             await page.getByRole('option', { name: '首领挑战', exact: true }).click();
@@ -123,8 +144,11 @@ for (const skin of builtinSkins)
           }
           if (title === '行囊' || title === '挑战')
             await page.screenshot({ path: info.outputPath(`${title}.png`), fullPage: true });
-          await dialog.getByRole('button', { name: '关闭面板', exact: true }).click();
+          if (width <= 760)
+            await dialog.getByRole('button', { name: '关闭面板', exact: true }).tap();
+          else await page.keyboard.press('Escape');
           await expect(dialog).not.toBeVisible();
+          await expect(launcher).toBeFocused();
         }
         const requests = state.mineRequests;
         const position = await actor.getAttribute('style');

@@ -114,7 +114,6 @@ export function OtherCompanionPanel({
         <PanelDialog
           title="宠物切磋"
           description="与这位岛友的伙伴对战，查看战斗回放。"
-          appearance="pixel"
           layer="nested"
           onClose={() => setDuel(null)}
           returnFocusRef={duelButton}

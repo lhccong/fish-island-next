@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { forgeSlots, type PetPort } from '@/domain/pet';
-import { Select } from '@/shared/ui/Select';
+import { CampSelect } from './CampSurface';
 import { Button } from '@/shared/ui/Button';
 import { usePetResource, usePetOperation } from './resource';
 import { ResourceView, OperationNotice } from './Feedback';
@@ -24,7 +24,7 @@ export function ForgePanel({
     <>
       <div className={forgeStyles.selector}>
         <span>选择装备部位</span>
-        <Select label="锻造部位" value={slot} onValueChange={setSlot} options={forgeSlots} />
+        <CampSelect label="锻造部位" value={slot} onValueChange={setSlot} options={forgeSlots} />
       </div>
       <ForgeSlot
         key={slot}
@@ -92,10 +92,7 @@ function ForgeSlot({
                     data-grade={entry.grade ?? 'unknown'}
                     key={entry.number}
                   >
-                    <span>
-                      <ForgeEntryName entry={entry} />
-                      <small>{entry.locked ? '已锁定 · 刷新时保留' : '可刷新'}</small>
-                    </span>
+                    <ForgeEntryName entry={entry} editable />
                     <strong>{formatPetStat(entry.name, entry.value, true)}</strong>
                     <Button
                       variant="secondary"

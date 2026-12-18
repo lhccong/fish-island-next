@@ -1,13 +1,11 @@
-import type { CSSProperties } from 'react';
-import { Leaf, Move, Trees } from 'lucide-react';
+import { Move, Waves } from 'lucide-react';
 import {
   treasureSites,
   type Companion,
   type TreasureSiteId,
   type TreasureState,
 } from '@/domain/pet';
-import { CampLandscape, CampProp } from './CampLandscape';
-import { campProps } from './camp-props';
+import { IslandShore } from './IslandShore';
 import { PetSprite } from './PetSprite';
 import { useCampMovement } from './use-camp-movement';
 import { CampTreasureSites } from './CampTreasureSites';
@@ -34,19 +32,16 @@ export function CampScene({
   return (
     <section ref={scene} className={styles.scene} aria-label="伙伴营地场景">
       <div className={styles.landscape}>
-        <CampLandscape />
+        <IslandShore />
       </div>
       <div className={styles.sceneLabel}>
-        <Trees size={16} aria-hidden="true" />
-        <span>风眠草地</span>
-      </div>
-      <div className={styles.weather} title="微风 · 宜散步" aria-label="微风 · 宜散步">
-        <Leaf size={16} aria-hidden="true" />
+        <Waves size={16} aria-hidden="true" />
+        <span>拾贝海岸</span>
       </div>
       <button
         type="button"
         className={styles.ground}
-        aria-label="移动伙伴：点击草地或使用 WASD、方向键"
+        aria-label="移动伙伴：点击沙滩或使用 WASD、方向键"
         disabled={!pet || digging}
         onClick={(event) => {
           if (event.detail === 0) return;
@@ -57,22 +52,6 @@ export function CampScene({
           );
         }}
       />
-      {campProps.map((prop) => (
-        <div
-          className={styles.prop}
-          key={`${prop.x}:${prop.y}`}
-          style={
-            {
-              left: `${prop.x}%`,
-              top: `${prop.y}%`,
-              zIndex: Math.round(prop.y),
-              '--prop-width': prop.kind === 'tree' ? '15%' : '10%',
-            } as CSSProperties
-          }
-        >
-          <CampProp kind={prop.kind} />
-        </div>
-      ))}
       {pet && (
         <div
           className={styles.actor}

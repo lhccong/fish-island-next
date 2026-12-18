@@ -34,7 +34,7 @@ export function TreasureStatus({
         {data && <span>今日 {data.used}/5 次</span>}
       </div>
       {!enabled ? (
-        <p>领养伙伴后，可在草地上寻找宝藏。</p>
+        <p>领养伙伴后，可在营地寻找宝藏。</p>
       ) : t.pending === 'load' || (!data && !t.error) ? (
         <LoadingIndicator compact>读取挖宝状态…</LoadingIndicator>
       ) : (

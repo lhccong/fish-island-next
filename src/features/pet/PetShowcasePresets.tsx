@@ -7,7 +7,7 @@ import {
   type PetShowcasePresetSlot,
 } from '@/domain/pet';
 import { Button } from '@/shared/ui/Button';
-import { Dialog } from '@/shared/ui/Dialog';
+import { CampDialog } from './CampSurface';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { usePetOperation } from './resource';
@@ -135,7 +135,7 @@ function PresetEditor({
   }
 
   return (
-    <Dialog
+    <CampDialog
       open
       layer="nested"
       title={`${preset ? '编辑' : '保存'}预设 ${slot}`}
@@ -202,6 +202,6 @@ function PresetEditor({
           </Button>
         </div>
       </form>
-    </Dialog>
+    </CampDialog>
   );
 }

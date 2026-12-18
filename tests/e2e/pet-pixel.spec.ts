@@ -118,10 +118,8 @@ for (const skin of builtinSkins)
         expect(spacing.gutter).toBeGreaterThanOrEqual(width > 760 ? 24 : 20);
         expect(spacing.overflow).toBeLessThanOrEqual(1);
         const track = viewport.locator('..').locator('[data-orientation="vertical"]');
-        if (width > 760) {
-          await viewport.hover();
-          await expect(track).toHaveCSS('opacity', '1');
-        } else await expect(track).toHaveCSS('visibility', 'hidden');
+        if (width > 760) await viewport.hover();
+        await expect(track).toHaveCSS('visibility', 'hidden');
         await cells.last().click();
         await expect(bag.getByRole('region', { name: '选中物品详情' })).toContainText(
           '营地装备 36',

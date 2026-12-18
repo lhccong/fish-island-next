@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupPet } from './pet-fixture';
-import { assertPetLayout } from './pet-layout';
+import { assertPetLayout, swipePetContent } from './pet-layout';
 
 test.setTimeout(120_000);
 
@@ -42,9 +42,9 @@ for (const skin of builtinSkins)
                       ? []
                       : Array.from({ length: 24 }, (_, i) => ({
                           userId: i === 0 ? '124' : i === 7 ? '123' : `${200 + i}`,
-                          userName: `合成岛友 ${i + 1}`,
-                          userAvatar: '',
-                          petName: `伙伴 ${i + 1}`,
+                          userName: i === 1 ? '长昵称'.repeat(20) : `合成岛友 ${i + 1}`,
+                          userAvatar: i === 0 ? 'https://camp.test/avatar.svg' : '',
+                          petName: i === 1 ? '伙伴名字'.repeat(20) : `伙伴 ${i + 1}`,
                           petUrl: 'https://camp.test/companion.svg',
                           petLevel: 10,
                           rank: i + 1,
@@ -117,6 +117,42 @@ for (const skin of builtinSkins)
         await board.getByRole('button', { name: '刷新榜单', exact: true }).click();
         await expect(board.getByRole('listitem')).toHaveCount(24);
         const rows = board.getByRole('listitem');
+        const mobile = width <= 760;
+        const [gold, silver, bronze] = await rows.evaluateAll((items) =>
+          items.slice(0, 3).map((item) => item.getBoundingClientRect().toJSON()),
+        );
+        if (mobile) {
+          expect(gold.bottom).toBeLessThanOrEqual(silver.top);
+          expect(silver.bottom).toBeLessThanOrEqual(bronze.top);
+        } else {
+          expect(silver.right).toBeLessThan(gold.left);
+          expect(gold.right).toBeLessThan(bronze.left);
+          expect(gold.top).toBeLessThan(silver.top);
+        }
+        const challenge = rows.first().getByRole('button', { name: '挑战排位', exact: true });
+        await expect(challenge).toHaveCSS('height', mobile ? '44px' : '32px');
+        const scroll = page
+          .getByRole('dialog', { name: '武道大会', exact: true })
+          .locator('[data-radix-scroll-area-viewport]');
+        await scroll.hover();
+        if (mobile) await swipePetContent(page, scroll);
+        else await page.mouse.wheel(0, 260);
+        await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+        const bar = scroll.locator('..').locator('[data-orientation="vertical"]');
+        await expect(bar).toHaveCSS('visibility', mobile ? 'hidden' : 'visible');
+        if (!mobile) await expect(bar).toHaveCSS('opacity', '1');
+        await assertPetLayout(page);
+        const last = rows.last().getByRole('button', { name: /^查看/ });
+        await last.focus();
+        await expect(last).toBeInViewport();
+        await expect(last).toBeFocused();
+        await assertPetLayout(page);
+        await scroll.evaluate((el) => {
+          el.scrollTop = 0;
+        });
+        await challenge.hover();
+        await challenge.focus();
+        await expect(challenge).toBeFocused();
         expect(
           await rows.evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth)),
         ).toBe(true);
@@ -143,7 +179,8 @@ for (const skin of builtinSkins)
           rows.first().getByRole('button', { name: '查看合成岛友 1的伙伴', exact: true }),
         ).toBeFocused();
         if (skin.id === 'wechat') await page.screenshot({ path: info.outputPath('board.png') });
-        await rows.first().getByRole('button', { name: '挑战排位', exact: true }).click();
+        if (mobile) await challenge.tap();
+        else await challenge.click();
         const dialog = battle;
         await expect(dialog.getByLabel('挑战演出', { exact: true })).toBeVisible();
         await dialog.getByRole('button', { name: '跳过演出', exact: true }).click();

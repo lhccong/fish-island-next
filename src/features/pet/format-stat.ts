@@ -1,15 +1,16 @@
-const percentStats = new Set([
+export const ratioLabels = [
   '暴击率',
-  '闪避率',
-  '格挡率',
-  '连击率',
-  '生命汲取',
   '暴击抵抗',
-  '闪避抵抗',
-  '格挡抵抗',
+  '连击率',
   '连击抵抗',
+  '闪避率',
+  '闪避抵抗',
+  '格挡率',
+  '格挡抵抗',
+  '生命汲取',
   '汲取抵抗',
-]);
+] as const;
+const percentStats = new Set<string>(ratioLabels);
 const numeric = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2, useGrouping: false });
 
 export function formatPetNumber(value: number) {

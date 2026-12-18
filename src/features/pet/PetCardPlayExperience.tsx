@@ -12,6 +12,7 @@ import {
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { usePetOperation } from './resource';
 import { PetCardBulkUpgrade } from './PetCardBulkUpgrade';
+import surface from './CampSurface.module.css';
 import { PetCardEncyclopedia } from './cards/PetCardEncyclopedia';
 import { PetCardFeedback } from './cards/PetCardFeedback';
 import { PetCardHistory } from './cards/PetCardHistory';
@@ -205,9 +206,12 @@ export function PetCardPlayExperience({
                   }}
                 />
               )}
-              {activeView === 'encyclopedia' && <PetCardEncyclopedia owned={collected} />}
+              {activeView === 'encyclopedia' && (
+                <PetCardEncyclopedia selectClassName={surface.palette ?? ''} owned={collected} />
+              )}
               {activeView === 'collection' && (
                 <PetCardShowcase
+                  selectClassName={surface.palette ?? ''}
                   cardIds={collected}
                   owned={collected}
                   showcased={showcased}
@@ -216,11 +220,7 @@ export function PetCardPlayExperience({
                     <PetShowcasePresets {...{ presets, showcased, pending, submit, run }} />
                   }
                   bulkUpgrade={
-                    <PetCardBulkUpgrade
-                      collection={state.collection}
-                      pending={pending}
-                      submit={submit}
-                    />
+                    <PetCardBulkUpgrade collection={state.collection} {...{ pending, submit }} />
                   }
                   onReplay={(id) => setSpotlight([id])}
                   onDisplay={(cardId, displayed) =>

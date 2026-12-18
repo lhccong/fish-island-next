@@ -145,7 +145,6 @@ export function LotteryDetail({
               <PanelDialog
                 title="十连抽结果"
                 description={`本次消耗 ${result.cost} 积分`}
-                appearance="pixel"
                 returnFocusRef={resultsFocus}
                 onClose={() => setShowResults(false)}
               >

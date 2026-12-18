@@ -1,10 +1,11 @@
-import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
+import { RefreshCw, Trophy, Users } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import type { BattlePreview, PetPort, PetRank } from '@/domain/pet';
 import { Button } from '@/shared/ui/Button';
+import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { usePetOperation, usePetResource } from './resource';
 import { OperationNotice, ResourceView } from './Feedback';
-import { RankAvatar } from './RankAvatar';
+import { TournamentSeat } from './TournamentSeat';
 import { OtherCompanionPanel } from './OtherCompanionPanel';
 import { TournamentBattle } from './TournamentBattle';
 import styles from './Tournament.module.css';
@@ -78,42 +79,58 @@ export function TournamentPanel({
   }
   return (
     <section className={styles.tournament} aria-label="武道大会">
-      <header className={styles.heading}>
-        <div>
-          <h2>武道大会</h2>
-          <p>与伙伴一起，向上挑战。</p>
-        </div>
-        <Button
-          ref={refreshButton}
-          variant="secondary"
-          disabled={operation.pending || resource.state.status === 'loading'}
-          onClick={resource.reload}
-        >
-          刷新榜单
-        </Button>
-      </header>
-      <p className={styles.rule}>
-        每日最多 10 次挑战，只能挑战更高名次；空位可直接入席。名次与次数以服务端结算为准。
-      </p>
-      {resource.data && resource.state.status === 'loading' && (
-        <LoadingIndicator compact>正在刷新榜单…</LoadingIndicator>
+      {resource.data && (
+        <header className={styles.heading}>
+          <dl className={styles.stats}>
+            <div>
+              <dt>
+                <Trophy size={16} aria-hidden="true" />
+                我的排名
+              </dt>
+              <dd>{resource.data.mine ? `第 ${resource.data.mine} 名` : '尚未上榜'}</dd>
+            </div>
+            <div>
+              <dt>
+                <Users size={16} aria-hidden="true" />
+                今日参赛
+              </dt>
+              <dd>{resource.data.ranks.length} 人</dd>
+            </div>
+          </dl>
+          <p className={styles.rule}>每日最多挑战 10 次，仅限更高名次。空位可直接入席。</p>
+          <Button
+            ref={refreshButton}
+            variant="secondary"
+            disabled={operation.pending || resource.state.status === 'loading'}
+            onClick={resource.reload}
+          >
+            {resource.state.status === 'loading' ? (
+              <LoadingIndicator compact>正在刷新榜单…</LoadingIndicator>
+            ) : (
+              <>
+                <RefreshCw size={14} aria-hidden="true" />
+                刷新榜单
+              </>
+            )}
+          </Button>
+          {(settlement || operation.pending) && (
+            <Button
+              variant="secondary"
+              onClick={(event) => {
+                returnFocus.current = event.currentTarget;
+                setBattleOpen(true);
+              }}
+            >
+              {operation.pending ? '查看进行中的挑战' : '查看战斗结果'}
+            </Button>
+          )}
+        </header>
       )}
       {resource.data && resource.state.status === 'error' && (
         <p role="alert">{resource.state.message}，请刷新榜单重试。</p>
       )}
       {uncertain && <p role="alert">上次挑战结果尚未确认，请刷新榜单后再挑战。</p>}
       <OperationNotice notice={operation.notice?.error ? operation.notice : null} />
-      {(settlement || operation.pending) && (
-        <Button
-          variant="secondary"
-          onClick={(event) => {
-            returnFocus.current = event.currentTarget;
-            setBattleOpen(true);
-          }}
-        >
-          {operation.pending ? '查看进行中的挑战' : '查看战斗结果'}
-        </Button>
-      )}
       <ResourceView
         state={resource.data ? { status: 'ready', data: resource.data } : resource.state}
         reload={resource.reload}
@@ -125,81 +142,38 @@ export function TournamentPanel({
           ].sort((a, b) => a - b);
           return (
             <>
-              <dl className={styles.stats}>
-                <div>
-                  <dt>我的排名</dt>
-                  <dd>{data.mine ? `第 ${data.mine} 名` : '尚未上榜'}</dd>
-                </div>
-                <div>
-                  <dt>今日参赛</dt>
-                  <dd>{data.ranks.length} 人</dd>
-                </div>
-              </dl>
               {!data.ranks.length && <p role="status">今日暂无排位记录。</p>}
               <ol className={styles.list} aria-label="武道大会排名榜">
                 {ranks.map((rank) => {
                   const entry = occupied.get(rank);
                   const mine = entry?.userId === userId || data.mine === rank;
                   return (
-                    <li key={rank} className={styles.row} data-mine={mine}>
-                      <span className={styles.rank}>#{rank}</span>
-                      {entry ? (
-                        <button
-                          type="button"
-                          className={styles.profile}
-                          aria-label={`查看${entry.owner}的伙伴`}
-                          onClick={(event) => {
-                            returnFocus.current = event.currentTarget;
-                            setOther(entry.userId);
-                          }}
-                        >
-                          <RankAvatar
-                            name={entry.owner}
-                            avatar={entry.ownerAvatar}
-                            petUrl={entry.url}
-                            petName={entry.name}
-                          />
-                          <span className={styles.identity}>
-                            <strong>
-                              {entry.owner}
-                              {mine ? '（我）' : ''}
-                            </strong>
-                            <span>
-                              {entry.name} · Lv.{entry.level}
-                            </span>
-                          </span>
-                        </button>
-                      ) : (
-                        <div className={styles.vacant}>
-                          <strong>虚位以待</strong>
-                          <span>带上伙伴，争夺此席</span>
-                        </div>
-                      )}
-                      <Button
-                        variant="secondary"
-                        disabled={
-                          uncertain ||
-                          operation.pending ||
-                          resource.state.status !== 'ready' ||
-                          mine ||
-                          (data.mine !== null && data.mine <= rank)
-                        }
-                        onClick={(event) => {
-                          returnFocus.current = event.currentTarget;
-                          challenge(rank, entry);
-                        }}
-                      >
-                        {operation.pending && pendingRank === rank ? (
-                          <LoadingIndicator compact>正在挑战…</LoadingIndicator>
-                        ) : (
-                          '挑战排位'
-                        )}
-                      </Button>
-                    </li>
+                    <TournamentSeat
+                      key={rank}
+                      rank={rank}
+                      entry={entry}
+                      mine={mine}
+                      pending={operation.pending && pendingRank === rank}
+                      disabled={
+                        uncertain ||
+                        operation.pending ||
+                        resource.state.status !== 'ready' ||
+                        mine ||
+                        (data.mine !== null && data.mine <= rank)
+                      }
+                      onProfile={(trigger, id) => {
+                        returnFocus.current = trigger;
+                        setOther(id);
+                      }}
+                      onChallenge={(trigger) => {
+                        returnFocus.current = trigger;
+                        challenge(rank, entry);
+                      }}
+                    />
                   );
                 })}
               </ol>
-              <p className={styles.rule}>已全部加载 · {data.ranks.length} 位参赛者</p>
+              <p className={styles.end}>已全部加载 · {data.ranks.length} 位参赛者</p>
             </>
           );
         }}

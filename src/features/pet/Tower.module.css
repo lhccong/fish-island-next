@@ -1,0 +1,409 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.layout > [role='combobox'] {
+  max-width: 232px;
+}
+.ranking svg:first-child {
+  color: var(--color-pet-enhance-gold);
+  fill: currentColor;
+  filter: drop-shadow(0 1px 1px var(--color-pet-card-night));
+}
+.content {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.content > [data-loading-indicator] {
+  min-height: min(46dvh, 420px);
+}
+.encounter {
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shore-shadow);
+}
+.scene {
+  --gold: color-mix(in srgb, var(--color-pet-enhance-gold) 60%, var(--color-pet-header-ink));
+  --shade: color-mix(in srgb, var(--color-pet-card-night) 85%, transparent);
+  display: grid;
+  grid-template-columns: 34% 34%;
+  justify-content: space-between;
+  align-items: center;
+  min-height: clamp(240px, 29cqi, 296px);
+  padding-block: 24px;
+  border-radius: calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px) 0 0;
+  background:
+    linear-gradient(
+      90deg,
+      var(--shade),
+      color-mix(in srgb, var(--shade) 80%, transparent) 23%,
+      transparent 43%,
+      transparent 66%,
+      var(--shade)
+    ),
+    var(--color-pet-card-night) url('/assets/pet/trial-tower.webp') center top / cover no-repeat;
+  color: var(--color-pet-card-ink);
+  text-align: center;
+}
+.level,
+.guard {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-shadow: 0 2px 5px var(--color-pet-card-night);
+}
+.crest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+.crest::before,
+.crest::after {
+  content: '';
+  width: 30px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.crest::after {
+  transform: rotate(180deg);
+}
+.level h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 3.2cqi, 2rem);
+  line-height: 1.15;
+}
+.level strong {
+  color: var(--gold);
+  font-size: clamp(3.25rem, 7.2cqi, 4.75rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.record {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.level small {
+  font-size: 0.8125rem;
+  color: var(--color-pet-card-ink-muted);
+}
+.meter {
+  width: min(70%, 180px);
+  height: 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-pet-card-ink) 25%, var(--color-pet-card-night));
+}
+.meter span {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--color-pet-enhance-gold);
+}
+.guard {
+  gap: 0;
+  padding-inline: 6px;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--gold);
+  border: 3px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+  background: radial-gradient(var(--color-pet-card-metal), var(--color-pet-card-night) 72%);
+  box-shadow:
+    0 0 0 7px var(--color-pet-card-night),
+    0 0 26px var(--color-pet-card-metal);
+}
+.seal > span {
+  clip-path: circle(49% at center);
+}
+.guard h3 {
+  position: relative;
+  margin: -6px 0 0;
+  padding: 6px 24px;
+  min-width: 156px;
+  max-width: 100%;
+  color: var(--gold);
+  font-size: 0.9375rem;
+  background: var(--color-pet-card-night);
+  border-block: 1px solid currentColor;
+  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
+}
+.console,
+.actions,
+.stats,
+.stats dt,
+.form,
+.form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.console {
+  padding: 16px 24px;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.875rem;
+}
+.console p,
+.stats,
+.stats dd {
+  margin: 0;
+}
+.actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.stats {
+  flex: 1;
+  gap: 0;
+}
+.stats > div {
+  min-width: 0;
+  padding-inline: 4cqi;
+  border-inline-start: 1px solid var(--color-divider);
+}
+.stats > div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.stats dt {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  gap: 5px;
+}
+.stats svg {
+  color: var(--color-pet-shore-tide);
+}
+.stats > div:first-child svg {
+  color: var(--color-pet-enhance-rose);
+  fill: currentColor;
+}
+.stats > div:last-child svg {
+  color: var(--color-pet-enhance-label-ink);
+  fill: var(--color-pet-enhance-gold);
+  stroke: color-mix(in srgb, var(--color-pet-enhance-gold) 60%, currentColor);
+}
+.stats dd {
+  font-weight: 700;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.stats small {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.details {
+  padding: 20px;
+}
+.details dl {
+  margin: 0;
+  justify-content: space-evenly;
+}
+.route {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.route h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.form {
+  grid-area: 1 / 2;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+}
+.form input {
+  border-radius: var(--radius-control);
+  width: 4.5rem;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
+}
+.form input:hover {
+  border-color: var(--color-muted);
+}
+.track {
+  grid-column: 1 / -1;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  isolation: isolate;
+}
+.track li {
+  flex: 1;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  color: var(--color-muted);
+}
+.track li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  width: 100%;
+  height: 2px;
+  background: var(--color-border);
+  z-index: -1;
+}
+.track li[data-cleared] {
+  color: var(--color-pet-shore-tide);
+}
+.track li[data-cleared]::after {
+  background: currentColor;
+}
+.track button {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-width: 44px;
+  padding: 8px 4px 2px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+}
+.track span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+}
+.track [data-cleared] span {
+  background: var(--color-canvas);
+  border-color: currentColor;
+}
+.track [aria-current] {
+  color: var(--color-text);
+}
+.track [aria-current] span {
+  color: var(--color-pet-enhance-gold);
+  border-color: currentColor;
+  background: var(--color-pet-card-night);
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+.track button:hover span {
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  border-color: var(--color-accent-text);
+}
+.track button:focus-visible,
+.form input:focus-visible {
+  outline: 2px var(--focus-outline-style, solid) var(--color-accent-text);
+  outline-offset: 2px;
+}
+@container (max-width: 660px) {
+  .console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+  }
+  .stats {
+    justify-content: space-around;
+  }
+  .stats > div,
+  .stats > div:first-child {
+    flex: 1;
+    text-align: center;
+    padding-inline: 2px;
+  }
+  .stats dt {
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+  .stats dd {
+    font-size: 1rem;
+  }
+  .scene {
+    grid-template-columns: 42% 38%;
+    min-height: 190px;
+    padding-block: 16px;
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--shade),
+        var(--shade) 29%,
+        transparent 51%,
+        transparent 60%,
+        var(--shade)
+      ),
+      url('/assets/pet/trial-tower.webp');
+  }
+  .level {
+    gap: 8px;
+  }
+  .crest {
+    gap: 4px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.05em;
+  }
+  .crest::before,
+  .crest::after {
+    display: none;
+  }
+  .level h3 {
+    font-size: 1.125rem;
+  }
+  .level strong {
+    font-size: 2.25rem;
+  }
+  .level small,
+  .record,
+  .guard h3 {
+    font-size: 0.75rem;
+  }
+  .seal {
+    zoom: 0.65;
+  }
+  .guard h3 {
+    padding: 5px 9px;
+    min-width: 0;
+  }
+}
+@media (max-width: 760px) {
+  .route {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .form {
+    grid-area: auto;
+    margin-top: 2px;
+    font-size: 0.875rem;
+  }
+  .form input {
+    min-height: 44px;
+    font-size: max(16px, 1rem);
+  }
+}

@@ -16,7 +16,10 @@ async function openRanking(page: Page, kind: string) {
     return page.getByRole('dialog', { name: '首领贡献排行', exact: true });
   }
   if (kind === 'tower') {
-    await challenge.getByRole('button', { name: '爬塔排行', exact: true }).click();
+    const entry = challenge.getByRole('button', { name: '爬塔排行', exact: true });
+    await expect(entry).toHaveAttribute('aria-haspopup', 'dialog');
+    if (page.viewportSize()!.width <= 760) await entry.tap();
+    else await entry.click();
     return page.getByRole('dialog', { name: '爬塔排行', exact: true });
   }
   if (kind === 'tournament') {
@@ -125,6 +128,12 @@ for (const skin of builtinSkins)
           await closeAll(page);
           state.empty = false;
           panel = await openRanking(page, kind);
+          if (kind === 'tower') {
+            const podium = panel.getByRole('list', { name: '爬塔前三名' });
+            await expect(podium.getByRole('listitem')).toHaveCount(3);
+            await expect(podium.getByRole('listitem').first()).toContainText('30 层');
+            await expect(panel.getByText('我的排名 第 20 名 · 11 层')).toBeVisible();
+          }
           await inspectRanking(page, panel);
           if (skin.id === 'wechat')
             await page.screenshot({ path: info.outputPath(`${kind}.png`), fullPage: true });

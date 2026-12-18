@@ -1,14 +1,14 @@
 import type { ReactNode, RefObject } from 'react';
-import { Dialog } from '@/shared/ui/Dialog';
+import { CampDialog } from './CampSurface';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import styles from './Panels.module.css';
 
 export function PanelDialog({
   title,
   description,
+  hideDescription = false,
   onClose,
   children,
-  appearance = 'default',
   layer = 'default',
   followVisualViewport = false,
   loading = false,
@@ -16,16 +16,16 @@ export function PanelDialog({
 }: {
   title: string;
   description: string;
+  hideDescription?: boolean;
   onClose: () => void;
   children: ReactNode;
-  appearance?: 'default' | 'pixel';
   layer?: 'default' | 'nested';
   followVisualViewport?: boolean;
   loading?: boolean;
   returnFocusRef?: RefObject<HTMLElement | null> | undefined;
 }) {
   return (
-    <Dialog
+    <CampDialog
       open
       layer={layer}
       {...(returnFocusRef ? { returnFocusRef } : {})}
@@ -34,15 +34,16 @@ export function PanelDialog({
       }}
       title={title}
       description={description}
+      hideDescription={hideDescription}
       showCloseAction={false}
       dismissLabel="关闭面板"
-      className={`${styles.dialog} ${appearance === 'pixel' ? styles.pixelDialog : ''} ${followVisualViewport ? styles.visualViewport : ''}`}
+      className={`${styles.dialog} ${followVisualViewport ? styles.visualViewport : ''}`}
     >
       <ScrollArea label={`${title}内容`} gutter="reserved" className={styles.scroll ?? ''}>
         <div className={styles.body} data-loading={loading || undefined}>
           {children}
         </div>
       </ScrollArea>
-    </Dialog>
+    </CampDialog>
   );
 }

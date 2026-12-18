@@ -1,6 +1,6 @@
 import { cloneElement, useCallback, useState, type ReactElement } from 'react';
 import { forgeSlots, type PetItem, type PetPort } from '@/domain/pet';
-import { Dialog } from '@/shared/ui/Dialog';
+import { CampDialog } from './CampSurface';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { ResourceView } from './Feedback';
 import { ForgeEntryName } from './ForgeEntryName';
@@ -26,7 +26,7 @@ export function EquipmentAffixes({
   const part = forgeSlots.find((part) => part.slot === (slot === 'wings' ? 'wing' : slot));
   if (!part) return cloneElement(trigger, { disabled: true });
   return (
-    <Dialog
+    <CampDialog
       open={open}
       onOpenChange={setOpen}
       trigger={trigger}
@@ -44,7 +44,7 @@ export function EquipmentAffixes({
           level={item.level}
         />
       )}
-    </Dialog>
+    </CampDialog>
   );
 }
 
@@ -70,8 +70,10 @@ function EquipmentAffixList({
         <ResourceView state={resource.state} reload={resource.reload}>
           {(data) => (
             <>
-              <p className={styles.level}>强化 +{data?.level ?? level}</p>
-              <h3 className={styles.heading}>附加词条</h3>
+              <header className={styles.heading}>
+                <h3>附加词条</h3>
+                <span className={styles.level}>强化 +{data?.level ?? level}</span>
+              </header>
               {data?.entries.length ? (
                 <ul className={`${forgeStyles.entries} ${styles.entries}`}>
                   {data.entries.map((entry) => (
@@ -80,10 +82,7 @@ function EquipmentAffixList({
                       data-grade={entry.grade ?? 'unknown'}
                       key={entry.number}
                     >
-                      <span>
-                        <ForgeEntryName entry={entry} />
-                        {entry.locked && <small>已锁定</small>}
-                      </span>
+                      <ForgeEntryName entry={entry} />
                       <strong>{formatPetStat(entry.name, entry.value, true)}</strong>
                     </li>
                   ))}

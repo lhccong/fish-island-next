@@ -1,0 +1,148 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px 4px;
+  margin: 0;
+  padding: 10px 4px;
+  line-height: 1.3;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.stats > div,
+.stats dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.stats > div {
+  justify-content: space-between;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.stats dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.base {
+  grid-column: span 5;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--stat-color) 10%, var(--color-surface));
+}
+.base[data-tone='attack'] {
+  --stat-color: var(--color-danger);
+}
+.base[data-tone='defense'] {
+  --stat-color: var(--color-life-rare);
+}
+.base[data-tone='health'] {
+  --stat-color: var(--color-pet-battle-hp);
+}
+.base[data-tone='speed'] {
+  --stat-color: var(--color-life-legendary);
+}
+.base svg {
+  color: var(--stat-color);
+}
+.base dd {
+  font-size: 0.9375rem;
+}
+.ratio {
+  --track-color: var(--color-pet-shore-tide);
+  grid-column: var(--column) / span 2;
+  grid-row: 3;
+  flex-direction: column-reverse;
+  color: var(--color-muted);
+  text-align: center;
+}
+.ratio[data-resist='true'] {
+  --track-color: var(--color-life-epic);
+  grid-row: 4;
+}
+.ratio dd {
+  display: grid;
+  place-items: center;
+  width: min(100%, 60px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      closest-side,
+      var(--color-surface) calc(100% - 4px),
+      transparent calc(100% - 3px)
+    ),
+    conic-gradient(
+      var(--track-color) var(--progress),
+      color-mix(in srgb, var(--track-color) 16%, var(--color-surface)) 0
+    );
+  font-size: 0.6875rem;
+  letter-spacing: -0.025em;
+}
+.empty {
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+@container camp-stats (max-height: 265px) {
+  .stats {
+    row-gap: 5px;
+    padding-block: 5px;
+  }
+  .base {
+    padding: 4px 6px;
+  }
+  .stats .ratio {
+    gap: 2px;
+  }
+  .ratio dd {
+    max-width: 54px;
+  }
+}
+@container camp-stats (max-height: 220px) {
+  .stats {
+    row-gap: 3px;
+    padding-block: 4px;
+    font-size: 0.6875rem;
+  }
+  .base {
+    padding-block: 2px;
+  }
+  .base dd {
+    font-size: 0.8125rem;
+  }
+  .ratio dd {
+    max-width: 50px;
+  }
+}
+@container companion-summary (max-width: 315px) {
+  .stats {
+    column-gap: 2px;
+    font-size: 0.6875rem;
+  }
+  .base {
+    padding-inline: 4px;
+  }
+  .stats > div,
+  .stats dt {
+    gap: 2px;
+  }
+}
+@container companion-summary (max-width: 304px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+  .stats > div,
+  .stats .ratio[data-resist] {
+    grid-area: auto;
+  }
+  .stats .ratio {
+    flex-direction: row;
+    justify-content: space-evenly;
+  }
+  .ratio dd {
+    width: 54px;
+  }
+}

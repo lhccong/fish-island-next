@@ -1,9 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export async function swipePetContent(page: Page, viewport: Locator) {
+export async function swipePetContent(
+  page: Page,
+  viewport: Locator,
+  start: 'bottom' | 'center' = 'bottom',
+) {
   const session = await page.context().newCDPSession(page);
   const { x, y, width, height } = (await viewport.boundingBox())!;
-  const touch = { x: x + width / 2, y: y + height - 40 };
+  const touch = { x: x + width / 2, y: y + (start === 'center' ? height / 2 : height - 40) };
   try {
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touch] });
     for (let step = 1; step <= 5; step++) {
@@ -18,6 +22,35 @@ export async function swipePetContent(page: Page, viewport: Locator) {
     await session.detach();
   }
 }
+export async function assertCampBackdrop(page: Page) {
+  const camp = page.getByRole('region', { name: '伙伴营地', exact: true });
+  const frame = await camp.evaluate((el) => {
+    const workspace = el.firstElementChild!;
+    const style = getComputedStyle(workspace);
+    const outer = el.getBoundingClientRect();
+    const inner = workspace.getBoundingClientRect();
+    const bag = el.querySelector('aside')!.getBoundingClientRect();
+    return {
+      canvas: getComputedStyle(el).backgroundImage,
+      gradient: style.backgroundImage,
+      radius: parseFloat(style.borderRadius),
+      margins: [
+        inner.left - outer.left,
+        outer.right - inner.right,
+        inner.top - outer.top,
+        outer.bottom - inner.bottom,
+      ],
+      bottom: inner.bottom - bag.bottom,
+      inset: parseFloat(style.paddingBottom),
+    };
+  });
+  expect(frame.canvas).toBe('none');
+  expect(frame.gradient).toContain('gradient');
+  expect(frame.radius).toBeGreaterThanOrEqual(24);
+  expect(Math.min(...frame.margins)).toBeGreaterThanOrEqual(8);
+  expect(Math.abs(frame.bottom - frame.inset)).toBeLessThanOrEqual(1);
+}
+
 export async function assertPetLayout(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const dialog = page.getByRole('dialog').last();
