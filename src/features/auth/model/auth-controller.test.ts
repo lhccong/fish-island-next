@@ -1,9 +1,7 @@
 import { expect, it, vi } from 'vitest';
-import { AuthError, type AuthPort, type SessionToken, type SessionVault } from '@/domain/auth';
-import { createAuthController } from './auth-controller';
+import { AuthError } from '@/domain/auth';
+import { setup, user, token } from './auth-controller.fixture';
 
-const user = { id: '123', name: '测试用户', avatarUrl: null, role: 'user' };
-const token = { name: 'test-session', value: 'synthetic-test-value' };
 const profileUpdate = {
   name: '新岛友',
   avatarUrl: 'https://example.com/new.png',
@@ -141,41 +139,6 @@ it('synchronizes independent email and title operations without replacing the se
   await controller.logout();
   expect(controller.store.getState().emailCodeRetryAt).toBe(0);
 });
-function setup(initial: SessionToken | null = token) {
-  let cached = initial;
-  const vault: SessionVault = {
-    read: () => cached,
-    write: vi.fn((value) => {
-      cached = value;
-    }),
-    clear: vi.fn(() => {
-      cached = null;
-    }),
-    subscribe: () => () => {},
-  };
-  const service: AuthPort = {
-    birthday: vi.fn().mockResolvedValue(null),
-    registerBirthday: vi.fn(),
-    invitation: vi.fn().mockResolvedValue('89ABCDEF01234567'),
-    register: vi.fn().mockResolvedValue(undefined),
-    sendRegistrationCode: vi.fn().mockResolvedValue(undefined),
-    avatarFrames: vi.fn().mockResolvedValue({ items: [], total: 0 }),
-    exchangeAvatarFrame: vi.fn().mockResolvedValue(undefined),
-    setAvatarFrame: vi.fn().mockResolvedValue(undefined),
-    titles: vi.fn().mockResolvedValue([]),
-    membership: vi.fn().mockResolvedValue(null),
-    sendEmailCode: vi.fn().mockResolvedValue(undefined),
-    bindEmail: vi.fn().mockResolvedValue(undefined),
-    setTitle: vi.fn().mockResolvedValue(undefined),
-    login: vi.fn().mockResolvedValue({ user, token }),
-    current: vi.fn().mockResolvedValue(user),
-    logout: vi.fn().mockResolvedValue(undefined),
-    updateProfile: vi.fn().mockResolvedValue(undefined),
-    uploadProfileImage: vi.fn().mockResolvedValue('https://example.com/avatar.png'),
-  };
-  return { controller: createAuthController(service, vault), vault, service };
-}
-
 it('updates the session in place, reads back canonical profile and blocks duplicate saves', async () => {
   const { controller, service } = setup();
   await controller.restore();
@@ -252,9 +215,13 @@ it('keeps existing profile on rejection and clears an expired session', async ()
   await expect(controller.updateProfile(profileUpdate)).rejects.toThrow('本月已修改');
   expect(controller.store.getState().session).toEqual({ status: 'authenticated', user });
   vi.mocked(service.updateProfile).mockRejectedValueOnce(new AuthError('unauthorized', '过期'));
-  vi.mocked(service.current).mockRejectedValueOnce(new AuthError('unauthorized', '过期'));
   await expect(controller.updateProfile(profileUpdate)).rejects.toThrow('过期');
-  expect(controller.store.getState().session.status).toBe('anonymous');
+  expect(service.current).toHaveBeenCalledTimes(1);
+  expect(controller.store.getState()).toMatchObject({
+    session: { status: 'anonymous', expired: true },
+    notice: null,
+    pending: null,
+  });
 });
 
 it('deduplicates initialization and restores the user', async () => {
@@ -273,7 +240,43 @@ it('retains credentials on network failure but clears an expired session', async
   vi.mocked(service.current).mockRejectedValueOnce(new AuthError('unauthorized', '过期'));
   await controller.restore();
   expect(vault.clear).toHaveBeenCalledTimes(1);
+  expect(controller.store.getState().session).toEqual({ status: 'anonymous', expired: true });
+  controller.acknowledgeExpiry();
   expect(controller.store.getState().session).toEqual({ status: 'anonymous' });
+});
+
+it('clears account-only state on expiry without reviving a stale profile', async () => {
+  const { controller, service, vault } = setup();
+  await controller.restore();
+  const signal = new AbortController().signal;
+  await controller.sendEmailCode('synthetic@example.com', signal);
+  await controller.loadInvitation();
+  controller.notify('资料已保存');
+  vi.mocked(service.current).mockRejectedValueOnce(new AuthError('unauthorized', '过期'));
+  await expect(controller.refreshUser(signal)).rejects.toThrow('过期');
+  expect(vault.read()).toBeNull();
+  expect(controller.invitationStore.getState()).toEqual({ kind: 'idle' });
+  expect(controller.store.getState()).toEqual({
+    session: { status: 'anonymous', expired: true },
+    notice: null,
+    pending: null,
+    emailCodeRetryAt: 0,
+    emailCodeTarget: '',
+  });
+  await expect(controller.refreshUser(signal)).rejects.toThrow('请先登录');
+});
+
+it('does not clear a newer credential written by another tab during recovery', async () => {
+  const { controller, service, vault } = setup();
+  const nextToken = { ...token, value: crypto.randomUUID() };
+  vi.mocked(service.current).mockImplementationOnce(async () => {
+    vault.write(nextToken, true);
+    throw new AuthError('unauthorized', '过期');
+  });
+  await controller.restore();
+  await vi.waitFor(() => expect(controller.store.getState().session.status).toBe('authenticated'));
+  expect(vault.clear).not.toHaveBeenCalled();
+  expect(service.current).toHaveBeenLastCalledWith(nextToken, expect.any(AbortSignal));
 });
 
 it('does not let a delayed restore overwrite logout', async () => {

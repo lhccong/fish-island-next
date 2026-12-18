@@ -102,7 +102,7 @@ test('SSO returns after login, expands permissions, retries and redirects once',
   await noOverflow(page);
   await page.screenshot({ path: testInfo.outputPath('sso-ready.png'), fullPage: true });
   await page.getByRole('button', { name: '允许', exact: true }).click();
-  await expect(page.getByRole('button', { name: '正在授权…' })).toBeDisabled();
+  await expect(page.getByRole('button').filter({ hasText: '正在授权…' })).toBeDisabled();
   await expect(page.getByRole('alert')).toHaveText('授权请求失败');
   await noOverflow(page);
   expect(state.calls).toBe(1);
@@ -144,6 +144,8 @@ test('SSO handles missing parameters and expired authorization', async ({ page }
   state.authorization = 'expired';
   state.expired = true;
   await page.getByRole('button', { name: '允许', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: '摸鱼岛', exact: true })).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
   expect(state.calls).toBe(1);
 });

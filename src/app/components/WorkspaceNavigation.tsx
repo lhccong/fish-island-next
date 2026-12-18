@@ -10,12 +10,14 @@ import {
   Info,
   Trophy,
   Flame,
+  Wrench,
 } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ThemePicker, useWebsiteSettingsStore } from '@/features/appearance';
 import type { ShellId, WorkspaceNavigationLayout } from '@/shells/contracts';
+import { defaultToolPath, findTool } from '@/app/config/tools';
 import { WpsChrome } from './WpsChrome';
 import { WpsOfficeTools } from './WpsOfficeTools';
 import styles from './WorkspaceNavigation.module.css';
@@ -126,10 +128,20 @@ export function WorkspaceNavigation({
         </div>
       )}
       {expanded && (
-        <NavLink to="/rank/reward" className={`${styles.item} ${styles.desktopEntry}`}>
-          <Info size={16} aria-hidden="true" />
-          <span>关于</span>
-        </NavLink>
+        <>
+          <NavLink to="/rank/reward" className={`${styles.item} ${styles.desktopEntry}`}>
+            <Info size={16} aria-hidden="true" />
+            <span>关于</span>
+          </NavLink>
+          <Link
+            to={defaultToolPath}
+            className={`${styles.item} ${styles.desktopEntry}`}
+            aria-current={findTool(location.pathname) ? 'page' : undefined}
+          >
+            <Wrench size={16} aria-hidden="true" />
+            <span>工具</span>
+          </Link>
+        </>
       )}
       {layout === 'side' && <AdminEntry placement="rail" />}
       {!headerActions && signIn}

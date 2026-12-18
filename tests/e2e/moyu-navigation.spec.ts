@@ -15,7 +15,10 @@ for (const mode of ['light', 'dark'])
     const nav = page.getByRole('navigation', { name: '主要功能', exact: true });
     await expect(nav.getByRole('link', { name: '玩法', exact: true })).toHaveCount(0);
     if (!mobile) {
-      await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveCount(0);
+      await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveAttribute(
+        'href',
+        '/utils/json',
+      );
       await nav.getByRole('link', { name: '关于', exact: true }).click();
       await expect(page).toHaveURL(/\/rank\/reward$/);
     } else await page.goto('/rank/reward');
@@ -204,6 +207,10 @@ test('classic side menu keeps its position across theme and mode changes', async
     await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await about.focus();
     await expect(about).toBeInViewport();
+    await page.keyboard.press('Tab');
+    const tools = nav.getByRole('link', { name: '工具', exact: true });
+    await expect(tools).toBeFocused();
+    await expect(tools).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Tab');
     const admin = nav.getByRole('link', { name: '管理页', exact: true });
     await expect(admin).toBeFocused();

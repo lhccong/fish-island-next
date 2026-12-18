@@ -14,7 +14,7 @@ import { createInvitationController } from './invitation-controller';
 
 type Session =
   | { status: 'checking' }
-  | { status: 'anonymous' }
+  | { status: 'anonymous'; expired?: true }
   | { status: 'authenticated'; user: AuthUser }
   | { status: 'error'; message: string };
 interface AuthState {
@@ -40,6 +40,33 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
   let request: AbortController | null = null;
   let restoreTask: Promise<void> | null = null;
 
+  function expire(token: SessionToken) {
+    let notice = null;
+    try {
+      const saved = vault.read();
+      if (saved && (saved.name !== token.name || saved.value !== token.value)) {
+        // 另一标签页已换账号，旧响应不能清掉新凭证。
+        void restore(true);
+        return;
+      }
+      if (saved) vault.clear();
+    } catch {
+      notice = '无法清除过期登录信息，请检查浏览器存储权限';
+    }
+    ++epoch;
+    request?.abort();
+    restoreTask = null;
+    invitation.reset();
+    credential = null;
+    store.setState({
+      session: { status: 'anonymous', expired: true },
+      pending: null,
+      emailCodeRetryAt: 0,
+      emailCodeTarget: '',
+      notice,
+    });
+  }
+
   function restore(force = false): Promise<void> {
     if (restoreTask && !force) return restoreTask;
     const version = ++epoch;
@@ -50,8 +77,9 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
     store.setState({ session: { status: 'checking' }, pending: null });
     const task = Promise.resolve().then(async () => {
       if (version !== epoch) return;
+      let token: SessionToken | null = null;
       try {
-        const token = vault.read();
+        token = vault.read();
         if (!token) {
           credential = null;
           if (version === epoch) store.setState({ session: { status: 'anonymous' } });
@@ -63,17 +91,8 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
         store.setState({ session: { status: 'authenticated', user } });
       } catch (error) {
         if (version !== epoch) return;
-        if (error instanceof AuthError && error.kind === 'unauthorized') {
-          credential = null;
-          try {
-            vault.clear();
-            store.setState({ session: { status: 'anonymous' } });
-          } catch {
-            store.setState({
-              session: { status: 'error', message: '无法清除过期登录信息，请检查浏览器存储权限' },
-            });
-          }
-        } else
+        if (token && error instanceof AuthError && error.kind === 'unauthorized') expire(token);
+        else
           store.setState({
             session: {
               status: 'error',
@@ -181,10 +200,7 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
       return version === epoch;
     } catch (error) {
       if (version !== epoch) return false;
-      if (error instanceof AuthError && error.kind === 'unauthorized') {
-        store.setState({ notice: error.message });
-        await restore(true);
-      }
+      if (error instanceof AuthError && error.kind === 'unauthorized') expire(credential);
       throw error;
     } finally {
       if (version === epoch) store.setState({ pending: null });
@@ -203,38 +219,26 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
   }
 
   async function withCredential<T>(action: (token: SessionToken) => Promise<T>): Promise<T> {
-    if (!credential) throw new AuthError('unauthorized', '请先登录');
+    const token = credential;
+    if (!token) throw new AuthError('unauthorized', '请先登录');
     const version = epoch;
     try {
-      const result = await action(credential);
+      const result = await action(token);
       if (version !== epoch) throw new AuthError('unauthorized', '账号已改变，请重新打开资料');
       return result;
     } catch (error) {
-      if (version === epoch && error instanceof AuthError && error.kind === 'unauthorized') {
-        store.setState({ notice: error.message });
-        await restore(true);
-      }
-      throw error;
-    }
-  }
-
-  async function uploadProfileImage(file: File, signal: AbortSignal): Promise<string> {
-    if (!credential) throw new AuthError('unauthorized', '请先登录');
-    const version = epoch;
-    try {
-      const url = await service.uploadProfileImage(file, credential, signal);
-      if (version !== epoch) throw new AuthError('unauthorized', '账号已改变，请重新打开资料');
-      return url;
-    } catch (error) {
-      if (version === epoch && error instanceof AuthError && error.kind === 'unauthorized') {
-        store.setState({ notice: error.message });
-        await restore(true);
-      }
+      if (version === epoch && error instanceof AuthError && error.kind === 'unauthorized')
+        expire(token);
       throw error;
     }
   }
 
   return {
+    acknowledgeExpiry() {
+      const { session } = store.getState();
+      if (session.status === 'anonymous' && session.expired)
+        store.setState({ session: { status: 'anonymous' } });
+    },
     register: service.register,
     birthday: (signal: AbortSignal) => withCredential((token) => service.birthday(token, signal)),
     registerBirthday: (birthday: Birthday, signal: AbortSignal) =>
@@ -282,7 +286,8 @@ export function createAuthController(service: AuthPort, vault: SessionVault) {
     setTitle: (titleId: string) =>
       mutateProfile((token, signal) => service.setTitle(titleId, token, signal), { titleId }),
     updateProfile,
-    uploadProfileImage,
+    uploadProfileImage: (file: File, signal: AbortSignal) =>
+      withCredential((token) => service.uploadProfileImage(file, token, signal)),
     notify: (notice: string | null) => store.setState({ notice }),
     store,
     restore,

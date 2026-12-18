@@ -52,6 +52,13 @@ for (const skin of builtinSkins) {
       const tab = page.getByRole('tab', { name: '待办', exact: true });
       await activate(tab);
       await expect(page).toHaveURL('/utils/todo');
+      if (!mobile && (skin.id === 'moyu-island' || skin.id === 'whale-bay')) {
+        const nav = page.getByRole('navigation', { name: '主要功能' });
+        await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      }
       await expect(tab).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);

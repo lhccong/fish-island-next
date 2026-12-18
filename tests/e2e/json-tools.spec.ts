@@ -38,12 +38,14 @@ for (const skin of builtinSkins) {
         await route.continue();
       });
 
-      await page.goto(mobile ? '/' : '/discover');
+      const direct = !mobile && (skin.id === 'moyu-island' || skin.id === 'whale-bay');
+      await page.goto(mobile || direct ? '/' : '/discover');
       const nav = page.getByRole('navigation', { name: '主要功能' });
       await expect(nav).toBeVisible();
-      await expect(nav.getByRole('link', { name: '工具', exact: true })).toHaveCount(0);
+      const shortcut = nav.getByRole('link', { name: '工具', exact: true });
+      await expect(shortcut).toHaveCount(direct ? 1 : 0);
       if (mobile) await activate(nav.getByRole('link', { name: '发现', exact: true }));
-      const menu = page.getByRole('navigation', { name: '发现菜单' });
+      const menu = direct ? nav : page.getByRole('navigation', { name: '发现菜单' });
       const tools = menu.getByRole('link', { name: '工具', exact: true });
       await expect(tools).toHaveAttribute('href', '/utils/json');
       if (mobile) expect((await tools.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -60,6 +62,7 @@ for (const skin of builtinSkins) {
         release();
       }
       await expect(page).toHaveURL('/utils/json');
+      if (direct) await expect(shortcut).toHaveAttribute('aria-current', 'page');
       const todoTab = tablist.getByRole('tab', { name: '待办', exact: true });
       await expect(todoTab).toBeVisible();
       await expect(jsonTab).toHaveAttribute('aria-selected', 'true');

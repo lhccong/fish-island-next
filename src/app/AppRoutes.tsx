@@ -1,6 +1,8 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, type Location } from 'react-router';
+import { useStore } from 'zustand';
+import { authController } from '@/app/config/auth';
 import { ChatPageHost } from '@/app/components/ChatPageHost';
 import { HotBoardPage } from '@/app/pages/HotBoardPage';
 import { RequireAuth } from '@/app/components/RequireAuth';
@@ -83,6 +85,16 @@ const InitializationPage = lazy(() =>
 export function AppRoutes() {
   const [readerEnabled, setReaderEnabled] = useState(false);
   const location = useLocation();
+  const expired = useStore(
+    authController.store,
+    ({ session }) => session.status === 'anonymous' && session.expired,
+  );
+  const atHome = location.pathname === '/' && !location.search && !location.hash;
+  useEffect(() => {
+    if (expired && atHome) authController.acknowledgeExpiry();
+  }, [expired, atHome]);
+  if (expired && !atHome) return <Navigate replace to="/" />;
+
   const isLogin = location.pathname === '/user/login';
   const state = location.state as { backgroundLocation?: Location } | null;
   const background = state?.backgroundLocation;

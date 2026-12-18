@@ -157,12 +157,13 @@ test('image upload, preview, image comment, reward and follow', async ({ page },
   await noOverflow(page);
 });
 
-test('expired session clears the feed and requests login', async ({ page }) => {
+test('expired session clears the feed and returns home as a guest', async ({ page }) => {
   const state = await setup(page);
   await expect(page.getByText(post.content, { exact: true })).toBeVisible();
   state.expired = true;
   await page.getByRole('button', { name: '刷新动态' }).click();
-  await expect(page).toHaveURL(/user\/login/);
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText(post.content, { exact: true })).toHaveCount(0);
 });
