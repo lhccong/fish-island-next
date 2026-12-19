@@ -61,7 +61,45 @@ export interface Draft {
   media: Media[];
   music?: CircleSong;
 }
-export type MomentAction = 'delete' | 'top' | 'reward' | 'lottery/start';
+export type MomentAction = 'delete' | 'top' | 'reward' | 'lottery';
+export interface LotteryConditions {
+  following: boolean;
+  minSponsorAmount: string | null;
+  minLevel: number | null;
+}
+export interface LotteryPool {
+  poolId: string;
+  count: number;
+}
+export interface LotteryParticipant {
+  number: number;
+  name: string;
+  avatar: string;
+}
+
+export interface LotteryResult {
+  participants: LotteryParticipant[];
+  winners: LotteryParticipant[];
+  publishedComments: number;
+}
+export const maxLotteryLevel = 14;
+export const defaultSponsorAmount = '9.9';
+export function lotteryAmountError(amount: string | null) {
+  if (amount === null) return '';
+  if (!/^\d{1,13}(?:\.\d{1,2})?$/.test(amount) || !/[1-9]/.test(amount))
+    return '赞助金额须大于 0，整数最多 13 位，小数最多 2 位';
+  return '';
+}
+export function parseLotteryNumbers(value: string, count: number) {
+  const parts = value.trim().split(/[\s,，、]+/u);
+  if (!value.trim()) return { numbers: [], error: '' };
+  if (parts.length > 100) return { numbers: [], error: '一次最多输入 100 个号码' };
+  const numbers = parts.map(Number);
+  if (parts.some((part) => !/^\d+$/.test(part)) || numbers.some((n) => n < 1 || n > count))
+    return { numbers: [], error: `请输入 1 到 ${count} 之间的整数` };
+  if (new Set(numbers).size !== numbers.length) return { numbers: [], error: '中奖号码不能重复' };
+  return { numbers, error: '' };
+}
 export interface CircleReminder {
   id: string;
   senderId: string;
@@ -87,7 +125,24 @@ export interface FishCirclePort {
   list(page: number, userId: string, signal: AbortSignal): Promise<Page<Moment>>;
   save(draft: Draft, original: Moment | null, signal: AbortSignal): Promise<boolean>;
   like(id: string, signal: AbortSignal): Promise<boolean>;
-  action(action: MomentAction, id: string, value: number, signal: AbortSignal): Promise<string>;
+  isPermanentVip(signal: AbortSignal): Promise<boolean>;
+  prepareLottery(
+    id: string,
+    conditions: LotteryConditions,
+    signal: AbortSignal,
+  ): Promise<LotteryPool | null>;
+  drawLottery(
+    id: string,
+    pool: LotteryPool,
+    numbers: number[],
+    signal: AbortSignal,
+  ): Promise<LotteryResult>;
+  action(
+    action: Exclude<MomentAction, 'lottery'>,
+    id: string,
+    value: number,
+    signal: AbortSignal,
+  ): Promise<string>;
   comments(id: string, page: number, signal: AbortSignal): Promise<Page<Comment>>;
   setCommentLiked(id: string, liked: boolean, signal: AbortSignal): Promise<boolean>;
   comment(

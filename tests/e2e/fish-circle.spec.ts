@@ -76,8 +76,11 @@ test('publish, like, comment, edit, lottery, top and delete on touch and desktop
   await expect(page.getByRole('article').getByText('合成编辑内容', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '更多动态操作' }).click();
   await page.getByRole('menuitem', { name: '发起抽奖', exact: true }).click();
-  await dialog.getByRole('button', { name: '确认' }).click();
-  await expect(dialog.getByRole('status')).toContainText('合成中奖岛友');
+  await dialog.getByRole('button', { name: '生成编号' }).click();
+  await dialog.getByRole('textbox', { name: '中奖号码' }).fill('3');
+  await dialog.getByRole('button', { name: '开奖（1 人）' }).click();
+  await dialog.getByRole('button', { name: '跳过动画' }).click();
+  await expect(dialog.getByRole('list', { name: '中奖岛友' })).toContainText('合成岛友3');
   await dialog.getByRole('button', { name: '完成' }).click();
   await page.getByRole('button', { name: '更多动态操作' }).click();
   await page.getByRole('menuitem', { name: '置顶动态', exact: true }).click();

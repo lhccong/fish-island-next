@@ -142,21 +142,73 @@ export function createFishCircleClient(
           ? { id: momentId }
           : {
               momentId,
-              ...(action === 'top'
-                ? { top: value === 1 }
-                : action === 'reward'
-                  ? { points: value }
-                  : { winnerCount: value }),
+              ...(action === 'top' ? { top: value === 1 } : { points: value }),
             },
         signal,
       );
-      if (action !== 'lottery/start') {
-        confirmed(result);
-        return '操作成功';
-      }
-      const winners = record(result).winners;
-      if (!Array.isArray(winners)) throw new CircleError('抽奖结果格式异常');
-      return `中奖岛友：${winners.map((w: unknown) => text(record(w).userName)).join('、') || '无'}`;
+      confirmed(result);
+      return '操作成功';
+    },
+    async isPermanentVip(signal) {
+      const result = await request('user/vip/check/permanent', null, signal);
+      if (typeof result !== 'boolean') throw new CircleError('会员状态查询失败');
+      return result;
+    },
+    async prepareLottery(momentId, { minSponsorAmount, ...conditions }, signal) {
+      const { poolId, count } = record(
+        await request(
+          'moments/lottery/prepare',
+          {
+            momentId,
+            ...conditions,
+            sponsor: minSponsorAmount !== null,
+            minSponsorAmount: minSponsorAmount ?? undefined,
+          },
+          signal,
+        ),
+      );
+      if (count === 0) return null;
+      if (
+        typeof count !== 'number' ||
+        !Number.isSafeInteger(count) ||
+        count < 1 ||
+        typeof poolId !== 'string' ||
+        !poolId.trim()
+      )
+        throw new CircleError('编号生成失败，请重试');
+      return { poolId, count };
+    },
+    async drawLottery(momentId, pool, numbers, signal) {
+      const { winners, participants, publishedComments } = record(
+        await request('moments/lottery/start', { momentId, poolId: pool.poolId, numbers }, signal),
+      );
+      const invalid = new CircleError('抽奖结果异常，请查看评论区');
+      if (!Array.isArray(winners) || !winners.length || winners.length !== numbers.length)
+        throw invalid;
+      if (
+        typeof publishedComments !== 'number' ||
+        !Number.isInteger(publishedComments) ||
+        publishedComments < 1 ||
+        publishedComments > winners.length
+      )
+        throw invalid;
+      if (!Array.isArray(participants) || participants.length !== pool.count) throw invalid;
+      const roster = participants.map((value: unknown, index) => {
+        const { number, userName, userAvatar } = record(value);
+        if (number !== index + 1 || typeof number !== 'number') throw invalid;
+        return { number, name: text(userName).trim() || '已注销岛友', avatar: safeUrl(userAvatar) };
+      });
+      return {
+        participants: roster,
+        publishedComments,
+        winners: winners.map((value: unknown, index) => {
+          const { number, userName } = record(value);
+          if (typeof number !== 'number' || number !== numbers[index]) throw invalid;
+          const participant = roster[number - 1];
+          if (!participant || participant.name !== text(userName).trim()) throw invalid;
+          return participant;
+        }),
+      };
     },
     async comments(momentId, current, signal) {
       return page(

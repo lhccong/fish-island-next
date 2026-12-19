@@ -29,3 +29,13 @@ export function applyCommentLikes(
       )
     : comments;
 }
+
+export function collectReplies(comment: Comment): Comment[] {
+  const replies: Comment[] = [];
+  const pending = comment.children.slice().reverse();
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    replies.push(next);
+    for (const child of next.children.slice().reverse()) pending.push(child);
+  }
+  return replies;
+}

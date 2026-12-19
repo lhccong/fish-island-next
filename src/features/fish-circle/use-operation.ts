@@ -26,5 +26,5 @@ export function useOperation() {
       if (active.current === controller) active.current = null;
     }
   }
-  return { run, pending, error };
+  return { run, pending, error, clearError: () => setError('') };
 }

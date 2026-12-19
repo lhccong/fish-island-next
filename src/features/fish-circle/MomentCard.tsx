@@ -6,6 +6,7 @@ import { MediaGrid } from './MediaGrid';
 import { Comments } from './Comments';
 import type { CommentTarget } from './comment-target';
 import { MomentEditor } from './MomentEditor';
+import { MomentLotteryDialog } from './MomentLotteryDialog';
 import { MomentActionDialog } from './MomentActionDialog';
 import { useOperation } from './use-operation';
 import { MomentMenu } from './MomentMenu';
@@ -55,6 +56,11 @@ export function MomentCard({
     variant === 'island' && onCommentDelta
       ? (override?.comments ?? moment.comments)
       : localCommentCount;
+  const [lotteryRevision, setLotteryRevision] = useState(0);
+  function updateCommentCount(delta: number) {
+    setCommentCount((n) => Math.max(0, n + delta));
+    onCommentDelta?.(delta);
+  }
   const [comments, setComments] = useState(false);
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<MomentAction | null>(null);
@@ -196,7 +202,7 @@ export function MomentCard({
       </div>
       {(variant === 'detail' ||
         comments ||
-        (variant !== 'island' && moment.comments > 0) ||
+        (variant !== 'island' && commentCount > 0) ||
         commentTarget) && (
         <div className={styles.commentsPane}>
           <Comments
@@ -208,10 +214,8 @@ export function MomentCard({
             userId={user.id}
             canManage={owner || admin}
             admin={admin}
-            onCountChange={(delta) => {
-              setCommentCount((n) => Math.max(0, n + delta));
-              onCommentDelta?.(delta);
-            }}
+            lotteryRevision={lotteryRevision}
+            onCountChange={updateCommentCount}
           />
         </div>
       )}
@@ -227,7 +231,23 @@ export function MomentCard({
           }}
         />
       )}
-      {action && (
+      {action === 'lottery' && (
+        <MomentLotteryDialog
+          key={`${user.id}:${user.role}`}
+          admin={admin}
+          returnFocusRef={moreRef}
+          id={moment.id}
+          service={service}
+          onClose={(published) => {
+            setAction(null);
+            if (published) {
+              updateCommentCount(published);
+              setLotteryRevision((revision) => revision + 1);
+            }
+          }}
+        />
+      )}
+      {action && action !== 'lottery' && (
         <MomentActionDialog
           returnFocusRef={moreRef}
           action={action}

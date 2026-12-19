@@ -52,7 +52,7 @@ export function MomentMenu({
             <Gift size={14} aria-hidden="true" />
           ),
           disabled: pending,
-          onSelect: () => onAction(owner ? 'lottery/start' : 'reward'),
+          onSelect: () => onAction(owner ? 'lottery' : 'reward'),
         },
         ...(admin
           ? [

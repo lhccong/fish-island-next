@@ -10,11 +10,11 @@ import styles from './MomentActionDialog.module.css';
 
 const maxRewardPoints = 20;
 const rewardPresets = [5, 10, 15, maxRewardPoints];
-const titles: Record<MomentAction, string> = {
+type SimpleAction = Exclude<MomentAction, 'lottery'>;
+const titles: Record<SimpleAction, string> = {
   delete: '删除动态',
   top: '置顶动态',
   reward: '打赏动态',
-  'lottery/start': '点赞抽奖',
 };
 export function MomentActionDialog({
   returnFocusRef,
@@ -25,23 +25,21 @@ export function MomentActionDialog({
   onClose,
 }: {
   returnFocusRef?: RefObject<HTMLElement | null>;
-  action: MomentAction;
+  action: SimpleAction;
   id: string;
   service: FishCirclePort;
   onDone: () => void;
   onClose: () => void;
 }) {
   const isReward = action === 'reward';
-  const hasAmount = isReward || action === 'lottery/start';
-  const maxAmount = isReward ? maxRewardPoints : 100;
   const [value, setValue] = useState(isReward ? '10' : '1');
   const [result, setResult] = useState('');
   const operation = useOperation();
   const amount = Number(value);
-  const valid = !hasAmount || (Number.isInteger(amount) && amount >= 1 && amount <= maxAmount);
+  const valid = !isReward || (Number.isInteger(amount) && amount >= 1 && amount <= maxRewardPoints);
   const locked = operation.pending || !!result;
   const invalid = value !== '' && !valid;
-  const error = invalid ? `请输入 1 到 ${maxAmount} 之间的整数。` : operation.error;
+  const error = invalid ? `请输入 1 到 ${maxRewardPoints} 之间的整数。` : operation.error;
 
   return (
     <Dialog
@@ -56,7 +54,7 @@ export function MomentActionDialog({
           ? '确认后扣除相应积分。'
           : action === 'delete'
             ? '删除后无法恢复，请确认。'
-            : '从当前动态的点赞岛友中抽取，结果由服务器发布到评论区。'
+            : '确认置顶这条动态？'
       }
       showCloseAction={false}
       dismissLabel="关闭操作"
@@ -77,37 +75,31 @@ export function MomentActionDialog({
             });
         }}
       >
-        {hasAmount && (
-          <ScrollArea
-            label={isReward ? '打赏设置' : '抽奖设置'}
-            gutter="reserved"
-            className={styles.body ?? ''}
-          >
+        {isReward && (
+          <ScrollArea label="打赏设置" gutter="reserved" className={styles.body ?? ''}>
             <div className={styles.fields}>
-              {isReward && (
-                <div className={styles.presets} role="group" aria-label="常用积分">
-                  {rewardPresets.map((points) => (
-                    <Button
-                      key={points}
-                      variant="secondary"
-                      className={styles.preset}
-                      aria-pressed={amount === points}
-                      disabled={locked}
-                      onClick={() => setValue(String(points))}
-                    >
-                      <strong>{points}</strong> 积分
-                      <Check size={12} aria-hidden="true" className={styles.selectedMark} />
-                    </Button>
-                  ))}
-                </div>
-              )}
+              <div className={styles.presets} role="group" aria-label="常用积分">
+                {rewardPresets.map((points) => (
+                  <Button
+                    key={points}
+                    variant="secondary"
+                    className={styles.preset}
+                    aria-pressed={amount === points}
+                    disabled={locked}
+                    onClick={() => setValue(String(points))}
+                  >
+                    <strong>{points}</strong> 积分
+                    <Check size={12} aria-hidden="true" className={styles.selectedMark} />
+                  </Button>
+                ))}
+              </div>
               <label className={styles.field}>
-                {isReward ? '打赏积分' : '中奖人数'}
+                打赏积分
                 <input
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  max={maxAmount}
+                  max={maxRewardPoints}
                   step={1}
                   required
                   aria-invalid={invalid || undefined}

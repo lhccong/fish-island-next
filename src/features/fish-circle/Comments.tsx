@@ -12,24 +12,15 @@ import { CommentAuthor } from './CommentAuthor';
 import { MediaGrid } from './MediaGrid';
 import { CircleAvatar } from './CircleAvatar';
 import { formatMomentTime } from './format-time';
-import { applyCommentLikes } from './comment-ranking';
+import { applyCommentLikes, collectReplies } from './comment-ranking';
 import type { CommentTarget } from './comment-target';
 import { useCommentTarget } from './use-comment-target';
 import styles from './Comments.module.css';
 
-function collectReplies(comment: Comment): Comment[] {
-  const replies: Comment[] = [];
-  const pending = comment.children.slice().reverse();
-  for (let next = pending.pop(); next; next = pending.pop()) {
-    replies.push(next);
-    for (const child of next.children.slice().reverse()) pending.push(child);
-  }
-  return replies;
-}
-
 interface Props {
   target?: CommentTarget | null;
   composerOpen: boolean;
+  lotteryRevision: number;
   momentId: string;
   userId: string;
   canManage: boolean;
@@ -40,6 +31,7 @@ interface Props {
 }
 export function Comments({
   composerOpen,
+  lotteryRevision,
   momentId,
   userId,
   canManage,
@@ -54,6 +46,12 @@ export function Comments({
     [service, momentId],
   );
   const { result, refresh: reload, loadMore, loadingMore, error, hasMore } = usePage(load);
+  const lastLottery = useRef(lotteryRevision);
+  useEffect(() => {
+    if (lastLottery.current === lotteryRevision) return;
+    lastLottery.current = lotteryRevision;
+    reload();
+  }, [lotteryRevision, reload]);
   const [likes, setLikes] = useState<ReadonlyMap<string, boolean>>(new Map());
   const comments = useMemo(
     () => (result.status === 'ready' ? applyCommentLikes(result.data.items, likes) : []),

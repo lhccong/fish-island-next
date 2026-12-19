@@ -23,11 +23,20 @@ export async function setup(
     paginate?: boolean;
     redirect?: '/discover' | '/';
     role?: 'admin' | 'user';
+    vip?: boolean;
   } = {},
 ) {
+  let lotteryResponse = Promise.resolve();
+  let lotteryConditions = '';
   const state = {
     commentTotal: options.commentTotal ?? (options.visual ? 5 : 0),
     commentFailure: false,
+    lotterySize: 120,
+    pauseLottery() {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      lotteryResponse = promise;
+      return resolve;
+    },
     replyParent: '',
     replyUser: '',
     visual: options.visual ?? false,
@@ -66,6 +75,7 @@ export async function setup(
         data: {
           ...owner,
           userRole: options.role ?? owner.userRole,
+          vip: options.vip ?? false,
           userAvatar: state.visual ? 'https://circle.test/avatar.svg' : null,
           momentsBgUrl: state.brokenCover
             ? 'https://circle.test/broken.svg'
@@ -107,6 +117,7 @@ export async function setup(
     const path = new URL(r.request().url()).pathname.split('/api/moments/')[1]!;
     const body = r.request().postDataJSON() as Record<string, unknown>;
     expect(r.request().headers()['test-session']).toBe('synthetic-value');
+    if (path.startsWith('lottery/')) await lotteryResponse;
     if (state.delay) await new Promise((resolve) => setTimeout(resolve, state.delay));
     if (state.expired) return r.fulfill({ json: { code: 40100, message: '登录过期' } });
     if (path === 'list') {
@@ -218,7 +229,34 @@ export async function setup(
             : [],
         total: state.comment ? '1' : String(state.commentTotal),
       };
-    if (path === 'lottery/start') data = { winners: [{ userName: '合成中奖岛友' }] };
+    if (path === 'lottery/prepare') {
+      const filters = [
+        body.following && '关注动态作者',
+        body.sponsor && `核心岛民（累计赞助摸鱼岛满 ${Number(body.minSponsorAmount)} 元）`,
+        body.minLevel && `${String(body.minLevel)} 级及以上`,
+      ];
+      lotteryConditions = filters.filter(Boolean).join('、') || '无额外条件';
+      data = { poolId: 'synthetic-pool', count: state.lotterySize };
+    }
+    if (path === 'lottery/start') {
+      const numbers = body.numbers as number[];
+      state.comment = [
+        `🎉 按号开奖结果（共 ${numbers.length} 位）`,
+        `抽奖条件：点赞本条动态（作者除外），${lotteryConditions}`,
+        numbers.map((n, i) => `第${i + 1}名 ${n}号 @合成岛友${n}`).join('、'),
+      ].join('\n');
+      state.commentTotal++;
+      const participants = Array.from({ length: state.lotterySize }, (_, i) => ({
+        number: i + 1,
+        userName: `合成岛友${i + 1}`,
+        userAvatar: i === 1 ? 'https://circle.test/broken.svg' : 'https://circle.test/avatar.svg',
+      }));
+      data = {
+        participants,
+        publishedComments: 1,
+        winners: numbers.map((number) => participants[number - 1]),
+      };
+    }
     return r.fulfill({ json: { code: 0, data } });
   });
   const redirect = options.redirect ?? '/moments/fish-circle';

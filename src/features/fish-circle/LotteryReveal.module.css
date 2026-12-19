@@ -1,0 +1,253 @@
+.reel {
+  --row: max(56px, 3.5rem);
+  position: relative;
+  height: calc(5 * var(--row));
+  overflow: clip;
+  isolation: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.marker {
+  position: absolute;
+  inset: 40% 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.track {
+  position: relative;
+  animation: roll cubic-bezier(0.24, 0.06, 0.46, 1) both;
+}
+.track[data-single='true'] {
+  animation-name: single;
+}
+.ticket {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  height: var(--row);
+  margin-inline: var(--space-6);
+}
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-surface),
+    transparent 35%,
+    transparent 65%,
+    var(--color-surface)
+  );
+  pointer-events: none;
+}
+.ticket b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.ticket strong {
+  font-size: 1.25rem;
+  color: var(--color-accent-text);
+  white-space: nowrap;
+}
+@keyframes roll {
+  from {
+    transform: translateY(0);
+  }
+  90%,
+  to {
+    transform: translateY(calc(5 * var(--row) - 100%));
+  }
+}
+@keyframes single {
+  from {
+    transform: translateY(calc(5 * var(--row)));
+  }
+  70%,
+  to {
+    transform: translateY(calc(2 * var(--row)));
+  }
+}
+.results {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.banner {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--space-4);
+  color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+}
+.results h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.winners,
+.others {
+  padding: 0;
+  margin: 0;
+  display: grid;
+}
+.winners {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+.winners li,
+.others li {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+.winners li {
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+}
+.rank {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.results strong {
+  white-space: nowrap;
+}
+.winners strong {
+  font-size: 1rem;
+  color: var(--color-accent-text);
+  justify-self: end;
+}
+.results b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.others {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-5);
+}
+.others li {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+.others li > span {
+  grid-row: 1/3;
+}
+.others strong {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .winners {
+    column-gap: var(--space-2);
+  }
+  .others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .others li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .others li > span {
+    grid-row: auto;
+  }
+  .ticket {
+    gap: var(--space-2);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banner {
+    animation: unveil 0.36s ease-out both;
+  }
+  .banner::before,
+  .banner::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 15%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    box-shadow:
+      -15px -8px currentColor,
+      2px -16px var(--color-action),
+      13px -5px currentColor,
+      9px 9px var(--color-action),
+      -3px 15px currentColor,
+      -13px 6px var(--color-action);
+    animation: burst 0.85s ease-out 0.16s both;
+  }
+  .banner::after {
+    left: auto;
+    right: 15%;
+    animation-delay: 0.24s;
+  }
+  .banner svg {
+    animation: trophy 0.68s ease-out both;
+  }
+  .winners li {
+    animation: unveil 0.5s ease-out backwards;
+  }
+  .winners strong {
+    animation: stamp 0.56s ease-out backwards;
+    animation-delay: inherit;
+  }
+}
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotateX(70deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes burst {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8) rotate(25deg);
+  }
+}
+@keyframes trophy {
+  0% {
+    transform: scale(0.3) rotate(-22deg);
+  }
+  55% {
+    transform: scale(1.28) rotate(12deg);
+  }
+  80% {
+    transform: scale(0.94) rotate(-5deg);
+  }
+}
+@keyframes stamp {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+}
