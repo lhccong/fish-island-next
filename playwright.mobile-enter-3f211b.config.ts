@@ -8,9 +8,8 @@ export default defineConfig({
   expect: { timeout: 12000 },
   use: { ...base.use, baseURL: 'http://127.0.0.1:4183', serviceWorkers: 'block' },
   webServer: {
-    command: 'node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4183 --strictPort --outDir "C:/Users/SEASUN/AppData/Local/Temp/fish-island-mobile-enter-3f211bfd8f7b42648b5a3e5b49d358ac/build"',
+    command: 'npm run preview -- --host 127.0.0.1 --port 4183 --strictPort',
     url: 'http://127.0.0.1:4183',
     reuseExistingServer: false,
   },
 });
-
