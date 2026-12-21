@@ -4,7 +4,7 @@ import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { Button } from '@/shared/ui/Button';
 import { useChatRealtime } from './realtime-context';
 import { LuckyBagMessage } from './LuckyBagMessage';
-import styles from './LuckyBag.module.css';
+import styles from './ActiveLuckyBags.module.css';
 
 export default function ActiveLuckyBags() {
   const { luckyBags } = useChatRealtime();
@@ -12,17 +12,27 @@ export default function ActiveLuckyBags() {
   return (
     <>
       <ScrollArea label="进行中的福袋列表" gutter="reserved" className={styles.scroll ?? ''}>
-        <div className={styles.content}>
-          {state.loading && <LoadingIndicator>福袋列表加载中…</LoadingIndicator>}
-          {state.error && <p role="alert">{state.error}</p>}
-          {!state.loading && !state.error && state.bags.length === 0 && (
-            <p>暂无进行中的福袋，可以发送一个邀请岛友参与。</p>
-          )}
-          {state.bags.map((bag) => (
-            <LuckyBagMessage key={bag.id} id={bag.id} initialDetail={bag} />
-          ))}
-        </div>
+        {state.bags.length > 0 ? (
+          <div className={styles.list}>
+            {state.bags.map((bag) => (
+              <LuckyBagMessage key={bag.id} id={bag.id} initialDetail={bag} variant="list" />
+            ))}
+          </div>
+        ) : (
+          <div className={styles.placeholder} role={state.error ? 'alert' : undefined}>
+            {state.loading ? (
+              <LoadingIndicator>福袋列表加载中…</LoadingIndicator>
+            ) : (
+              state.error || '暂无进行中的福袋，可以发送一个邀请岛友参与。'
+            )}
+          </div>
+        )}
       </ScrollArea>
+      {state.error && state.bags.length > 0 && (
+        <p className={styles.error} role="alert">
+          {state.error}
+        </p>
+      )}
       <div className={styles.actions}>
         <Button
           variant="secondary"
@@ -31,7 +41,13 @@ export default function ActiveLuckyBags() {
             void luckyBags.active.load();
           }}
         >
-          {state.error ? '重试列表' : '刷新列表'}
+          {state.loading && state.bags.length > 0 ? (
+            <LoadingIndicator compact>福袋列表加载中…</LoadingIndicator>
+          ) : state.error ? (
+            '重试列表'
+          ) : (
+            '刷新列表'
+          )}
         </Button>
       </div>
     </>

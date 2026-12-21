@@ -7,7 +7,6 @@ import { Dialog } from '@/shared/ui/Dialog';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useChatRealtime } from './realtime-context';
 import styles from './ActiveLuckyBagsLauncher.module.css';
-import panelStyles from './SendRedPacket.module.css';
 
 const ActiveLuckyBags = lazy(() => import('./ActiveLuckyBags'));
 
@@ -53,7 +52,7 @@ export function ActiveLuckyBagsLauncher({
         open={open}
         onOpenChange={setOpen}
         returnFocusRef={trigger}
-        className={panelStyles.dialog ?? ''}
+        className={styles.dialog ?? ''}
         dismissLabel="关闭福袋面板"
         showCloseAction={false}
       >

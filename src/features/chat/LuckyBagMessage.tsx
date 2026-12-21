@@ -1,5 +1,6 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useStore } from 'zustand';
 import type { LuckyBagDetail } from '@/domain/chat';
 import { useLuckyBagDue } from './lucky-bag-presentation';
@@ -9,13 +10,46 @@ import { Dialog } from '@/shared/ui/Dialog';
 import { useChatRealtime } from './realtime-context';
 import { LuckyBagDetailView } from './LuckyBagDetailView';
 import styles from './LuckyBag.module.css';
+import listStyles from './ActiveLuckyBags.module.css';
+
+const drawTime = new Intl.DateTimeFormat('zh-CN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function LuckyBagRow({ detail, status }: { detail: LuckyBagDetail; status: string }) {
+  return (
+    <>
+      <LuckyBagArtwork size={48} decorative />
+      <span className={listStyles.info}>
+        <strong>{detail.name || '福袋'}</strong>
+        <span className={listStyles.meta}>
+          <span>{detail.creatorName || '岛友'}</span>
+          <time dateTime={new Date(detail.drawTime).toISOString()}>
+            {drawTime.format(detail.drawTime)} 开奖
+          </time>
+        </span>
+      </span>
+      <span className={listStyles.reward}>
+        <span>
+          <strong>{detail.totalAmount}</strong> 积分
+        </span>
+        <span className={detail.joined ? listStyles.joined : undefined}>{status}</span>
+      </span>
+      <ChevronRight size={16} aria-hidden="true" className={listStyles.arrow} />
+    </>
+  );
+}
 
 export function LuckyBagMessage({
   id,
   initialDetail,
+  variant = 'message',
 }: {
   id: string;
   initialDetail?: LuckyBagDetail;
+  variant?: 'message' | 'list';
 }) {
   const { luckyBags } = useChatRealtime();
   const entry = useMemo(() => luckyBags.entry(id, initialDetail), [luckyBags, id, initialDetail]);
@@ -37,35 +71,47 @@ export function LuckyBagMessage({
             : '查看并参与';
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const descriptionId = useId();
+  const row = variant === 'list' && detail;
   return (
-    <span className={styles.message} data-lucky-bag="true">
+    <span className={row ? listStyles.item : styles.message} data-lucky-bag="true">
       <Button
         ref={trigger}
         variant="secondary"
-        className={styles.card}
+        className={row ? listStyles.row : styles.card}
         aria-label={`查看福袋：${detail?.name || '福袋'}`}
+        aria-describedby={row ? descriptionId : undefined}
         onClick={() => {
           setOpen(true);
           void entry.load();
         }}
       >
-        <LuckyBagArtwork size={64} decorative />
-        <span className={styles.cardText}>
-          <strong>{detail?.name || '福袋'}</strong>
-          <span>
-            {detail ? (
-              `${detail.totalAmount} 积分 · ${status}`
-            ) : error ? (
-              '加载失败，点击重试'
-            ) : loading ? (
-              <LoadingIndicator compact>{'福袋加载中…'}</LoadingIndicator>
-            ) : (
-              '查看福袋'
-            )}
+        {row ? (
+          <span className={listStyles.summary} id={descriptionId}>
+            <LuckyBagRow detail={row} status={status} />
           </span>
-        </span>
+        ) : (
+          <>
+            <LuckyBagArtwork size={64} decorative />
+            <span className={styles.cardText}>
+              <strong>{detail?.name || '福袋'}</strong>
+              <span>
+                {detail ? (
+                  `${detail.totalAmount} 积分 · ${status}`
+                ) : error ? (
+                  '加载失败，点击重试'
+                ) : loading ? (
+                  <LoadingIndicator compact>{'福袋加载中…'}</LoadingIndicator>
+                ) : (
+                  '查看福袋'
+                )}
+              </span>
+            </span>
+          </>
+        )}
       </Button>
       <Dialog
+        layer={row ? 'nested' : 'default'}
         title="福袋详情"
         description="参与后等待系统开奖"
         hideDescription

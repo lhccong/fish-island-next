@@ -1,5 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+export async function expectLuckyBagDetailReady(detail: Locator) {
+  await expect(detail.getByRole('button', { name: '关闭福袋详情' })).toBeFocused();
+  await expect(detail.getByRole('button', { name: '刷新详情' })).toBeEnabled();
+}
+
 export async function openLuckyBagForm(page: Page, act: (target: Locator) => Promise<void>) {
   const moreTools = page.getByRole('button', { name: '更多聊天工具', exact: true });
   if ((await moreTools.isVisible()) && (await moreTools.getAttribute('aria-haspopup')) === 'menu') {

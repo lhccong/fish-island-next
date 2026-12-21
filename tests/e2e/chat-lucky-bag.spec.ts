@@ -2,7 +2,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { expectNoPageOverflow, setupChatMenu } from './chat-menu-fixture';
 import { routeGiftActionTickets } from './gift-action-ticket-fixture';
-import { assertArea, openLuckyBagForm } from './lucky-bag-assertions';
+import { assertArea, expectLuckyBagDetailReady, openLuckyBagForm } from './lucky-bag-assertions';
 
 test.setTimeout(90000);
 for (const skin of builtinSkins)
@@ -251,7 +251,7 @@ for (const skin of builtinSkins)
       bag.drawTime = new Date(Date.now() + 180000).toISOString();
       await act(list.getByRole('button', { name: '刷新列表' }));
       await act(list.getByRole('button', { name: '查看福袋：合成摸鱼福袋' }));
-      await expect(detail.getByRole('button', { name: '关闭福袋详情' })).toBeFocused();
+      await expectLuckyBagDetailReady(detail);
       await page.keyboard.press('Escape');
       await expect(list.getByRole('button', { name: '查看福袋：合成摸鱼福袋' })).toBeFocused();
       await page.keyboard.press('Escape');
