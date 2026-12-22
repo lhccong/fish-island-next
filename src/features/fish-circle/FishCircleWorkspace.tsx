@@ -16,7 +16,7 @@ interface Props {
   renderLayout: (slots: {
     sidebar: ReactNode;
     header: ReactNode;
-    content: ReactNode;
+    content: (mobileNotification: ReactNode) => ReactNode;
     contentKey: string;
     contentScroll: false;
   }) => ReactNode;

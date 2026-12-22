@@ -93,7 +93,10 @@ test('WPS document tabs navigate between authenticated pages and follow browser 
   await setup(page);
   if (testInfo.project.name.startsWith('mobile')) {
     const rail = page.getByRole('complementary', { name: '应用导航', exact: true });
-    await expect(rail).toBeHidden();
+    await expect(rail.getByRole('link')).toHaveCount(3);
+    await expect(rail.getByRole('button')).toHaveCount(0);
+    const cover = page.getByRole('region', { name: '鱼小圈封面' });
+    await expect(cover.getByRole('button', { name: '消息通知' })).toBeInViewport();
     await page.getByRole('button', { name: '返回发现' }).click();
     await expect(rail).toBeVisible();
     await rail.getByRole('link', { name: '聊天', exact: true }).click();

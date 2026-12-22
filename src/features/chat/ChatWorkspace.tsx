@@ -1,5 +1,6 @@
 import { ChatWindow } from './ChatWindow';
 import { MessageStream } from './MessageStream';
+import { RevokeConfirmationProvider } from './RevokeConfirmationProvider';
 import { PageFooterOutlet } from '@/shared/ui/PageFooter';
 import { ChatComposer } from './ChatComposer';
 import { OnlineMembers } from './OnlineMembers';
@@ -43,10 +44,12 @@ export function ChatWorkspace({
       data-decoration={floating ? 'none' : decoration}
       data-chat-decoration={floating ? 'none' : decoration}
     >
-      <MessageStream
-        presentation={activePresentation}
-        compactWorksheet={floating && activePresentation === 'worksheet'}
-      />
+      <RevokeConfirmationProvider>
+        <MessageStream
+          presentation={activePresentation}
+          compactWorksheet={floating && activePresentation === 'worksheet'}
+        />
+      </RevokeConfirmationProvider>
     </div>
   );
 

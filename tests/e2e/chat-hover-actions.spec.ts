@@ -1,7 +1,7 @@
 import { expect, test, type Route } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
-import { openMessageActions } from './chat-message-actions';
+import { confirmRevoke, openMessageActions } from './chat-message-actions';
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
@@ -126,6 +126,7 @@ for (const skin of builtinSkins)
       await expect(page.getByText('举报已提交，我们会尽快处理', { exact: true })).toHaveCount(0);
       await expect(draft).toHaveText('保留草稿');
       await action('撤回');
+      await confirmRevoke(page);
       if (mobile) {
         const menu = await openMessageActions(page, '1');
         await expect(menu.getByRole('menuitem', { name: '等待撤回确认…' })).toBeDisabled();

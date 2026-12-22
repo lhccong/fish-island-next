@@ -19,6 +19,16 @@ for (const skin of builtinSkins)
       const assertLayout = async () => {
         await noOverflow(page);
         if (mobile) {
+          const rail = page.getByRole('complementary', { name: '应用导航' });
+          await expect(rail.getByRole('button')).toHaveCount(0);
+          await expect(rail.getByRole('link')).toHaveCount(3);
+          const width = (await rail.boundingBox())!.width;
+          for (const name of ['热榜', '聊天', '发现']) {
+            const link = rail.getByRole('link', { name, exact: true });
+            await expect(link).toBeInViewport();
+            expect((await link.boundingBox())!.width).toBeGreaterThan(width * 0.3);
+          }
+          await expect(cover.getByRole('button', { name: '消息通知' })).toBeInViewport();
           await expect(page.locator('header')).toBeHidden();
           await expect(back).toBeVisible();
           await expect(page.getByRole('link', { name: '返回发现', exact: true })).toBeHidden();

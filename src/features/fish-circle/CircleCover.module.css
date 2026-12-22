@@ -170,8 +170,13 @@
   cursor: pointer;
 }
 .actions button:hover,
+.actions button[aria-expanded='true'],
 .actions button[aria-pressed='true'] {
   background: var(--color-circle-cover-shade);
+  color: inherit;
+}
+.actions [data-navigation-label] {
+  display: none;
 }
 .actions button:disabled {
   opacity: 0.5;
@@ -185,6 +190,7 @@
   .actions {
     top: var(--space-2);
     right: var(--space-2);
+    padding-inline-end: var(--space-2);
   }
   .back {
     width: 44px;

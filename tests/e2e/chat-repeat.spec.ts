@@ -4,6 +4,67 @@ import { enterFloatingChat, setupChatMenu } from './chat-menu-fixture';
 test.setTimeout(60000);
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
+    test(`${skin.id} ${mode}: own repeat stays aligned as participants wrap`, async ({
+      page,
+    }, info) => {
+      const fixture = await setupChatMenu(page, skin.id, mode);
+      const push = (id: number, senderId: string) =>
+        fixture.broadcast({
+          id: String(id),
+          content: '一起出发',
+          bubbleId: 'berry-cat-paw',
+          sender: { id: senderId, name: '合成岛友' },
+          timestamp: 1794530000000 + id,
+        });
+      const row = (id: number) => page.locator(`[data-message-id="${id}"]`);
+      const bubble = (id: number) => row(id).getByRole('group', { name: '合成岛友的消息' });
+      push(1, '123');
+      await expect(bubble(1)).toBeVisible();
+      const original = (await bubble(1).boundingBox())!;
+      const right = original.x + original.width;
+      const checkButton = async (id: number) => {
+        const button = row(id).getByRole('button', { name: '加一复读' });
+        await expect(button).toBeInViewport();
+        const box = (await bubble(id).boundingBox())!;
+        const control = (await button.boundingBox())!;
+        expect(box.width).toBeCloseTo(original.width, 1);
+        expect(box.x + box.width).toBeCloseTo(right, 1);
+        if (skin.id === 'wps') expect(control.y).toBeGreaterThanOrEqual(box.y + box.height);
+        else expect(control.x + control.width).toBeLessThanOrEqual(box.x);
+      };
+      push(2, '123');
+      await checkButton(2);
+      for (let id = 3; id <= 11; id++) push(id, String(400 + id));
+      const people = row(1).getByRole('list', { name: '复读参与者' });
+      await expect(people.getByRole('listitem')).toHaveCount(10);
+      await checkButton(1);
+      await row(1).screenshot({ path: info.outputPath('own-repeat.png'), animations: 'disabled' });
+      if (skin.id !== 'wps') {
+        const ends = await people.getByRole('listitem').evaluateAll((items) => {
+          const lines = new Map<number, number>();
+          for (const item of items) {
+            const rect = item.getBoundingClientRect();
+            lines.set(rect.top, rect.right);
+          }
+          return [...lines.values()];
+        });
+        for (const end of ends) expect(end).toBeCloseTo(right, 1);
+      }
+      expect(await row(1).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      const repeat = row(1).getByRole('button', { name: '加一复读' });
+      await page.route('**/api/chat/message/send', (route) =>
+        route.fulfill({ json: { code: 50001, message: '合成复读失败' } }),
+      );
+      if (page.viewportSize()!.width <= 760) await repeat.tap();
+      else {
+        await repeat.hover();
+        await repeat.focus();
+        await page.keyboard.press('Enter');
+      }
+      await expect(page.getByRole('button', { name: '重试发送' })).toBeVisible();
+      await checkButton(1);
+    });
+
     test(`${skin.id} ${mode}: direct repeat, merge, titles, retry, revoke and layout`, async ({
       page,
     }, info) => {
@@ -132,14 +193,14 @@ for (const skin of builtinSkins)
       await expect(page.getByText('消息已撤回', { exact: true })).toBeVisible();
       expect(fixture.stats().connections).toBe(1);
       expect(fixture.stats().historyRequests).toBe(1);
-      const checkLongRepeat = async (id: number) => {
+      const checkLongRepeat = async (id: number, self = false) => {
         const firstId = String(id);
         const secondId = String(id + 1);
         const content = `https://synthetic.test/${firstId}/${'long-path'.repeat(40)}`;
-        fixture.push(firstId, content);
+        fixture.push(firstId, content, self);
         await expect(bubble(firstId)).toBeVisible();
         const plain = (await bubble(firstId).boundingBox())!;
-        fixture.push(secondId, content);
+        fixture.push(secondId, content, self);
         const longRow = page.locator(`[data-message-id="${secondId}"]`);
         await expect(longRow.getByRole('button', { name: '加一复读' })).toBeInViewport();
         const withRepeat = (await bubble(secondId).boundingBox())!;
@@ -152,7 +213,7 @@ for (const skin of builtinSkins)
       await enterFloatingChat(page);
       const presentation = page.getByRole('combobox', { name: '小窗显示模式', exact: true });
       await expect(presentation).toHaveText('聊天气泡');
-      await checkLongRepeat(1799999999993);
+      await checkLongRepeat(1799999999993, true);
       await presentation.click();
       await page.getByRole('option', { name: 'Excel 模式', exact: true }).click();
       await expect(presentation).toHaveText('Excel 模式');

@@ -17,7 +17,7 @@ import styles from './Circle.module.css';
 interface Props {
   renderLayout: (slots: {
     header: ReactNode;
-    content: ReactNode;
+    content: (mobileNotification: ReactNode) => ReactNode;
     contentScroll: false;
   }) => ReactNode;
   service: FishCirclePort;
@@ -48,7 +48,7 @@ export function CircleFeed({
   const showingDetail = !!sharedMoment.id;
   const feedViewport = useRef<HTMLDivElement>(null);
   const hasMoments = result.status === 'ready' && result.data.items.length > 0;
-  const content = (
+  const renderFeed = (mobileNotification: ReactNode) => (
     <div className={styles.feed}>
       <CircleCover
         onExit={onExit}
@@ -91,6 +91,7 @@ export function CircleFeed({
             >
               <Camera size={16} aria-hidden="true" />
             </button>
+            {mobileNotification}
           </>
         }
         service={service}
@@ -174,14 +175,14 @@ export function CircleFeed({
       </div>
     ),
     contentScroll: false,
-    content: (
+    content: (mobileNotification) => (
       <div className={styles.workspace}>
         <div className={styles.feedPane} hidden={showingDetail} data-has-moments={hasMoments}>
           {!showingDetail && hasMoments && (
             <BackToTop viewportRef={feedViewport} className={styles.backToTop} />
           )}
           <ScrollArea label="鱼小圈列表滚动区" viewportRef={feedViewport}>
-            {content}
+            {renderFeed(mobileNotification)}
             <PageFooterOutlet />
           </ScrollArea>
         </div>

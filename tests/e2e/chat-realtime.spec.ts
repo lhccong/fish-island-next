@@ -1,6 +1,6 @@
 import { expect, test, type WebSocketRoute } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { openMessageActions } from './chat-message-actions';
+import { confirmRevoke, openMessageActions } from './chat-message-actions';
 
 test.setTimeout(90000);
 
@@ -82,7 +82,10 @@ for (const skin of builtinSkins)
           .getByRole('region', { name: '群聊实时消息', exact: true })
           .evaluate((element) => {
             const viewport = element.querySelector('[aria-label="群聊消息区"]');
-            return viewport!.getBoundingClientRect().top - element.getBoundingClientRect().top;
+            const header = element.querySelector('[aria-label="消息工作表列"]');
+            const top =
+              header?.getBoundingClientRect().bottom ?? element.getBoundingClientRect().top;
+            return viewport!.getBoundingClientRect().top - top;
           });
         expect(Math.abs(gap)).toBeLessThanOrEqual(1);
       };
@@ -107,6 +110,7 @@ for (const skin of builtinSkins)
       let revokeItem = menu.getByRole('menuitem', { name: '撤回', exact: true });
       if (page.viewportSize()!.width <= 760) await revokeItem.tap();
       else await revokeItem.click();
+      await confirmRevoke(page);
       await expect(own).toContainText('等待撤回确认');
       await expect(own).toContainText('本人待撤回');
       // Failure is based on missing server confirmation, never optimistic success.
@@ -117,6 +121,7 @@ for (const skin of builtinSkins)
       revokeItem = menu.getByRole('menuitem', { name: '重试撤回', exact: true });
       if (page.viewportSize()!.width <= 760) await revokeItem.tap();
       else await revokeItem.click();
+      await confirmRevoke(page);
       await expect(own).toContainText('消息已撤回');
       expect(revokes).toBe(2);
       socket!.send(message('5', '本人待撤回', '123'));
@@ -164,7 +169,7 @@ for (const skin of builtinSkins)
         await picker
           .getByRole('button', { name: mode === 'light' ? '明亮模式' : '暗夜模式', exact: true })
           .click();
-        await picker.getByRole('button', { name: '关闭', exact: true }).click();
+        await picker.getByRole('button', { name: '关闭主题弹窗', exact: true }).click();
         expect(connections).toBe(4);
         await expect(draft).toHaveText('合成草稿保留');
         await page.getByRole('region', { name: '群聊消息区', exact: true }).evaluate((element) => {
@@ -208,6 +213,10 @@ for (const skin of builtinSkins)
           .poll(() => scroll.evaluate((element) => element.scrollTop))
           .toBeLessThan(initialTop - 20);
         await touch.detach();
+      } else {
+        await scroll.hover();
+        await page.mouse.wheel(0, -300);
+        await expect(page.getByRole('button', { name: '查看最新消息' })).toBeVisible();
       }
       await scroll.evaluate((element) => {
         element.scrollTop = 0;

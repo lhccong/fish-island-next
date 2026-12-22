@@ -27,12 +27,14 @@ import { AdminEntry } from './AdminEntry';
 import { WorkspaceSignIn } from './WorkspaceSignIn';
 
 export function WorkspaceNavigation({
+  mobileTabs,
   headerActions,
   shellId,
   layout,
   ribbonAction,
   notifications,
 }: {
+  mobileTabs: boolean;
   headerActions: HTMLDivElement | null;
   shellId: ShellId;
   layout: WorkspaceNavigationLayout;
@@ -144,22 +146,23 @@ export function WorkspaceNavigation({
         </>
       )}
       {layout === 'side' && <AdminEntry placement="rail" />}
-      {!headerActions && signIn}
+      {!mobileTabs && signIn}
     </nav>
   );
-  if (headerActions) {
+  if (mobileTabs) {
     return (
       <div className={styles.navigation} data-shell={shellId} data-layout={layout} data-tabs-only>
         {items}
-        {createPortal(
-          <>
-            {signIn}
-            {notifications}
-            <ThemePicker />
-            <WorkspaceAccount />
-          </>,
-          headerActions,
-        )}
+        {headerActions &&
+          createPortal(
+            <>
+              {signIn}
+              {notifications}
+              <ThemePicker />
+              <WorkspaceAccount />
+            </>,
+            headerActions,
+          )}
       </div>
     );
   }

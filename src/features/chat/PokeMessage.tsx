@@ -1,25 +1,24 @@
-import { useRef } from 'react';
+import type { Ref } from 'react';
 import type { ReceivedMessage } from '@/domain/chat';
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useChatRealtime } from './realtime-context';
-import { useMessageLocationPulse } from './use-message-location-pulse';
 import styles from './PokeMessage.module.css';
 
 export function PokeMessage({
+  ref,
   message,
   status,
   connected,
-  locationRevision,
+  onRevoke,
 }: {
+  ref: Ref<HTMLDivElement>;
   message: ReceivedMessage;
   status: 'pending' | 'error' | undefined;
   connected: boolean;
-  locationRevision: number;
+  onRevoke: () => void;
 }) {
-  const { userId, user, controller, navigation } = useChatRealtime();
-  const ref = useRef<HTMLDivElement>(null);
-  useMessageLocationPulse(ref, navigation, message.id, locationRevision);
+  const { userId, user, controller } = useChatRealtime();
   const self = message.senderId === userId;
   const poke = message.poke!;
   const local = message.delivery === 'sending' || message.delivery === 'failed';
@@ -55,7 +54,7 @@ export function PokeMessage({
             className={styles.action}
             disabled={!connected || status === 'pending'}
             aria-label={status === 'pending' ? '撤回中…' : status === 'error' ? '重试撤回' : '撤回'}
-            onClick={() => controller.revoke(message.id, userId, user?.role)}
+            onClick={onRevoke}
           >
             {status === 'pending' ? (
               <LoadingIndicator compact>撤回中…</LoadingIndicator>

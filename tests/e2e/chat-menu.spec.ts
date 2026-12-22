@@ -1,7 +1,7 @@
 import { expect, test, type Route } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
-import { openMessageActions } from './chat-message-actions';
+import { confirmRevoke, openMessageActions } from './chat-message-actions';
 
 test.setTimeout(60000);
 for (const skin of builtinSkins)
@@ -170,6 +170,27 @@ for (const skin of builtinSkins)
         '已连接 · HTTP 发送 / 实时接收',
       );
       await select('1', '撤回');
+      const dialog = page.getByRole('dialog', { name: '撤回消息', exact: true });
+      const cancel = dialog.getByRole('button', { name: '取消', exact: true });
+      const confirm = dialog.getByRole('button', { name: '确认撤回', exact: true });
+      await expect(cancel).toBeFocused();
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+      expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      for (const button of [cancel, confirm]) {
+        await expect(button).toHaveCSS('height', mobile ? '44px' : '32px');
+        await expect(button).toHaveCSS('font-size', mobile ? '14px' : '13px');
+      }
+      if (!mobile) await confirm.hover();
+      await page.screenshot({ path: info.outputPath('revoke-confirmation.png') });
+      if (mobile) await cancel.tap();
+      else await cancel.click();
+      await expect(dialog).toHaveCount(0);
+      await expect(own).toBeFocused();
+      await expect(own).toHaveText('本人原文');
+      await expect(draft).toHaveText(prepared);
+      expect(fixture.stats().commands.filter((command) => command.type === 2)).toHaveLength(0);
+      await select('1', '撤回');
+      await confirmRevoke(page);
       await expect(page.locator('[data-message-id="1"]')).toContainText('等待撤回确认…');
       await expect(own).toContainText('本人原文');
       menu = await openMessageActions(page, '1', 'start');

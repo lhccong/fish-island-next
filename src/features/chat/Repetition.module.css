@@ -39,6 +39,7 @@
 .people {
   display: flex;
   flex-wrap: wrap;
+  justify-content: var(--chat-participants-align, flex-start);
   gap: 4px;
   margin: 0;
   padding: 0;

@@ -208,7 +208,10 @@ export function MessageMenu({
             icon: <Undo2 size={16} aria-hidden="true" />,
             tone: 'danger' as const,
             disabled: message.revoked || !connected || status === 'pending',
-            onSelect: onRevoke,
+            onSelect: () => {
+              nextFocus.current = 'dialog';
+              onRevoke();
+            },
           },
         ]
       : []),

@@ -10,9 +10,10 @@ import { RepeatButton } from './RepeatButton';
 import { RepetitionParticipants } from './RepetitionParticipants';
 import { Button } from '@/shared/ui/Button';
 import { parseContentShare, parseMessageContent, parseMusicMessage } from '@/domain/chat';
-import { memo, useMemo, useRef } from 'react';
+import { memo, useContext, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
 import { useChatRealtime } from './realtime-context';
+import { RevokeConfirmationContext } from './revoke-confirmation-context';
 import { MessageAvatar } from './MessageAvatar';
 import { MessageContent } from './MessageContent';
 import { ContentShareCard } from './ContentShareCard';
@@ -36,8 +37,9 @@ export const MessageRow = memo(function MessageRow({
   rowNumber: number | undefined;
   compactWorksheet?: boolean;
 }) {
-  const { controller, userId, user, navigation, bubblePreference, draft, composerRef } =
+  const { controller, userId, navigation, bubblePreference, draft, composerRef } =
     useChatRealtime();
+  const confirmRevoke = useContext(RevokeConfirmationContext);
   const locationRevision = useStore(navigation.store, (state) =>
     state.target === id ? state.revision : 0,
   );
@@ -64,13 +66,16 @@ export const MessageRow = memo(function MessageRow({
   );
   if (!message) return null;
   const self = message.senderId === userId;
+  const onRevoke = () =>
+    confirmRevoke({ messageKey: id, messageId: message.id, returnFocusRef: bubbleRef });
   if (message.poke)
     return (
       <PokeMessage
+        ref={bubbleRef}
         message={message}
         status={revoke}
         connected={connected}
-        locationRevision={locationRevision}
+        onRevoke={onRevoke}
       />
     );
   const menuProps = {
@@ -79,7 +84,7 @@ export const MessageRow = memo(function MessageRow({
     self,
     connected,
     status: revoke,
-    onRevoke: () => controller.revoke(message.id, userId, user?.role),
+    onRevoke,
     returnFocusRef: bubbleRef,
   };
   const local = message.delivery === 'sending' || message.delivery === 'failed';

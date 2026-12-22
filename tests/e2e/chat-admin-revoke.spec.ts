@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
-import { openMessageActions } from './chat-message-actions';
+import { confirmRevoke, openMessageActions } from './chat-message-actions';
 
 test.setTimeout(60_000);
 for (const skin of builtinSkins)
@@ -42,6 +42,15 @@ for (const skin of builtinSkins)
       action = menu.getByRole('menuitem', { name: '撤回', exact: true });
       if (page.viewportSize()!.width <= 760) await action.tap();
       else await action.click();
+      const dialog = page.getByRole('dialog', { name: '撤回消息', exact: true });
+      await expect(dialog).toContainText('合成岛友');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(bubble).toBeFocused();
+      expect(fixture.stats().commands.filter((command) => command.type === 2)).toHaveLength(0);
+      menu = await openMessageActions(page, '1');
+      await menu.getByRole('menuitem', { name: '撤回', exact: true }).click();
+      await confirmRevoke(page);
       await expect(row).toContainText('等待撤回确认…');
       await expect(bubble).toHaveText('他人的合成消息');
       menu = await openMessageActions(page, '1');
@@ -53,6 +62,7 @@ for (const skin of builtinSkins)
       await expect(row).toContainText('撤回未确认，请从消息菜单重试', { timeout: 15_000 });
       menu = await openMessageActions(page, '1');
       await menu.getByRole('menuitem', { name: '重试撤回', exact: true }).click();
+      await confirmRevoke(page);
       await expect(row).toContainText('等待撤回确认…');
       fixture.revoke('1');
       await expect(bubble).toHaveText('消息已撤回');
@@ -79,5 +89,20 @@ test('regular user only sees revoke on their own message', async ({ page }) => {
   await expect(menu.getByRole('menuitem', { name: '撤回', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
   menu = await openMessageActions(page, '2');
-  await expect(menu.getByRole('menuitem', { name: '撤回', exact: true })).toBeEnabled();
+  await menu.getByRole('menuitem', { name: '撤回', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '撤回消息', exact: true });
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await expect(dialog).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByRole('status', { name: '聊天室连接状态', exact: true })).toContainText(
+    '已连接',
+  );
+  menu = await openMessageActions(page, '2');
+  await menu.getByRole('menuitem', { name: '撤回', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  fixture.revoke('2');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('[data-message-id="2"]')).toContainText('消息已撤回');
+  expect(fixture.stats().commands.filter((command) => command.type === 2)).toHaveLength(0);
 });

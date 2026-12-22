@@ -1,5 +1,18 @@
 import { expect, type Page } from '@playwright/test';
 
+export async function confirmRevoke(page: Page, title = '撤回消息') {
+  const dialog = page.getByRole('dialog', { name: title, exact: true });
+  await expect(dialog.getByRole('button', { name: '取消', exact: true })).toBeFocused();
+  const confirm = dialog.getByRole('button', { name: '确认撤回', exact: true });
+  if (page.viewportSize()!.width <= 760) await confirm.tap();
+  else {
+    await page.keyboard.press('Tab');
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(dialog).toHaveCount(0);
+}
+
 export async function openMessageActions(
   page: Page,
   id: string,

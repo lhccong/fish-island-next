@@ -42,9 +42,12 @@ test('theme and mode changes preserve notification page without requests', async
   ).toBeVisible();
   await expect(panel.getByText('换肤测试岛友', { exact: true }).first()).toBeVisible();
   await page.keyboard.press('Escape');
+  const viewport = page.viewportSize()!;
+  const mobile = viewport.width <= 760;
   const before = requests;
   for (const skin of builtinSkins)
     for (const mode of ['light', 'dark']) {
+      if (mobile) await page.setViewportSize({ width: 1280, height: 900 });
       await page.getByRole('button', { name: '切换主题', exact: true }).click();
       const picker = page.getByRole('dialog', { name: '主题模式' });
       await picker.getByRole('button', { name: skin.name, exact: true }).click();
@@ -65,6 +68,11 @@ test('theme and mode changes preserve notification page without requests', async
         });
       }
       const cover = page.getByRole('region', { name: '鱼小圈封面', exact: true });
+      if (mobile) {
+        await page.setViewportSize(viewport);
+        await expect(page.getByRole('button', { name: '切换主题' })).toHaveCount(0);
+        await expect(cover.getByRole('button', { name: '消息通知' })).toBeInViewport();
+      }
       await cover.getByRole('button', { name: '发布动态', exact: true }).focus();
       await expect(cover.getByRole('button', { name: '发布动态', exact: true })).toBeFocused();
       if (!page.isClosed())

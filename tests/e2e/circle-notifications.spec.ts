@@ -30,7 +30,7 @@ for (const skin of builtinSkins)
           requests++;
           const path = new URL(route.request().url()).pathname;
           if (path.endsWith('/count'))
-            return route.fulfill({ json: { code: 0, data: read || deleted ? 0 : 11 } });
+            return route.fulfill({ json: { code: 0, data: read || deleted ? 0 : 105 } });
           const body = route.request().postDataJSON();
           expect(route.request().headers()['test-session']).toBe('synthetic-value');
           if (path.endsWith('/page')) {
@@ -85,12 +85,39 @@ for (const skin of builtinSkins)
           expect(box!.width).toBeGreaterThanOrEqual(44);
           expect(box!.height).toBeGreaterThanOrEqual(44);
         }
-        await expect(cover.getByRole('button', { name: '消息通知' })).toHaveCount(0);
-        const bell = page
-          .getByRole('complementary', { name: '应用导航' })
-          .getByRole('button', { name: '消息通知', exact: true });
-        await bell.click();
+        const mobile = page.viewportSize()!.width <= 760;
+        const rail = page.getByRole('complementary', { name: '应用导航' });
+        const bell = (mobile ? cover : rail).getByRole('button', { name: '消息通知', exact: true });
+        await expect(page.getByRole('button', { name: '消息通知', exact: true })).toHaveCount(1);
+        await expect(bell).toBeInViewport();
+        if (mobile) {
+          await expect(bell.getByText('通知', { exact: true })).toBeHidden();
+          const box = (await bell.boundingBox())!;
+          const publish = (await cover.getByRole('button', { name: '发布动态' }).boundingBox())!;
+          const bounds = (await cover.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(publish.x + publish.width);
+          expect(box.y).toBe(publish.y);
+          expect(bounds.x + bounds.width - box.x - box.width).toBeLessThanOrEqual(16);
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          await bell.tap();
+        } else {
+          await bell.hover();
+          await bell.press('Enter');
+        }
         const dialog = page.getByRole('dialog', { name: '全部互动消息', exact: true });
+        await expect(dialog.getByText('通知测试岛友', { exact: true }).first()).toBeVisible();
+        const badge = bell.getByLabel('105 条未读通知');
+        await expect(badge).toHaveText('99+');
+        if (mobile) {
+          const bounds = (await cover.boundingBox())!;
+          const box = (await badge.boundingBox())!;
+          expect(box.x + box.width + 4).toBeLessThanOrEqual(bounds.x + bounds.width);
+        }
+        await page.keyboard.press('Escape');
+        await expect(bell).toBeFocused();
+        await page.screenshot({ path: info.outputPath('circle-badge.png') });
+        await bell.press('Enter');
         await expect(dialog.getByText('通知测试岛友', { exact: true }).first()).toBeVisible();
         listGate = new Promise<void>((resolve) => {
           releaseList = resolve;
@@ -120,6 +147,7 @@ for (const skin of builtinSkins)
         const detail = page.getByRole('region', { name: '动态详情', exact: true });
         await expect(detail.getByText(post.content, { exact: true })).toBeVisible();
         await detail.getByRole('button', { name: '返回鱼小圈' }).click();
+        await expect(bell).toBeFocused();
         await bell.click();
         await dialog.getByRole('button', { name: '管理', exact: true }).click();
         await dialog.getByRole('checkbox', { name: '选择通知 801' }).check();

@@ -462,6 +462,10 @@
   flex-wrap: wrap;
   row-gap: 4px;
 }
+.row[data-presentation='conversation'][data-self='true'] .bubbleLine[data-repeat='true'] {
+  flex-direction: row-reverse;
+  --chat-participants-align: flex-end;
+}
 .bubbleLine[data-repeat='true'] > .bubble {
   flex: none;
 }

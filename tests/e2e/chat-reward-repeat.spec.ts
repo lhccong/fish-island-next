@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
-import { openMessageActions } from './chat-message-actions';
+import { confirmRevoke, openMessageActions } from './chat-message-actions';
 
 test.setTimeout(90_000);
 
@@ -91,6 +91,7 @@ for (const skin of builtinSkins)
           await expect(menu.getByRole('menuitem', { name: '复读机', exact: true })).toHaveCount(0);
           if (role === 'admin') {
             await menu.getByRole('menuitem', { name: '撤回', exact: true }).click();
+            await confirmRevoke(page);
             await expect(row).toContainText('等待撤回确认…');
             fixture.revoke(String(first + 2));
             await expect(bubble).toHaveText('消息已撤回');

@@ -13,6 +13,7 @@ import { useWorkspaceNotifications } from './use-workspace-notifications';
 import { workspaceAppearance } from '@/app/config/workspace-appearance';
 
 const NotificationDetail = lazy(() => import('./NotificationDetail'));
+type NotificationSlot = ReactNode | ((mobileNotification: ReactNode) => ReactNode);
 
 export function WorkspaceLayout({
   slots,
@@ -28,8 +29,9 @@ export function WorkspaceLayout({
   headerAction,
   ribbonAction,
 }: {
-  slots: Omit<WorkspaceShellSlots, 'navigation' | 'detail' | 'header'> & {
-    header: ReactNode | ((mobileNotification: ReactNode) => ReactNode);
+  slots: Omit<WorkspaceShellSlots, 'navigation' | 'detail' | 'header' | 'content'> & {
+    header: NotificationSlot;
+    content: NotificationSlot;
   };
   sidebarLabel?: string;
   hideSidebar?: boolean;
@@ -74,10 +76,12 @@ export function WorkspaceLayout({
   const expandedNavigation = shellId === 'moyu-island' || shellId === 'whale-bay';
   const mobileNavigationMode = mobileNavigation ?? (mobileRoot ? 'tabs' : 'hidden');
   const isMobile = useMobileViewport();
+  const mobileTabs = isMobile && mobileNavigationMode === 'tabs';
+  const mobileNotification = isMobile ? notifications.entry : null;
   const header =
-    typeof slots.header === 'function'
-      ? slots.header(isMobile ? notifications.entry : null)
-      : slots.header;
+    typeof slots.header === 'function' ? slots.header(mobileNotification) : slots.header;
+  const content =
+    typeof slots.content === 'function' ? slots.content(mobileNotification) : slots.content;
   // The tide header moves inside the scroll area. Keep the same portal and open dialogs.
   const [actions] = useState(() => document.createElement('div'));
   const attachActions = useCallback(
@@ -87,7 +91,7 @@ export function WorkspaceLayout({
     },
     [actions],
   );
-  const headerActions = isMobile && mobileRoot && mobileNavigationMode === 'tabs' ? actions : null;
+  const headerActions = mobileTabs && mobileRoot ? actions : null;
   const navigationLayout: WorkspaceNavigationLayout = expandedNavigation
     ? sideMenu || shellId === 'whale-bay'
       ? 'side'
@@ -121,6 +125,7 @@ export function WorkspaceLayout({
       mobileNavigation={mobileNavigationMode}
       slots={{
         ...slots,
+        content,
         detail: notifications.detail && (
           <Suspense fallback={<LoadingIndicator>正在打开通知详情…</LoadingIndicator>}>
             <NotificationDetail key={notifications.detail.reminder.id} {...notifications.detail} />
@@ -158,10 +163,9 @@ export function WorkspaceLayout({
         ),
         navigation: (
           <WorkspaceNavigation
+            mobileTabs={mobileTabs}
             headerActions={headerActions}
-            notifications={
-              isMobile && typeof slots.header === 'function' ? null : notifications.entry
-            }
+            notifications={isMobile && !headerActions ? null : notifications.entry}
             shellId={shellId}
             layout={navigationLayout}
             ribbonAction={ribbonAction}

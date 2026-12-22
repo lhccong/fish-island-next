@@ -1,7 +1,7 @@
 import { expect, test, type Route } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupChatMenu } from './chat-menu-fixture';
-import { openMessageActions } from './chat-message-actions';
+import { confirmRevoke, openMessageActions } from './chat-message-actions';
 import { mockProfile } from './account-profile-fixture';
 import { checkProfileScrollGutter } from './profile-scroll-layout';
 
@@ -95,6 +95,8 @@ for (const skin of builtinSkins)
         ).toBe(true);
         await page.touchscreen.tap(touchPoint.x, touchPoint.y);
       } else await button.press('Enter');
+      await confirmRevoke(page, '撤回戳一戳');
+      await expect(sent).toBeFocused();
       const pendingRevoke = sent.getByRole('button', { name: '撤回中…', exact: true });
       await expect(pendingRevoke).toBeDisabled();
       await expect(pendingRevoke.getByRole('status')).toHaveText('撤回中…');
