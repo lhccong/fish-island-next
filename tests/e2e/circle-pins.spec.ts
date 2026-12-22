@@ -28,7 +28,8 @@ for (const skin of builtinSkins) {
         if (!mobile) await item.hover();
         await press(item);
       };
-      if (mobile) await press(panel.getByRole('button', { name: /^置顶动态/ }));
+      const toggle = panel.getByRole('button', { name: /^置顶动态/ });
+      if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       await expect(panel.getByText('暂无置顶动态')).toBeVisible();
       await press(card.getByRole('button', { name: '评论 0' }));
       const draft = card.getByRole('textbox', { name: '评论内容' });
@@ -67,6 +68,14 @@ for (const skin of builtinSkins) {
       const pin = panel.getByRole('button', { name: /^查看置顶动态/ });
       await expect(pin.getByRole('img')).toHaveCount(3);
       await expect(pin.getByText('+1')).toBeVisible();
+      if (mobile) {
+        await toggle.tap();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(pin).toBeHidden();
+        await toggle.tap();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(pin).toBeVisible();
+      }
       await expect(card).toHaveAttribute('data-pinned', 'false');
       await expect(draft).toHaveValue('未发送的草稿');
       expect(state.feedRequests).toBe(requests);
@@ -205,8 +214,6 @@ test('non-admin can open an image-only pin even if the thumbnail fails', async (
   state.text = '';
   state.media = [{ type: 'image', url: 'https://circle.test/broken.svg' }];
   await page.getByRole('button', { name: '刷新动态' }).click();
-  if (page.viewportSize()!.width <= 760)
-    await panel.getByRole('button', { name: /^置顶动态/ }).tap();
   const item = panel.getByRole('button', { name: /^查看置顶动态/ });
   await expect(item.getByRole('alert')).toContainText('图片未能加载');
   await item.press('Enter');

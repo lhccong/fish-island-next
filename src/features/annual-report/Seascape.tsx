@@ -8,6 +8,7 @@ import {
   Castle,
   Award,
   MailOpen,
+  Feather,
   MessageCircleHeart,
 } from 'lucide-react';
 import type { PersonaKey } from '@/domain/annual-report';
@@ -24,6 +25,7 @@ const symbols = [
   Award,
   Crown,
   MailOpen,
+  Feather,
 ];
 
 interface Props {

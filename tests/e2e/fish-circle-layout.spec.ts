@@ -50,7 +50,7 @@ test('wechat sidebar preserves legacy cover and cards on desktop and mobile', as
     const cardBox = await card.boundingBox();
     const pinsBox = await pinned.boundingBox();
     expect(pinsBox!.x).toBeGreaterThan(cardBox!.x + cardBox!.width);
-  } else {
+  } else if (page.viewportSize()!.width > 760) {
     await page.getByRole('button', { name: /^置顶动态/ }).click();
   }
   const pin = page.getByRole('button', { name: /^查看置顶动态/ });

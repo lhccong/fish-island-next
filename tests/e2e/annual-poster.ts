@@ -26,7 +26,7 @@ export async function checkPersona(dialog: Locator, mobile: boolean, persona: ty
   await expect(region.getByRole('heading')).toHaveText(persona.name);
   await expect(region).toContainText(persona.motto);
   await expect(region).toContainText(persona.reason);
-  await expect(dialog).toContainText('摸鱼人格 · 10 / 10');
+  await expect(dialog).toContainText('摸鱼人格 · 11 / 11');
   await expect(region.locator('svg svg')).toHaveCount(1);
   expect(await region.evaluate((el) => el.scrollTop)).toBe(0);
   await checkLayout(dialog, mobile);

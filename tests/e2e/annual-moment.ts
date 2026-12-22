@@ -50,7 +50,7 @@ export async function checkMoment(
   capture: (name: string) => Promise<void>,
 ) {
   const region = dialog.getByRole('region', { name: '年终总结正文' });
-  await expect(dialog).toContainText('鱼小圈 · 2 / 10');
+  await expect(dialog).toContainText('鱼小圈 · 2 / 11');
   await expect(region).toContainText('今年发了 62 条动态');
   await expect(region.getByRole('heading')).toContainText(report.topMoment.title);
   await expect(region.locator('strong')).toHaveText('128 个赞');

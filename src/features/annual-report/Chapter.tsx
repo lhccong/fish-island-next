@@ -195,6 +195,31 @@ export function Chapter({ report: r, index }: { report: AnnualReport; index: num
       return <IslandChapter records={r.island.records} />;
     case 8:
       return <LetterChapter nickname={r.nickname} />;
+    case 9:
+      return (
+        <>
+          <p>对了，老朋友，这一年过得还好吗？</p>
+          <p>要是还有什么事没如愿，也别急。日子还长，咱们明年接着来。</p>
+          <p>最后，送你一段诗，咱俩共勉。</p>
+          <blockquote className={styles.poem}>
+            <p>
+              未曾清贫难成人，
+              <br />
+              不经打击老天真。
+            </p>
+            <p>
+              自古英雄出炼狱，
+              <br />
+              从来富贵入凡尘。
+            </p>
+            <p>
+              醉生梦死谁成器，
+              <br />
+              拓马长枪定乾坤。
+            </p>
+          </blockquote>
+        </>
+      );
     default:
       return (
         <>

@@ -21,6 +21,7 @@ const chapters = [
   '我的称号',
   '全岛之最',
   '岛主来信',
+  '再聊两句',
   '摸鱼人格',
 ] as const;
 interface Props {
@@ -123,7 +124,7 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
           ) : (
             <article
               className={styles.story}
-              data-compact-art={island || letter}
+              data-compact-art={island || letter || chapters[chapter] === '再聊两句'}
               data-letter={letter}
               key={chapter}
               onTouchStart={(e) => {

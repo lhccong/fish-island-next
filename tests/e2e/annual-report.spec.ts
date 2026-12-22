@@ -5,7 +5,7 @@ import { checkLayout, checkPersona, checkPoster, host, quiet } from './annual-po
 import { checkMoment, report } from './annual-moment';
 import { checkGenerating, checkReportAccess, mockGeneration } from './annual-generation';
 import { checkIsland, checkLongIsland } from './annual-island';
-import { checkLetter } from './annual-letter';
+import { checkLetterAndPoem, checkPoem, checkRevisit } from './annual-letter';
 
 async function swipe(page: Page, region: Locator) {
   const box = (await region.boundingBox())!;
@@ -198,19 +198,12 @@ for (const skin of builtinSkins)
       await restoreAppearance();
       expect(calls.reads + calls.posts).toBe(requests);
       await checkIsland(dialog, mobile, capture);
-      await checkLetter(page, dialog, mobile, capture, switchAppearance, restoreAppearance);
+      await checkLetterAndPoem(page, dialog, mobile, capture, switchAppearance, restoreAppearance);
       await checkPersona(dialog, mobile, host);
       await capture('persona');
       await checkPoster(page, action('生成海报'), mobile, info);
       await expect(region).toContainText(host.reason);
-      await press(action('回看'));
-      await expect(region.getByRole('heading')).toHaveText('岛主给岛民的一封信');
-      await press(action('回看'));
-      await expect(region).toContainText('累计赞助王');
-      await press(action('回看'));
-      await expect(region).toContainText('合成称号95');
-      await press(action('全岛之最'));
-      await press(action('岛主来信'));
+      await checkRevisit(dialog, mobile);
       await checkPersona(dialog, mobile, host);
       expect(calls.reads + calls.posts).toBe(requests);
       await press(action('再读一遍'));
@@ -293,6 +286,7 @@ for (const skin of builtinSkins)
       await press(action('岛主来信'));
       await expect(region).toContainText('亲爱的' + report.nickname + '：');
       await checkLayout(dialog, mobile);
+      await checkPoem(dialog, mobile);
       await checkPersona(dialog, mobile, quiet);
       await capture('quiet');
       await checkPoster(page, action('生成海报'), mobile, info, true);

@@ -48,7 +48,7 @@ function PinPreview({ moment }: { moment: Moment }) {
 
 export function PinnedMoments({ page, active, onSelect }: Props) {
   const { result, refresh, hasMore, error, loadingMore, loadMore } = page;
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => window.matchMedia('(max-width: 760px)').matches);
   const opener = useRef<HTMLButtonElement | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   useEffect(() => {
