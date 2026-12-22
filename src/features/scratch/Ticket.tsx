@@ -41,6 +41,7 @@ export function Ticket({
       <article
         className={styles.paper}
         aria-label={offer.name + '奖票'}
+        onDragStart={active ? (event) => event.preventDefault() : undefined}
         key={ticket?.id ?? 'preview'}
       >
         <header className={styles.banner}>

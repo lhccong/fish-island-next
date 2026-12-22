@@ -67,13 +67,16 @@
   padding: 2.4cqi 0;
   line-height: 1.5;
 }
+.paper:has(.field[data-active='true']),
+.field {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .field {
   display: grid;
   position: relative;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.8cqi;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .field[data-active='true'] {
   touch-action: none;
