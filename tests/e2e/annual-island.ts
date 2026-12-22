@@ -23,7 +23,7 @@ export async function checkIsland(
   else await button.press('Enter');
   const region = dialog.getByRole('region', { name: '年终总结正文' });
   await expect(dialog).toContainText('全岛之最 · 8 / 10');
-  await expect(dialog.locator('footer time')).toHaveText('截至 12月15日 10:22');
+  await expect(dialog.locator('footer')).not.toContainText('截至');
   await expect(region.locator('dt')).toHaveText([
     '累计赞助王',
     '鱼小圈打赏王',

@@ -46,7 +46,6 @@ const report: AnnualReport = {
 it('海报只公开注册日期与最晚发言时分，不传精确时间、其他昵称或金额', () => {
   expect(posterContent(report, false)).toStrictEqual({
     year: '2026',
-    date: '2026.12.01',
     nickname: '合成昵称',
     persona: '气氛组组长',
     personaKey: 'host',

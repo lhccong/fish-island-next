@@ -291,7 +291,7 @@ for (const skin of builtinSkins)
       await expect(region).toContainText('今年还没有全岛纪录');
       await checkLayout(dialog, mobile);
       await press(action('岛主来信'));
-      await expect(region).toContainText(report.nickname + '，展信佳！');
+      await expect(region).toContainText('亲爱的' + report.nickname + '：');
       await checkLayout(dialog, mobile);
       await checkPersona(dialog, mobile, quiet);
       await capture('quiet');

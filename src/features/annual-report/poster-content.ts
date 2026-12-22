@@ -26,7 +26,6 @@ export function posterContent(report: AnnualReport, withPhrase: boolean) {
     : '这一年，我在岛上静静听海';
   return {
     year: String(report.year),
-    date: report.generatedAt.slice(0, 10).replaceAll('-', '.'),
     nickname: report.nickname,
     persona: report.persona.name,
     personaKey: report.persona.key,

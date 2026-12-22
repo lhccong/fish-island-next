@@ -41,7 +41,6 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
   const last = chapter === chapters.length - 1;
   const island = chapters[chapter] === '全岛之最';
   const letter = chapters[chapter] === '岛主来信';
-  const cutoff = island ? report?.island.asOf : report?.generatedAt;
   function submit(year?: number) {
     region.current?.focus({ preventScroll: true });
     region.current?.scrollTo({ top: 0 });
@@ -166,7 +165,7 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
             </article>
           )}
         </ScrollArea>
-        <footer className={styles.footer} data-finale={last}>
+        <footer className={styles.footer}>
           {state.kind === 'invitation' && (
             <Button onClick={() => submit(state.year)}>
               生成我的年终总结
@@ -174,13 +173,8 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
             </Button>
           )}
           {state.kind === 'error' && <Button onClick={() => submit()}>重新查询</Button>}
-          {report && cutoff && (
+          {report && (
             <>
-              {!letter && (
-                <time dateTime={cutoff}>
-                  截至 {cutoff.slice(5, 10).replace('-', '月')}日 {cutoff.slice(11, 16)}
-                </time>
-              )}
               <Button disabled={chapter === 0} variant="secondary" onClick={() => go(chapter - 1)}>
                 <ArrowLeft size={16} aria-hidden />
                 回看

@@ -179,12 +179,11 @@ function typeset(ctx: Pen, c: Palette, data: PosterContent) {
   ctx.moveTo(38, 682);
   ctx.lineTo(502, 682);
   ctx.stroke();
-  text(data.times, 270, 715, 18, c.ink);
-  const closing = 755;
+  text(data.times, 270, 731, 18, c.ink);
+  const closing = 771;
   star(ctx, 74, closing - 8, 9, c.swell);
   star(ctx, 466, closing - 8, 9, c.swell);
   text('愿明年的海风，带来更多好消息', 270, closing, 22, c.text);
-  text('截至 ' + data.date, 270, 788, 16, c.muted, 500);
 }
 
 export async function drawPoster(data: PosterContent, colors: Palette, signal: AbortSignal) {

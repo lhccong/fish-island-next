@@ -24,7 +24,8 @@ export async function checkLetter(
   await expect(dialog).toContainText('岛主来信 · 9 / 10');
   await expect(dialog.locator('footer time')).toHaveCount(0);
   await expect(region.getByRole('heading')).toHaveText('岛主给岛民的一封信');
-  await expect(region).toContainText(report.nickname + '，展信佳！');
+  await expect(region).toContainText('亲爱的' + report.nickname + '：');
+  await expect(region).toContainText('这次，换我先说「明年见」！');
   await expect(region.locator('svg svg')).toHaveCount(1);
   await expect(signature).toBeInViewport({ ratio: 1 });
   expect(await region.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
@@ -45,7 +46,7 @@ export async function checkLetter(
   await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await checkLayout(dialog, mobile);
   await switchAppearance();
-  await expect(region).toContainText(report.nickname + '，展信佳！');
+  await expect(region).toContainText('亲爱的' + report.nickname + '：');
   expect(await region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await restoreAppearance();
   await region.press('End');

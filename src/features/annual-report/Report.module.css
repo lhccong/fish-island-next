@@ -223,11 +223,6 @@
   min-height: 76px;
   padding: var(--space-4) var(--space-6) var(--space-5);
 }
-.footer time {
-  color: var(--color-muted);
-  margin-right: auto;
-  font-variant-numeric: tabular-nums;
-}
 .footer button {
   flex: none;
   -webkit-tap-highlight-color: color-mix(in srgb, var(--color-report-swell) 28%, transparent);
@@ -324,11 +319,5 @@
   .footer {
     padding: var(--space-4);
     flex-wrap: wrap;
-  }
-  .footer time {
-    font-size: 0.75rem;
-  }
-  .footer[data-finale='true'] time {
-    flex-basis: 100%;
   }
 }
