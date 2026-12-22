@@ -8,6 +8,7 @@ import styles from './Circle.module.css';
 interface Props {
   initialUserId?: string;
   sharedMomentId?: string;
+  onOpenMoment: (id: string) => void;
   onCloseSharedMoment?: () => void;
   user: AuthUser;
   service: FishCirclePort;
@@ -30,6 +31,7 @@ export function FishCircleWorkspace({
   initialUserId = '',
   sharedMomentId = '',
   onCloseSharedMoment,
+  onOpenMoment,
 }: Props) {
   const [view, setView] = useState({ id: initialUserId, name: initialUserId ? '岛友' : '' });
   return (
@@ -40,7 +42,7 @@ export function FishCircleWorkspace({
       onExit={onExit}
       userId={view.id}
       name={view.name}
-      sharedMoment={{ id: sharedMomentId, close: onCloseSharedMoment }}
+      sharedMoment={{ id: sharedMomentId, open: onOpenMoment, close: onCloseSharedMoment }}
       onViewUser={(id, name) => {
         if (sharedMomentId) onCloseSharedMoment?.();
         setView({ id, name });

@@ -84,6 +84,7 @@ export function moment(v: unknown): Moment {
     likeUsers: likeUsers(m.likeUsers, m.likeUserNames),
     comments: count(m.commentNum),
     top: m.isTop === 1,
+    rightTop: m.isRightTop === 1,
     visibility: count(m.visibility),
   };
 }

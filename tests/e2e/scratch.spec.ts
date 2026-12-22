@@ -275,6 +275,12 @@ for (const skin of builtinSkins)
         await expect(button('一键刮开')).toBeVisible();
         expect(server.balance).toBe(before - cost);
         await snap(name);
+        if (cost === 200) {
+          await game.getByText('对中号码或刮出特殊符号即可中奖').dragTo(field);
+          expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
+          await stroke(page, field.locator('canvas').first(), mobile);
+          expect((await saved(page)).marks[0].length).toBeGreaterThan(0);
+        }
         await activate(button('一键刮开'));
         if (cost === 200) {
           await expect(game.getByRole('alert')).toContainText('刷新奖票');

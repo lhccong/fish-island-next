@@ -2,6 +2,7 @@ import { useContext, useRef, useState } from 'react';
 import { Heart, MessageCircle, MapPin, Pin } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import type { FishCirclePort, Moment, MomentAction } from '@/domain/fish-circle';
+import { Toast } from '@/shared/ui/Toast';
 import { MediaGrid } from './MediaGrid';
 import { Comments } from './Comments';
 import type { CommentTarget } from './comment-target';
@@ -24,6 +25,8 @@ interface Props {
   user: AuthUser;
   service: FishCirclePort;
   onRefresh: () => void;
+  onRightTopChange?: ((id: string, enabled: boolean) => void) | undefined;
+  onCircleTopChange?: (() => void) | undefined;
   onViewUser: (id: string, name: string) => void;
   variant?: 'feed' | 'detail' | 'island';
   islandStyle?: 'pixel' | 'classic';
@@ -37,6 +40,8 @@ export function MomentCard({
   user,
   service,
   onRefresh,
+  onRightTopChange,
+  onCircleTopChange = onRefresh,
   onViewUser,
   variant = 'feed',
   islandStyle = 'pixel',
@@ -64,6 +69,9 @@ export function MomentCard({
   const [comments, setComments] = useState(false);
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<MomentAction | null>(null);
+  const [localRightTop, setLocalRightTop] = useState<boolean>();
+  const rightTop = localRightTop ?? moment.rightTop;
+  const [pinFeedback, setPinFeedback] = useState<'pending' | 'enabled' | 'disabled' | null>(null);
   const [notice, setNotice] = useState('');
   const operation = useOperation();
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -178,20 +186,47 @@ export function MomentCard({
                 owner={owner}
                 admin={admin}
                 top={moment.top}
+                rightTop={rightTop}
                 pending={operation.pending}
                 onEdit={() => setEditing(true)}
                 onAction={setAction}
-                onToggleTop={() => {
+                onToggleTop={(target) => {
+                  const enabled = !(target === 'top' ? moment.top : rightTop);
+                  setPinFeedback('pending');
+                  setNotice('');
                   void operation
-                    .run((signal) => service.action('top', moment.id, moment.top ? 0 : 1, signal))
+                    .run((signal) => service.setPin(moment.id, target, enabled, signal))
                     .then((ok) => {
-                      if (ok) onRefresh();
+                      if (!ok) {
+                        setPinFeedback(null);
+                        return;
+                      }
+                      if (target === 'top') {
+                        setPinFeedback(null);
+                        onCircleTopChange();
+                      } else {
+                        if (variant !== 'feed') setLocalRightTop(enabled);
+                        onRightTopChange?.(moment.id, enabled);
+                        setPinFeedback(enabled ? 'enabled' : 'disabled');
+                      }
                     });
                 }}
                 direction={variant === 'island' ? 'horizontal' : 'vertical'}
               />
             </div>
           </div>
+          {pinFeedback && (
+            <Toast
+              pending={pinFeedback === 'pending'}
+              message={
+                pinFeedback === 'pending'
+                  ? '正在更新置顶…'
+                  : pinFeedback === 'enabled'
+                    ? '已在右侧置顶'
+                    : '已取消右侧置顶'
+              }
+            />
+          )}
           {operation.error && <p role="alert">{operation.error}</p>}
           {notice && (
             <p className={styles.meta} role="status">
@@ -254,9 +289,9 @@ export function MomentCard({
           id={moment.id}
           service={service}
           onDone={() => setNotice('操作成功')}
-          onClose={() => {
+          onClose={(completed) => {
             setAction(null);
-            if (action !== 'reward') onRefresh();
+            if (completed && action === 'delete') onRefresh();
           }}
         />
       )}

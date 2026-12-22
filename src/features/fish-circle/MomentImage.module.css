@@ -6,6 +6,7 @@
   border-radius: inherit;
 }
 .slot[data-compact] {
+  container-type: inline-size;
   aspect-ratio: var(--circle-image-ratio, 1);
   max-height: var(--circle-image-max-height, none);
   contain: layout paint;
@@ -32,4 +33,20 @@
   font-size: 0.6875rem;
   padding: 8px;
   pointer-events: none;
+}
+
+@container (max-width: 100px) {
+  .state {
+    padding: 2px;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .state [data-loading-indicator] {
+    font-size: 0.6875rem;
+    gap: 2px;
+    line-height: 1.2;
+  }
+  .hint {
+    display: none;
+  }
 }

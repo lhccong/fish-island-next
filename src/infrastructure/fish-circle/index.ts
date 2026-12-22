@@ -47,6 +47,12 @@ export function createFishCircleClient(
     if (v !== true) throw new CircleError('服务器未确认操作成功');
     return true;
   }
+  async function listMoments(path: string, current: number, userId: string, signal: AbortSignal) {
+    return page(
+      await request(path, { current, pageSize: 10, ...(userId ? { userId } : {}) }, signal),
+      moment,
+    );
+  }
   return {
     async unreadReminderCount(signal) {
       const raw = await request('event_remind/my/unread/count', null, signal);
@@ -103,15 +109,11 @@ export function createFishCircleClient(
         cover: safeUrl(user.momentsBgUrl),
       };
     },
-    async list(current, userId, signal) {
-      return page(
-        await request(
-          'moments/list',
-          { current, pageSize: 10, ...(userId ? { userId } : {}) },
-          signal,
-        ),
-        moment,
-      );
+    list: (current, userId, signal) => listMoments('moments/list', current, userId, signal),
+    rightPins: (current, userId, signal) =>
+      listMoments('moments/right/list', current, userId, signal),
+    async setPin(momentId, target, enabled, signal) {
+      return confirmed(await request('moments/top', { momentId, [target]: enabled }, signal));
     },
     async save(draft, original, signal) {
       const result = await request(
@@ -138,12 +140,7 @@ export function createFishCircleClient(
     async action(action, momentId, value, signal) {
       const result = await request(
         `moments/${action}`,
-        action === 'delete'
-          ? { id: momentId }
-          : {
-              momentId,
-              ...(action === 'top' ? { top: value === 1 } : { points: value }),
-            },
+        action === 'delete' ? { id: momentId } : { momentId, points: value },
         signal,
       );
       confirmed(result);

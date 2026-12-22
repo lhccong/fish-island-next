@@ -35,6 +35,7 @@ export interface Moment {
   likeUsers: MomentLikeUser[];
   comments: number;
   top: boolean;
+  rightTop: boolean;
   visibility: number;
 }
 export interface Comment {
@@ -61,7 +62,8 @@ export interface Draft {
   media: Media[];
   music?: CircleSong;
 }
-export type MomentAction = 'delete' | 'top' | 'reward' | 'lottery';
+export type PinTarget = 'top' | 'rightTop';
+export type MomentAction = 'delete' | 'reward' | 'lottery';
 export interface LotteryConditions {
   following: boolean;
   minSponsorAmount: string | null;
@@ -123,6 +125,8 @@ export interface FishCirclePort {
   detail(id: string, signal: AbortSignal): Promise<Moment>;
   profile(id: string, signal: AbortSignal): Promise<CircleProfile>;
   list(page: number, userId: string, signal: AbortSignal): Promise<Page<Moment>>;
+  rightPins(page: number, userId: string, signal: AbortSignal): Promise<Page<Moment>>;
+  setPin(id: string, target: PinTarget, enabled: boolean, signal: AbortSignal): Promise<boolean>;
   save(draft: Draft, original: Moment | null, signal: AbortSignal): Promise<boolean>;
   like(id: string, signal: AbortSignal): Promise<boolean>;
   isPermanentVip(signal: AbortSignal): Promise<boolean>;

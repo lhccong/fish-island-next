@@ -49,6 +49,7 @@ it('海报只公开注册日期与最晚发言时分，不传精确时间、其�
     date: '2026.12.01',
     nickname: '合成昵称',
     persona: '气氛组组长',
+    personaKey: 'host',
     times: '2023.03.15 上岛摸鱼   ·   02:40 还在冒泡',
     phrase: null,
     speech: '聊天室发言 1,456 次',

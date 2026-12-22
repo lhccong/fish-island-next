@@ -69,7 +69,7 @@ export function PosterDialog({ report, onClose, returnFocusRef }: Props) {
       open
       layer="nested"
       title="分享年度海报"
-      description="预览图片后，保存或分享你的年度海报。"
+      description="预览、复制、分享或保存你的年度海报。"
       hideTitle
       hideDescription
       showCloseAction={false}

@@ -7,45 +7,24 @@ import {
   Sprout,
   Castle,
   Award,
-  Carrot,
-  Compass,
-  Dices,
-  Hammer,
-  HeartHandshake,
+  MailOpen,
   MessageCircleHeart,
-  Medal,
-  Megaphone,
-  MountainSnow,
-  NotebookPen,
-  Radio,
-  Repeat2,
-  Shell,
-  Sparkles,
-  Trophy,
-  type LucideIcon,
 } from 'lucide-react';
 import type { PersonaKey } from '@/domain/annual-report';
+import { paints, personaLogo } from './persona-logo';
 import styles from './Seascape.module.css';
 
-const symbols = [MessagesSquare, MessageCircleHeart, Gift, Sprout, Castle, Coins, Award, Crown];
-
-const emblems: Record<PersonaKey, LucideIcon> = {
-  host: Megaphone,
-  echo: Repeat2,
-  night: Radio,
-  journal: NotebookPen,
-  giver: HeartHandshake,
-  catcher: Gift,
-  popular: Sparkles,
-  farmer: Carrot,
-  smith: Hammer,
-  climber: MountainSnow,
-  spinner: Dices,
-  collector: Medal,
-  allround: Trophy,
-  newcomer: Compass,
-  quiet: Shell,
-};
+const symbols = [
+  MessagesSquare,
+  MessageCircleHeart,
+  Gift,
+  Sprout,
+  Castle,
+  Coins,
+  Award,
+  Crown,
+  MailOpen,
+];
 
 interface Props {
   chapter: number;
@@ -55,7 +34,7 @@ interface Props {
 
 export function Seascape({ chapter, persona, sailing }: Props) {
   const id = useId();
-  const Symbol = persona ? emblems[persona] : symbols[chapter];
+  const Symbol = symbols[chapter];
   const boatX = chapter < 0 || persona ? 83 : 74 + (chapter * 146) / (symbols.length - 1);
   return (
     <svg viewBox="0 0 340 340" aria-hidden="true" className={styles.art}>
@@ -101,25 +80,34 @@ export function Seascape({ chapter, persona, sailing }: Props) {
           />
         </g>
         <g className={styles.emblem} key={chapter}>
-          {persona && (
+          {persona ? (
             <g>
-              <circle cx="170" cy="137" r="64" fill="var(--color-report-foam)" />
-              <circle
-                cx="170"
-                cy="137"
-                r="57"
-                fill="none"
-                stroke="var(--color-report-swell)"
-                strokeWidth="2"
-                strokeDasharray="2 5"
-              />
+              <circle cx="170" cy="130" r="75" fill="var(--color-report-foam)" />
+              <svg
+                x="102"
+                y="70"
+                width="136"
+                height="119"
+                viewBox="0 0 160 140"
+                stroke="var(--color-report-hull)"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {personaLogo(persona).map(({ d, fill, stroke }) => (
+                  <path
+                    key={d}
+                    d={d}
+                    fill={fill === 'none' ? 'none' : 'var(' + paints[fill] + ')'}
+                    strokeWidth={stroke}
+                  />
+                ))}
+              </svg>
               <g fill="var(--color-report-ink)">
                 <use href={'#' + id + '-star'} x="99" y="110" />
                 <use href={'#' + id + '-star'} x="238" y="89" />
               </g>
             </g>
-          )}
-          {Symbol ? (
+          ) : Symbol ? (
             <Symbol
               x="130"
               y="97"

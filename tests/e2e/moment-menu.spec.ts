@@ -22,7 +22,13 @@ for (const skin of builtinSkins) {
       await more.click();
       await expect(menu).toBeVisible();
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await expect(menu.getByRole('menuitem')).toHaveText(['发起抽奖', '置顶动态', '修改', '删除']);
+      await expect(menu.getByRole('menuitem')).toHaveText([
+        '发起抽奖',
+        '右侧置顶',
+        '小圈置顶',
+        '修改',
+        '删除',
+      ]);
       const box = (await menu.boundingBox())!;
       const anchor = (await more.boundingBox())!;
       expect(box.width).toBeLessThan(180);
@@ -60,15 +66,15 @@ for (const skin of builtinSkins) {
       await expect(menu).toHaveCount(0);
       state.mutationFailure = true;
       await more.click();
-      await menu.getByRole('menuitem', { name: '置顶动态', exact: true }).click();
+      await menu.getByRole('menuitem', { name: '小圈置顶', exact: true }).click();
       await expect(page.getByRole('alert')).toContainText('合成操作失败');
       await expect(more).toBeEnabled();
       state.mutationFailure = false;
       await more.click();
-      await menu.getByRole('menuitem', { name: '置顶动态', exact: true }).click();
+      await menu.getByRole('menuitem', { name: '小圈置顶', exact: true }).click();
       await expect(page.getByRole('article')).toHaveAttribute('data-pinned', 'true');
       await more.click();
-      await expect(menu.getByRole('menuitem', { name: '取消置顶' })).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: '取消小圈置顶' })).toBeVisible();
       await page.keyboard.press('Escape');
       state.delay = 300;
       await page.getByRole('button', { name: '刷新动态' }).click();

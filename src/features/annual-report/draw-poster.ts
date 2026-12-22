@@ -1,4 +1,5 @@
 import type { PosterContent } from './poster-content';
+import { paints, personaLogo } from './persona-logo';
 
 function palette() {
   const styles = getComputedStyle(document.documentElement);
@@ -16,6 +17,9 @@ function palette() {
     hull: color('hull'),
     glow: color('glow'),
     line: color('line'),
+    fish: Object.fromEntries(
+      Object.entries(paints).map(([key, token]) => [key, styles.getPropertyValue(token).trim()]),
+    ),
   };
 }
 
@@ -31,7 +35,7 @@ function star(ctx: Pen, x: number, y: number, size: number, color: string) {
   ctx.restore();
 }
 
-function drawCoast(ctx: Pen, c: Palette, logo: HTMLImageElement) {
+function drawCoast(ctx: Pen, c: Palette, persona: PosterContent['personaKey']) {
   function fill(path: string, color: string) {
     ctx.fillStyle = color;
     ctx.fill(new Path2D(path));
@@ -50,23 +54,29 @@ function drawCoast(ctx: Pen, c: Palette, logo: HTMLImageElement) {
   sky.addColorStop(1, c.sky);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 540, 268);
+  const glow = ctx.createRadialGradient(409, 157, 0, 409, 157, 144);
+  // Keep the sun's RGB at zero opacity so Canvas doesn't fade through black.
+  const sunlight = (alpha: number) => `rgb(from ${c.sun} r g b / ${alpha})`;
+  glow.addColorStop(0, sunlight(0.58));
+  glow.addColorStop(0.4, sunlight(0.38));
+  glow.addColorStop(0.75, sunlight(0.08));
+  glow.addColorStop(1, sunlight(0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 540, 268);
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, 540, 268);
-  ctx.clip();
-  for (const radius of [140, 118, 96]) {
-    ctx.beginPath();
-    ctx.arc(409, 180, radius, 0, Math.PI * 2);
-    ctx.globalAlpha = radius === 96 ? 1 : 0.22;
-    ctx.fillStyle = c.sun;
-    ctx.fill();
+  ctx.translate(329, 87);
+  for (const { d, fill, stroke } of personaLogo(persona)) {
+    const shape = new Path2D(d);
+    if (fill !== 'none') {
+      ctx.fillStyle = c.fish[fill]!;
+      ctx.fill(shape);
+    }
+    if (stroke) {
+      ctx.lineWidth = stroke;
+      ctx.strokeStyle = c.hull;
+      ctx.stroke(shape);
+    }
   }
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(409, 168, 67, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.drawImage(logo, 341, 100, 136, 136);
   ctx.restore();
   fill(
     'M-4 223Q8 200 22 207Q40 185 57 211Q78 204 88 223ZM466 192Q477 174 492 179Q513 144 534 178Q544 172 559 192Z',
@@ -78,7 +88,7 @@ function drawCoast(ctx: Pen, c: Palette, logo: HTMLImageElement) {
     c.ink,
     3,
   );
-  star(ctx, 278, 42, 7, c.swell);
+  star(ctx, 296, 42, 7, c.swell);
   star(ctx, 514, 125, 9, c.tide);
   star(ctx, 311, 143, 11, c.swell);
   fill('M0 240Q78 213 191 238T385 237T540 220V285H0Z', c.foam);
@@ -128,12 +138,14 @@ function typeset(ctx: Pen, c: Palette, data: PosterContent) {
   }
   ctx.textAlign = 'left';
   star(ctx, 47, 44, 11, c.swell);
-  text('摸鱼岛  ·  年终总结', 68, 51, 19, c.ink);
-  ctx.font = '800 96px ' + family;
+  text('摸鱼岛 · ' + data.year + ' 年终总结', 68, 51, 18, c.muted, 600, 215);
+  text('我的摸鱼人格', 38, 99, 23, c.ink);
+  // Keep the entire name in the space between the left margin and the fish.
+  ctx.font = '800 64px ' + family;
+  const size = 64 * Math.min(1, 256 / ctx.measureText(data.persona).width);
+  ctx.font = '800 ' + size + 'px ' + family;
   ctx.fillStyle = c.text;
-  ctx.fillText(data.year, 31, 142, 251);
-  text('摸鱼人格', 38, 186, 16, c.muted, 600);
-  text(data.persona, 114, 187, 25, c.ink, 700, 156);
+  ctx.fillText(data.persona, 35, 174);
 
   ctx.textAlign = 'center';
   const { stats, phrase } = data;
@@ -176,9 +188,7 @@ function typeset(ctx: Pen, c: Palette, data: PosterContent) {
 }
 
 export async function drawPoster(data: PosterContent, colors: Palette, signal: AbortSignal) {
-  const logo = new Image();
-  logo.src = '/pwa/app-512.png?v=moyudao-4';
-  await logo.decode();
+  await document.fonts.ready;
   signal.throwIfAborted();
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -188,7 +198,7 @@ export async function drawPoster(data: PosterContent, colors: Palette, signal: A
   ctx.scale(2, 2);
   ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, 540, 810);
-  drawCoast(ctx, colors, logo);
+  drawCoast(ctx, colors, data.personaKey);
   typeset(ctx, colors, data);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('PNG unavailable');

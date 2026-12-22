@@ -26,7 +26,7 @@ export async function checkPersona(dialog: Locator, mobile: boolean, persona: ty
   await expect(region.getByRole('heading')).toHaveText(persona.name);
   await expect(region).toContainText(persona.motto);
   await expect(region).toContainText(persona.reason);
-  await expect(dialog).toContainText('摸鱼人格 · 9 / 9');
+  await expect(dialog).toContainText('摸鱼人格 · 10 / 10');
   await expect(region.locator('svg svg')).toHaveCount(1);
   expect(await region.evaluate((el) => el.scrollTop)).toBe(0);
   await checkLayout(dialog, mobile);
@@ -65,8 +65,10 @@ export async function checkPoster(
   const image = poster.getByRole('img');
   const region = poster.getByRole('region', { name: '海报预览' });
   const toggle = poster.getByRole('switch', { name: '展示口头禅' });
+  const copy = action('复制图片');
   const save = action('保存图片');
   await page.evaluate((empty) => {
+    let denyCopy = !empty;
     if (!empty) {
       const original = HTMLCanvasElement.prototype.toBlob;
       HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
@@ -94,7 +96,22 @@ export async function checkPoster(
         configurable: true,
         value: {
           write: async (items: ClipboardItem[]) => {
+            if (denyCopy) {
+              denyCopy = false;
+              await new Promise<void>((resolve) =>
+                document.addEventListener('deny-copy', () => resolve(), { once: true }),
+              );
+              throw new DOMException('Denied', 'NotAllowedError');
+            }
             const blob = await items[0]!.getType('image/png');
+            const preview = document.querySelector<HTMLImageElement>(
+              'img[src^="blob:"][alt*="年度海报"]',
+            )!;
+            const expected = await (await fetch(preview.src)).arrayBuffer();
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            const original = new Uint8Array(expected);
+            if (bytes.length !== original.length || bytes.some((v, i) => v !== original[i]))
+              throw new Error('Clipboard image differs from the preview');
             document.body.dataset.copied = blob.type;
           },
         },
@@ -106,7 +123,6 @@ export async function checkPoster(
   await press(trigger);
   if (!empty) {
     await expect(poster.getByRole('status')).toContainText('正在生成海报');
-    // The first render loads and decodes the app icon before reaching the canvas stub.
     await expect(page.locator('body')).toHaveAttribute('data-drawing', 'true', { timeout: 20000 });
     await checkLayout(poster, mobile);
     await page.evaluate(() => document.dispatchEvent(new Event('fail-poster')));
@@ -132,6 +148,8 @@ export async function checkPoster(
   if (empty) await expect(image).not.toHaveAttribute('alt', /还在冒泡/);
   else await expect(image).toHaveAttribute('alt', /02:40 还在冒泡/);
   await checkLayout(poster, mobile);
+  await expect(copy).toBeEnabled();
+  expect((await copy.boundingBox())!.height).toBe(mobile ? 44 : 32);
   if (process.env.ANNUAL_CAPTURE)
     await poster.screenshot({
       path: info.outputPath(empty ? 'empty.png' : 'poster.png'),
@@ -141,7 +159,7 @@ export async function checkPoster(
     await expect(toggle).toHaveCount(0);
     await expect(image).toHaveAttribute('alt', /静静听海/);
     await expect(action('分享海报')).toHaveCount(0);
-    await press(action('复制图片'));
+    await press(copy);
     await expect(poster.getByRole('status')).toContainText('图片已复制');
     await expect(page.locator('body')).toHaveAttribute('data-copied', 'image/png');
     const original = page.viewportSize()!;
@@ -165,12 +183,33 @@ export async function checkPoster(
     await press(action('关闭海报'));
     await page.setViewportSize(original);
   } else {
+    await expect(action('分享海报')).toBeEnabled();
+    expect((await copy.boundingBox())!.y).toBe((await save.boundingBox())!.y);
+    if (mobile) await copy.tap();
+    else {
+      await copy.hover();
+      await copy.focus();
+      await copy.press('Enter');
+    }
+    await expect(poster.getByRole('status')).toContainText('复制中');
+    await expect(save).toBeDisabled();
+    await expect(action('分享海报')).toBeDisabled();
+    await page.evaluate(() => document.dispatchEvent(new Event('deny-copy')));
+    await expect(poster.getByRole('alert')).toContainText('复制失败');
+    await expect(save).toBeEnabled();
+    await checkLayout(poster, mobile);
+    await press(copy);
+    await expect(poster.getByRole('status')).toContainText('图片已复制到剪贴板');
     await expect(toggle).not.toBeChecked();
     await expect(image).toHaveAttribute('alt', /12,680/);
     const plain = await image.getAttribute('src');
     await press(toggle);
     await expect(toggle).toBeChecked();
     await expect(image).toHaveAttribute('alt', /合成短句/);
+    await expect(poster.getByRole('status')).toHaveCount(0);
+    await press(copy);
+    await expect(poster.getByRole('status')).toContainText('图片已复制到剪贴板');
+    await checkLayout(poster, mobile);
     const url = await image.getAttribute('src');
     expect(url).not.toEqual(plain);
     await page.evaluate(async () => {

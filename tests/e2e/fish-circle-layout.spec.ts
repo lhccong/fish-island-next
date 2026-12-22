@@ -5,6 +5,7 @@ test('wechat sidebar preserves legacy cover and cards on desktop and mobile', as
   page,
 }, testInfo) => {
   if (page.viewportSize()!.width > 760) await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.addInitScript(() => localStorage.setItem('fish-island:skin', 'wechat'));
   await setup(page, false, { visual: true });
   const card = page.getByRole('article', { name: '合成岛友的动态', exact: true });
   await expect(
@@ -26,7 +27,7 @@ test('wechat sidebar preserves legacy cover and cards on desktop and mobile', as
   await expect(card).not.toContainText('T08:30:00');
   if (page.viewportSize()!.width > 760) {
     await expect(page.getByRole('link', { name: '热榜', exact: true }).locator('svg')).toHaveClass(
-      /lucide-camera/,
+      /lucide-contact-round/,
     );
     await expect(
       page.getByRole('link', { name: '鱼小圈', exact: true }).locator('svg'),
@@ -44,17 +45,19 @@ test('wechat sidebar preserves legacy cover and cards on desktop and mobile', as
   await expect(cover.getByRole('img', { name: '鱼小圈封面', exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('circle-profile.png'), fullPage: true });
   if (page.viewportSize()!.width > 1180) {
-    const pinned = page.getByRole('complementary', { name: '已加载置顶动态', exact: true });
+    const pinned = page.getByRole('complementary', { name: '置顶动态', exact: true });
     await expect(pinned).toBeVisible();
     const cardBox = await card.boundingBox();
     const pinsBox = await pinned.boundingBox();
     expect(pinsBox!.x).toBeGreaterThan(cardBox!.x + cardBox!.width);
-    await pinned.getByRole('button', { name: '定位置顶动态：合成岛友' }).click();
   } else {
-    await page.locator('summary').filter({ hasText: '置顶动态' }).click();
-    await page.locator('details').getByRole('button', { name: '定位置顶动态：合成岛友' }).click();
+    await page.getByRole('button', { name: /^置顶动态/ }).click();
   }
-  await expect(card).toBeFocused();
+  const pin = page.getByRole('button', { name: /^查看置顶动态/ });
+  await pin.getByRole('img', { name: '置顶图片 1' }).click();
+  await expect(page.getByRole('region', { name: '动态详情', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '返回鱼小圈' }).click();
+  await expect(pin).toBeFocused();
   await card.getByRole('button', { name: '查看更多 2 条评论' }).click();
   await expect(card.getByText('第四条合成评论', { exact: true })).toBeVisible();
   const more = card.getByRole('button', { name: '更多动态操作' });

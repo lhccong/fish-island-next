@@ -275,6 +275,12 @@
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
+@media (min-width: 1181px) {
+  .feed {
+    /* 右侧默认浮球宽 80px，距窗口 12px；宽屏仍保持封面与双栏居中。 */
+    margin-inline-end: max(76px, (100% - 1100px) / 2);
+  }
+}
 @media (max-width: 1180px) {
   .layout {
     display: block;

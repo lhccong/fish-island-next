@@ -1,6 +1,7 @@
 import type { AnnualReport, Peak } from '@/domain/annual-report';
 import { MomentChapter } from './MomentChapter';
 import { IslandChapter } from './IslandChapter';
+import { LetterChapter } from './LetterChapter';
 import styles from './Report.module.css';
 
 function number(n: number) {
@@ -192,6 +193,8 @@ export function Chapter({ report: r, index }: { report: AnnualReport; index: num
       );
     case 7:
       return <IslandChapter records={r.island.records} />;
+    case 8:
+      return <LetterChapter nickname={r.nickname} />;
     default:
       return (
         <>

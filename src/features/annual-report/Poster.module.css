@@ -99,7 +99,7 @@
     width: min(100%, 440px);
   }
   .footer {
-    padding-inline: var(--space-5);
+    padding-inline: 20px;
   }
   .choice,
   .feedback {

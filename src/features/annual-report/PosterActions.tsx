@@ -4,30 +4,36 @@ import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import styles from './Poster.module.css';
 
-function shareMethod(file: File) {
-  if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] }))
-    return 'share';
-  if (typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function')
-    return 'copy';
-  return 'save';
-}
+type Status = 'idle' | 'copying' | 'sharing' | 'copied' | 'copyFailed' | 'shareFailed';
 
 export function PosterActions({ file, url }: { file: File; url: string }) {
-  const method = shareMethod(file);
-  const [status, setStatus] = useState<'idle' | 'busy' | 'copied' | 'failed'>('idle');
+  const canCopy =
+    typeof ClipboardItem !== 'undefined' &&
+    typeof navigator.clipboard?.write === 'function' &&
+    (ClipboardItem.supports?.(file.type) ?? true);
+  const canShare = typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] });
+  const [status, setStatus] = useState<Status>('idle');
+  const busy = status === 'copying' || status === 'sharing';
+
+  async function copy() {
+    setStatus('copying');
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+      setStatus('copied');
+    } catch {
+      setStatus('copyFailed');
+    }
+  }
 
   async function share() {
-    setStatus('busy');
+    setStatus('sharing');
     try {
-      if (method === 'share') {
-        await navigator.share({ files: [file] });
-        setStatus('idle');
-      } else {
-        await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
-        setStatus('copied');
-      }
+      await navigator.share({ files: [file] });
+      setStatus('idle');
     } catch (error) {
-      setStatus(error instanceof DOMException && error.name === 'AbortError' ? 'idle' : 'failed');
+      setStatus(
+        error instanceof DOMException && error.name === 'AbortError' ? 'idle' : 'shareFailed',
+      );
     }
   }
   function save() {
@@ -40,26 +46,23 @@ export function PosterActions({ file, url }: { file: File; url: string }) {
 
   return (
     <>
-      {status === 'failed' && (
+      {(status === 'copyFailed' || status === 'shareFailed') && (
         <span className={styles.feedback} role="alert">
-          操作失败，请保存图片后分享。
+          {status === 'copyFailed'
+            ? '复制失败，请允许访问剪贴板后重试，或保存图片。'
+            : '分享失败，请保存图片后分享。'}
         </span>
       )}
       {status === 'copied' && (
         <span className={styles.feedback} role="status">
-          图片已复制
+          图片已复制到剪贴板
         </span>
       )}
       <div className={styles.actions}>
-        {method !== 'save' && (
-          <Button variant="secondary" disabled={status === 'busy'} onClick={() => void share()}>
-            {status === 'busy' ? (
-              <LoadingIndicator compact>处理中…</LoadingIndicator>
-            ) : method === 'share' ? (
-              <>
-                <Share2 size={16} aria-hidden />
-                分享海报
-              </>
+        {canCopy && (
+          <Button variant="secondary" disabled={busy} onClick={() => void copy()}>
+            {status === 'copying' ? (
+              <LoadingIndicator compact>复制中…</LoadingIndicator>
             ) : (
               <>
                 <Copy size={16} aria-hidden />
@@ -68,7 +71,19 @@ export function PosterActions({ file, url }: { file: File; url: string }) {
             )}
           </Button>
         )}
-        <Button onClick={save} disabled={status === 'busy'}>
+        {canShare && (
+          <Button variant="secondary" disabled={busy} onClick={() => void share()}>
+            {status === 'sharing' ? (
+              <LoadingIndicator compact>分享中…</LoadingIndicator>
+            ) : (
+              <>
+                <Share2 size={16} aria-hidden />
+                分享海报
+              </>
+            )}
+          </Button>
+        )}
+        <Button onClick={save} disabled={busy}>
           <Download size={16} aria-hidden />
           保存图片
         </Button>

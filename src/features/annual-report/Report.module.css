@@ -86,8 +86,26 @@
   gap: var(--space-6);
   overflow-wrap: anywhere;
 }
-.story[data-island='true'] {
+.story[data-compact-art='true'] {
   padding-block: var(--space-3);
+}
+@media (min-width: 761px) {
+  .story[data-letter='true'] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  .story[data-letter='true'] > svg {
+    position: sticky;
+    inset-block: var(--space-3);
+  }
+}
+.story[data-letter='true'] .copy {
+  gap: var(--space-2);
+  line-height: 1.7;
+}
+.signature {
+  justify-self: end;
+  color: var(--color-accent-text);
+  font-weight: 600;
 }
 .error {
   grid-template-columns: 1fr;
@@ -290,7 +308,7 @@
     gap: var(--space-2);
     line-height: 1.75;
   }
-  .story[data-island='true'] > svg {
+  .story[data-compact-art='true'] > svg {
     max-width: clamp(112px, 21dvh, 210px);
   }
   .copy h3 {

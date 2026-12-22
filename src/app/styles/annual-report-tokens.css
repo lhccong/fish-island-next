@@ -12,6 +12,14 @@
   --color-report-line: #e2c7ac;
   --color-report-glow: #ffedd5;
   --color-report-hover: #ffab55;
+  --color-report-fish-belly: #fffdf3;
+  --color-report-fish-lagoon: #4dc9d4;
+  --color-report-fish-blue: #56a5f3;
+  --color-report-fish-mint: #6bd6a4;
+  --color-report-fish-coral: #ff7658;
+  --color-report-fish-rose: #ff92b2;
+  --color-report-fish-iris: #a394fa;
+  --color-report-fish-gold: #ffcd55;
 }
 
 :root[data-color-mode='dark'] {

@@ -29,6 +29,7 @@ export function posterContent(report: AnnualReport, withPhrase: boolean) {
     date: report.generatedAt.slice(0, 10).replaceAll('-', '.'),
     nickname: report.nickname,
     persona: report.persona.name,
+    personaKey: report.persona.key,
     times: [
       report.registeredAt.slice(0, 10).replaceAll('-', '.') + ' 上岛摸鱼',
       chat.latestSpeechAt && chat.latestSpeechAt.slice(11, 16) + ' 还在冒泡',

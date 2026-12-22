@@ -9,8 +9,7 @@ import { AnnualReportContext } from './annual-report-context';
 export function AnnualReportProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const { key } = useLocation();
-  // Temporarily limit the annual report preview to one account.
-  const user = session.status === 'authenticated' && session.user.id === '1' ? session.user : null;
+  const user = session.status === 'authenticated' ? session.user : null;
   const reportSession = useReportSession(annualReport, user?.id);
   const [opened, setOpened] = useState<{ id: string; route: string } | null>(null);
   const origin = useRef<HTMLElement | null>(null);

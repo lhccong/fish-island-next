@@ -43,6 +43,9 @@ export async function setup(
     profileFailure: options.profileFailure ?? false,
     brokenCover: options.brokenCover ?? false,
     top: options.visual ?? false,
+    rightTop: options.visual ?? false,
+    feedRequests: 0,
+    rightFilter: '',
     empty: false,
     fail: false,
     delay: 0,
@@ -120,7 +123,22 @@ export async function setup(
     if (path.startsWith('lottery/')) await lotteryResponse;
     if (state.delay) await new Promise((resolve) => setTimeout(resolve, state.delay));
     if (state.expired) return r.fulfill({ json: { code: 40100, message: '登录过期' } });
+    if (path === 'right/list' || path === 'detail') {
+      const moment = {
+        ...post,
+        content: state.text,
+        mediaJson: state.media,
+        isTop: Number(state.top),
+        isRightTop: Number(state.rightTop),
+        commentNum: state.commentTotal,
+      };
+      if (path === 'detail') return r.fulfill({ json: { code: 0, data: moment } });
+      state.rightFilter = String(body.userId || '');
+      const records = state.rightTop && !state.removed && !state.empty ? [moment] : [];
+      return r.fulfill({ json: { code: 0, data: { records, total: records.length } } });
+    }
     if (path === 'list') {
+      state.feedRequests++;
       state.page = Number(body.current);
       state.filter = String(body.userId || '');
       if (state.fail) return r.fulfill({ status: 503, json: {} });
@@ -138,6 +156,7 @@ export async function setup(
                       mediaJson: state.media,
                       userAvatar: state.visual ? 'https://circle.test/avatar.svg' : null,
                       isTop: state.top ? 1 : 0,
+                      isRightTop: Number(state.rightTop),
                       location: state.visual ? '摸鱼小岛' : '',
                       likeUserNames: state.visual ? '清风,海盐,小岛' : '',
                       commentNum: state.commentTotal,
@@ -165,7 +184,10 @@ export async function setup(
     }
     if (path === 'update') state.text = String(body.content);
     if (path === 'delete') state.removed = true;
-    if (path === 'top') state.top = body.top === true;
+    if (path === 'top') {
+      if (typeof body.top === 'boolean') state.top = body.top;
+      if (typeof body.rightTop === 'boolean') state.rightTop = body.rightTop;
+    }
     if (path === 'comment/add') {
       state.comment = String(body.content);
       state.replyParent = String(body.parentId || '');

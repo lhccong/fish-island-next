@@ -20,6 +20,7 @@ const chapters = [
   '积分日历',
   '我的称号',
   '全岛之最',
+  '岛主来信',
   '摸鱼人格',
 ] as const;
 interface Props {
@@ -39,6 +40,7 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
   const report = state.kind === 'ready' ? state.report : null;
   const last = chapter === chapters.length - 1;
   const island = chapters[chapter] === '全岛之最';
+  const letter = chapters[chapter] === '岛主来信';
   const cutoff = island ? report?.island.asOf : report?.generatedAt;
   function submit(year?: number) {
     region.current?.focus({ preventScroll: true });
@@ -122,7 +124,8 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
           ) : (
             <article
               className={styles.story}
-              data-island={island}
+              data-compact-art={island || letter}
+              data-letter={letter}
               key={chapter}
               onTouchStart={(e) => {
                 const point = e.touches[0];
@@ -146,7 +149,7 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
               <div className={styles.copy} aria-live="polite">
                 {state.kind === 'invitation' ? (
                   <>
-                    <p className={styles.kicker}>{name}，展信好</p>
+                    <p className={styles.kicker}>{name}，展信佳</p>
                     <h3>
                       <strong>{state.year}</strong>在岛上的这一年
                     </h3>
@@ -173,9 +176,11 @@ export default function AnnualReportDialog({ session, name, returnFocusRef, onCl
           {state.kind === 'error' && <Button onClick={() => submit()}>重新查询</Button>}
           {report && cutoff && (
             <>
-              <time dateTime={cutoff}>
-                截至 {cutoff.slice(5, 10).replace('-', '月')}日 {cutoff.slice(11, 16)}
-              </time>
+              {!letter && (
+                <time dateTime={cutoff}>
+                  截至 {cutoff.slice(5, 10).replace('-', '月')}日 {cutoff.slice(11, 16)}
+                </time>
+              )}
               <Button disabled={chapter === 0} variant="secondary" onClick={() => go(chapter - 1)}>
                 <ArrowLeft size={16} aria-hidden />
                 回看

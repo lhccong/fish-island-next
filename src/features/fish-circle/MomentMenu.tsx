@@ -1,6 +1,16 @@
 import type { RefObject } from 'react';
-import { Ellipsis, EllipsisVertical, Gift, Trophy, Pencil, Trash2, Pin } from 'lucide-react';
-import type { MomentAction } from '@/domain/fish-circle';
+import {
+  Ellipsis,
+  EllipsisVertical,
+  Gift,
+  Trophy,
+  Pencil,
+  Trash2,
+  Pin,
+  PinOff,
+  PanelRight,
+} from 'lucide-react';
+import type { MomentAction, PinTarget } from '@/domain/fish-circle';
 import { DropdownMenu } from '@/shared/ui/DropdownMenu';
 import styles from './MomentMenu.module.css';
 interface Props {
@@ -8,10 +18,11 @@ interface Props {
   owner: boolean;
   admin: boolean;
   top: boolean;
+  rightTop: boolean;
   pending: boolean;
   onEdit: () => void;
   onAction: (action: MomentAction) => void;
-  onToggleTop: () => void;
+  onToggleTop: (target: PinTarget) => void;
   direction?: 'horizontal' | 'vertical';
 }
 export function MomentMenu({
@@ -19,6 +30,7 @@ export function MomentMenu({
   owner,
   admin,
   top,
+  rightTop,
   pending,
   onEdit,
   onAction,
@@ -57,11 +69,22 @@ export function MomentMenu({
         ...(admin
           ? [
               {
-                label: top ? '取消置顶' : '置顶动态',
-                icon: <Pin size={14} aria-hidden="true" />,
-                tone: 'highlight' as const,
+                label: rightTop ? '取消右侧置顶' : '右侧置顶',
+                icon: <PanelRight size={14} aria-hidden="true" />,
+                ...(rightTop ? { tone: 'highlight' as const } : {}),
                 disabled: pending,
-                onSelect: onToggleTop,
+                onSelect: () => onToggleTop('rightTop'),
+              },
+              {
+                label: top ? '取消小圈置顶' : '小圈置顶',
+                icon: top ? (
+                  <PinOff size={14} aria-hidden="true" />
+                ) : (
+                  <Pin size={14} aria-hidden="true" />
+                ),
+                ...(top ? { tone: 'highlight' as const } : {}),
+                disabled: pending,
+                onSelect: () => onToggleTop('top'),
               },
             ]
           : []),

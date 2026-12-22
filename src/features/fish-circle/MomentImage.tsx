@@ -86,7 +86,9 @@ function ImageFeedback({ state }: { state: ImageState }) {
       {state === 'loading' ? (
         <LoadingIndicator compact>加载图片…</LoadingIndicator>
       ) : (
-        <span role="alert">图片未能加载，点击查看</span>
+        <span role="alert">
+          图片未能加载<span className={styles.hint}>，点击查看</span>
+        </span>
       )}
     </span>
   );

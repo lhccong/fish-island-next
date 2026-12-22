@@ -83,7 +83,7 @@ test('publish, like, comment, edit, lottery, top and delete on touch and desktop
   await expect(dialog.getByRole('list', { name: '中奖岛友' })).toContainText('合成岛友3');
   await dialog.getByRole('button', { name: '完成' }).click();
   await page.getByRole('button', { name: '更多动态操作' }).click();
-  await page.getByRole('menuitem', { name: '置顶动态', exact: true }).click();
+  await page.getByRole('menuitem', { name: '小圈置顶', exact: true }).click();
   await expect.poll(() => state.actions.includes('top')).toBe(true);
   await page.getByRole('button', { name: '更多动态操作' }).click();
   await page.getByRole('menuitem', { name: '删除', exact: true }).click();

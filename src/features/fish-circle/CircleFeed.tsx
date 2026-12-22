@@ -26,7 +26,7 @@ interface Props {
   name: string;
   onExit: () => void;
   onViewUser: (id: string, name: string) => void;
-  sharedMoment: { id: string; close: (() => void) | undefined };
+  sharedMoment: { id: string; open: (id: string) => void; close: (() => void) | undefined };
 }
 export function CircleFeed({
   service,
@@ -43,6 +43,24 @@ export function CircleFeed({
     [service, userId],
   );
   const { result, refresh, loadMore, loadingMore, error: pageError, hasMore } = usePage(load);
+  const loadPins = useCallback(
+    (p: number, signal: AbortSignal) => service.rightPins(p, userId, signal),
+    [service, userId],
+  );
+  const pins = usePage(loadPins);
+  const [rightChanges, setRightChanges] = useState<Record<string, boolean>>({});
+  function updateRightTop(id: string, enabled: boolean) {
+    setRightChanges((current) => ({ ...current, [id]: enabled }));
+    pins.refresh();
+  }
+  function refreshFeed() {
+    setRightChanges({});
+    refresh();
+  }
+  function refreshAll() {
+    refreshFeed();
+    pins.refresh();
+  }
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState('');
   const showingDetail = !!sharedMoment.id;
@@ -77,9 +95,7 @@ export function CircleFeed({
               title="刷新动态"
               aria-label="刷新动态"
               disabled={result.status === 'loading'}
-              onClick={() => {
-                refresh();
-              }}
+              onClick={refreshAll}
             >
               <RefreshCw size={16} aria-hidden="true" />
             </button>
@@ -104,23 +120,14 @@ export function CircleFeed({
         onViewSelf={() => onViewUser(user.id, user.name)}
       />
       <div className={styles.layout}>
-        {result.status === 'ready' && (
-          <PinnedMoments
-            moments={result.data.items.filter((m) => m.top)}
-            onSelect={(id) => {
-              const element = document.getElementById(`circle-moment-${id}`);
-              element?.scrollIntoView({ block: 'start', behavior: 'instant' });
-              element?.focus({ preventScroll: true });
-            }}
-          />
-        )}
+        <PinnedMoments page={pins} active={!showingDetail} onSelect={sharedMoment.open} />
         <div className={styles.timeline}>
           {notice && <p role="status">{notice}</p>}
           {result.status === 'loading' && <LoadingIndicator>正在加载鱼小圈…</LoadingIndicator>}
           {result.status === 'error' && (
             <div className={styles.state} role="alert">
               <p>{result.message}</p>
-              <button type="button" onClick={refresh}>
+              <button type="button" onClick={refreshFeed}>
                 重试动态
               </button>
             </div>
@@ -131,10 +138,12 @@ export function CircleFeed({
                 result.data.items.map((moment) => (
                   <MomentCard
                     key={moment.id}
-                    moment={moment}
+                    moment={{ ...moment, rightTop: rightChanges[moment.id] ?? moment.rightTop }}
                     user={user}
                     service={service}
-                    onRefresh={refresh}
+                    onRefresh={refreshAll}
+                    onCircleTopChange={refreshFeed}
+                    onRightTopChange={updateRightTop}
                     onViewUser={onViewUser}
                   />
                 ))
@@ -161,7 +170,7 @@ export function CircleFeed({
           onSaved={() => {
             setPublishing(false);
             setNotice('发布成功');
-            refresh();
+            refreshFeed();
           }}
         />
       )}
@@ -193,6 +202,8 @@ export function CircleFeed({
             service={service}
             user={user}
             onClose={() => sharedMoment.close?.()}
+            onRightTopChange={updateRightTop}
+            onMomentChange={refreshAll}
             onViewUser={onViewUser}
           />
         )}

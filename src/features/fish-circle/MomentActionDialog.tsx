@@ -13,7 +13,6 @@ const rewardPresets = [5, 10, 15, maxRewardPoints];
 type SimpleAction = Exclude<MomentAction, 'lottery'>;
 const titles: Record<SimpleAction, string> = {
   delete: '删除动态',
-  top: '置顶动态',
   reward: '打赏动态',
 };
 export function MomentActionDialog({
@@ -29,7 +28,7 @@ export function MomentActionDialog({
   id: string;
   service: FishCirclePort;
   onDone: () => void;
-  onClose: () => void;
+  onClose: (completed: boolean) => void;
 }) {
   const isReward = action === 'reward';
   const [value, setValue] = useState(isReward ? '10' : '1');
@@ -46,16 +45,10 @@ export function MomentActionDialog({
       {...(returnFocusRef ? { returnFocusRef } : {})}
       open
       onOpenChange={(open) => {
-        if (!open && !operation.pending) onClose();
+        if (!open && !operation.pending) onClose(!!result);
       }}
       title={titles[action]}
-      description={
-        isReward
-          ? '确认后扣除相应积分。'
-          : action === 'delete'
-            ? '删除后无法恢复，请确认。'
-            : '确认置顶这条动态？'
-      }
+      description={isReward ? '确认后扣除相应积分。' : '删除后无法恢复，请确认。'}
       showCloseAction={false}
       dismissLabel="关闭操作"
       className={styles.dialog ?? ''}
@@ -116,10 +109,14 @@ export function MomentActionDialog({
           {result && <p role="status">{result}</p>}
           <div className={styles.actions}>
             {result ? (
-              <Button onClick={onClose}>完成</Button>
+              <Button onClick={() => onClose(true)}>完成</Button>
             ) : (
               <>
-                <Button variant="secondary" disabled={operation.pending} onClick={onClose}>
+                <Button
+                  variant="secondary"
+                  disabled={operation.pending}
+                  onClick={() => onClose(false)}
+                >
                   取消
                 </Button>
                 <Button type="submit" disabled={!valid || operation.pending}>

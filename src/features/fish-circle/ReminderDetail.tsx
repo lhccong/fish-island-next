@@ -23,6 +23,8 @@ type Props = {
   onClose: () => void;
   onViewUser: (id: string, name: string) => void;
   backLabel?: string;
+  onRightTopChange?: (id: string, enabled: boolean) => void;
+  onMomentChange?: () => void;
 } & (
   | { reminder: CircleReminder; momentId?: never; reminderActions: ReminderActions }
   | { reminder?: never; momentId: string; reminderActions?: never }
@@ -36,6 +38,8 @@ export function ReminderDetail({
   backLabel = '返回鱼小圈',
   onViewUser,
   reminderActions,
+  onRightTopChange,
+  onMomentChange,
 }: Props) {
   const load = useCallback(
     async (_page: number, signal: AbortSignal) => ({
@@ -95,7 +99,11 @@ export function ReminderDetail({
                 }
                 user={user}
                 service={service}
-                onRefresh={refresh}
+                onRightTopChange={onRightTopChange}
+                onRefresh={() => {
+                  refresh();
+                  onMomentChange?.();
+                }}
                 onViewUser={onViewUser}
               />
             ))}

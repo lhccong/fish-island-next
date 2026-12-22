@@ -16,14 +16,14 @@ export async function checkReportAccess(page: Page, mobile: boolean, mode: strin
   const menu = page.getByRole('menu', { name: '用户菜单' });
   await expect(menu.getByRole('menuitem', { name: '我的卡片' })).toBeVisible();
   await expect(menu.getByRole('menuitem', { name: '我的黑名单' })).toBeVisible();
-  await expect(menu.getByText('年终总结')).toHaveCount(0);
+  await expect(menu.getByRole('menuitem', { name: '年终总结', exact: true })).toBeEnabled();
   expect(await menu.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   if (process.env.ANNUAL_CAPTURE)
-    await menu.screenshot({ path: info.outputPath('restricted.png') });
+    await menu.screenshot({ path: info.outputPath('account-menu.png') });
   await page.keyboard.press('Escape');
   await expect(account).toBeFocused();
 
-  id = mode === 'light' ? 1 : '1';
+  id = mode === 'light' ? '2' : 11;
   await page.evaluate(async () => {
     const path = '/src/app/config/auth.ts';
     const { authController } = await import(path);
