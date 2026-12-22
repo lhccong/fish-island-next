@@ -21,6 +21,7 @@ const XiangqiPage = lazy(() =>
 );
 
 const publicGames = {
+  scratch: lazy(() => import('@/app/pages/ScratchPage').then((m) => ({ default: m.ScratchPage }))),
   '2048': Merge2048Page,
   xiangqi: XiangqiPage,
   darkRoom: DarkRoomPage,
@@ -33,12 +34,13 @@ export function PublicGamePage({ game }: { game: keyof typeof publicGames }) {
   const Page = publicGames[game];
   return (
     <GameErrorBoundary key={game}>
-      {game === '2048' || game === 'xiangqi' ? (
+      {game === 'scratch' || game === '2048' || game === 'xiangqi' ? (
         <Suspense
           fallback={
             <main className={styles.loading}>
               <LoadingIndicator>
-                正在打开{game === 'xiangqi' ? '中国象棋' : ' 2048'}…
+                正在打开
+                {game === 'scratch' ? '摸鱼刮刮乐' : game === 'xiangqi' ? '中国象棋' : ' 2048'}…
               </LoadingIndicator>
             </main>
           }

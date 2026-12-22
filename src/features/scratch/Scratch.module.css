@@ -1,0 +1,232 @@
+.game {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.layout {
+  display: grid;
+  gap: 20px;
+  max-width: 490px;
+  margin: auto;
+  padding: 16px 12px max(24px, env(safe-area-inset-bottom));
+  grid-template-columns: minmax(0, 1fr);
+}
+.main {
+  min-width: 0;
+}
+.balance,
+.balance span,
+.ledger h3,
+.actions,
+.ledger li,
+.ledger dl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.balance,
+.ledger li,
+.ledger dl {
+  justify-content: space-between;
+}
+.balance,
+.actions {
+  flex-wrap: wrap;
+}
+.actions .tool {
+  width: auto;
+  min-height: 32px;
+  margin-inline-end: auto;
+  padding: 3px 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  gap: 4px;
+}
+.toolArt {
+  flex: none;
+}
+.tool[role='listbox'] .toolArt {
+  margin-inline-end: 8px;
+}
+.actions .toolArt {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 760px) {
+  .actions .tool {
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+  .actions .sound {
+    min-width: 44px;
+  }
+}
+@container (max-width: 480px) {
+  .tool [data-selected-label] {
+    display: none;
+  }
+  .actions .tool {
+    padding-inline: 5px;
+    gap: 1px;
+  }
+}
+@container (max-width: 390px) {
+  .actions .help {
+    display: none;
+  }
+}
+.balance b {
+  font-size: 1.125rem;
+}
+.balance small,
+.feedback,
+.ledger dt,
+.ledger small,
+.ledger span,
+.empty {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.types {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.types button {
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px;
+  line-height: 1.35;
+}
+.types button[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-text);
+  color: var(--color-accent-text);
+}
+.types button:disabled {
+  opacity: 1;
+  color: var(--color-muted);
+  background: var(--color-canvas);
+}
+.types small {
+  font-size: 0.75rem;
+}
+.actions {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.feedback {
+  text-align: right;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.ledger {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+.ledger h3,
+.ledger h4,
+.ledger dd,
+.ledger ol {
+  margin: 0;
+}
+.ledger h3 {
+  font-size: 1rem;
+}
+.ledger dl {
+  margin: 20px 0 24px;
+  gap: 16px;
+}
+.ledger dd {
+  margin-top: 5px;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.ledger ol {
+  list-style: none;
+  padding: 0;
+}
+.ledger li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.ledger small {
+  display: block;
+  margin-top: 3px;
+}
+.ledger b,
+.balance svg {
+  color: var(--color-accent-text);
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-block: 40px;
+}
+@container (min-width:720px) {
+  .layout {
+    max-width: 864px;
+    grid-template-columns: minmax(0, 480px) minmax(230px, 1fr);
+    gap: clamp(24px, 4cqi, 48px);
+    padding: 24px;
+  }
+  .ledger {
+    border-top: none;
+    border-left: 1px solid var(--color-border);
+    padding: 4px 0 0 clamp(20px, 3cqi, 36px);
+  }
+}
+@container (max-width:360px) {
+  .layout {
+    padding: 10px 6px max(20px, env(safe-area-inset-bottom));
+  }
+  .balance small {
+    font-size: 0.75rem;
+  }
+}
+.dialog.dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 18px 12px 12px 20px;
+  color: var(--color-text);
+}
+.dialog h2 {
+  font-size: 1.1rem;
+  padding-right: 38px;
+}
+.rules {
+  font-size: 0.875rem;
+  padding: 4px;
+  line-height: 1.65;
+}
+.rules p {
+  margin: 0 0 12px;
+}
+.rules p:last-child {
+  margin-bottom: 0;
+}
+
+.loading {
+  min-height: min(440px, 60dvh);
+  display: grid;
+  place-items: center;
+  color: var(--color-text);
+}
+.warning {
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+}
+.ledger li > div:last-child {
+  text-align: end;
+}

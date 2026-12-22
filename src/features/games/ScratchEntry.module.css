@@ -1,0 +1,32 @@
+.cover.cover {
+  display: grid;
+  place-items: center;
+  background: repeating-radial-gradient(
+    circle at 45% 125%,
+    var(--color-game-sun) 0 20px,
+    var(--color-game-horizon) 21px 24px
+  );
+}
+.ticket {
+  width: min(100%, 260px);
+  padding: 15px 13px 12px;
+  border: 5px solid var(--color-game-frame);
+  background: #145a98 url('/assets/scratch/sea.svg') right top/auto 74% no-repeat;
+  color: #fff9df;
+  box-shadow: 0 7px 0 #69412530;
+  transform: rotate(-8deg);
+  font-size: clamp(18px, 1.6vw, 25px);
+  font-weight: 900;
+  text-shadow: 1px 2px #122d62;
+  letter-spacing: -0.05em;
+}
+.foil {
+  margin-top: 54px;
+  padding: 10px;
+  border: 3px solid var(--color-game-frame);
+  background: linear-gradient(115deg, #859eb9, #eaf2f7, #9cacc1, #d9e6ee);
+  color: #475d78;
+  text-shadow: 0 1px white;
+  text-align: center;
+  letter-spacing: 0.1em;
+}

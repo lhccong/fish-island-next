@@ -6,10 +6,12 @@ import { RecentGames, type CatalogGame } from './RecentGames';
 import { DrawEntry } from './DrawEntry';
 import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
+import { ScratchEntry } from './ScratchEntry';
 import { Merge2048Entry } from './Merge2048Entry';
 import { XiangqiEntry } from './XiangqiEntry';
 export function GameCatalog({
   onPlay,
+  onScratch,
   onMerge2048,
   onDarkRoom,
   onStock,
@@ -22,6 +24,7 @@ export function GameCatalog({
   onWindow,
 }: {
   onPlay: () => void;
+  onScratch: () => void;
   onMerge2048: () => void;
   onDarkRoom: () => void;
   onStock: () => void;
@@ -42,6 +45,7 @@ export function GameCatalog({
       }
     };
     return {
+      scratch: read('scratch'),
       '2048': read('2048'),
       farm: read('farm'),
       life: read('life'),
@@ -65,6 +69,7 @@ export function GameCatalog({
   const playGame = (game: CatalogGame) => {
     remember(game);
     ({
+      scratch: onScratch,
       '2048': onMerge2048,
       farm: onFarm,
       life: onPlay,
@@ -93,6 +98,7 @@ export function GameCatalog({
           <span>发现另一种可能</span>
         </div>
         <div className={styles.cards}>
+          <ScratchEntry onPlay={() => playGame('scratch')} onWindow={() => openWindow('scratch')} />
           <XiangqiEntry onPlay={() => playGame('xiangqi')} onWindow={() => openWindow('xiangqi')} />
           <Merge2048Entry onPlay={() => playGame('2048')} onWindow={() => openWindow('2048')} />
           <div className={styles.entry}>
@@ -274,7 +280,7 @@ export function GameCatalog({
             />
           </div>
         </div>
-        <p className={styles.note}>无需下载，即点即玩 · 联机游戏、农场与股市需登录</p>
+        <p className={styles.note}>无需下载，即点即玩 · 联机游戏、刮刮乐、农场与股市需登录</p>
       </section>
     </div>
   );

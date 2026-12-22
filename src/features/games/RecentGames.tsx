@@ -7,6 +7,7 @@ import {
   Pencil,
   Spade,
   Flame,
+  Ticket,
   Layers2,
   Crown,
 } from 'lucide-react';
@@ -22,8 +23,10 @@ export type CatalogGame =
   | 'draw'
   | 'landlords'
   | 'dark-room'
+  | 'scratch'
   | '2048';
 const catalogGames = [
+  'scratch',
   '2048',
   'farm',
   'life',
@@ -55,6 +58,7 @@ export function RecentGames({
             .filter((game) => recent[game])
             .map((game) => {
               const Icon = {
+                scratch: Ticket,
                 '2048': Layers2,
                 farm: Sprout,
                 life: RotateCcw,
@@ -79,6 +83,7 @@ export function RecentGames({
                   <span>
                     {
                       {
+                        scratch: '摸鱼刮刮乐',
                         '2048': '2048',
                         farm: '摸鱼农场',
                         life: '人生重开模拟器',

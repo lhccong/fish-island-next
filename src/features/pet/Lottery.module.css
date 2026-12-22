@@ -157,10 +157,16 @@
   font-size: 0.8125rem;
 }
 .record small {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   margin-top: 6px;
   color: var(--color-muted);
   font-size: 0.75rem;
+}
+.record time {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
 }
 .empty {
   display: grid;

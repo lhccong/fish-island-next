@@ -10,6 +10,7 @@ import {
   Pencil,
   Spade,
   Sprout,
+  Ticket,
   UsersRound,
 } from 'lucide-react';
 
@@ -24,8 +25,10 @@ export type GameId =
   | 'draw'
   | 'landlords'
   | 'dark-room'
+  | 'scratch'
   | '2048';
 export const gameTitles: Record<GameId, string> = {
+  scratch: '摸鱼刮刮乐',
   '2048': '2048',
   farm: '摸鱼农场',
   pet: '伙伴营地',
@@ -39,6 +42,7 @@ export const gameTitles: Record<GameId, string> = {
   'dark-room': '小黑屋模拟器',
 };
 export const gameIcons = {
+  scratch: Ticket,
   '2048': Layers2,
   farm: Sprout,
   pet: PawPrint,

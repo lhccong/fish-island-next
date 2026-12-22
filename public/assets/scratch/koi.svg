@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 150" fill="none">
+ <defs>
+ <pattern id="wave" width="48" height="24" patternUnits="userSpaceOnUse">
+ <path d="M0 24a24 24 0 0 1 48 0M5 24a19 19 0 0 1 38 0M10 24a14 14 0 0 1 28 0M15 24a9 9 0 0 1 18 0" stroke="#fff" stroke-width="1.2"/>
+ </pattern>
+ <path id="spark" d="M0-12 3-3 11 0 3 3 0 12-3 3-11 0-3-3Z" fill="#fff6c0"/>
+ <g id="coin" stroke="#601936" stroke-width="2.5">
+ <ellipse cy="3" rx="13" ry="10" fill="#e78927"/><ellipse rx="13" ry="10" fill="#ffde71"/><ellipse rx="8" ry="6" stroke="#e59224"/><path d="M-2-3H2V3H-2Z" fill="#fff7a8" stroke="none"/>
+ </g>
+ </defs>
+ <path fill="#a72537" d="M0 0h480v150H0z"/><path d="M0 0h480v150H0z" fill="url(#wave)" opacity=".065"/>
+ <circle cx="368" cy="91" r="85" fill="#d44331"/><circle cx="368" cy="91" r="76" fill="#ffde71"/>
+ <path d="M201 139Q245 78 283 118Q274 93 308 91Q280 120 342 125L451 98Q454 73 480 67V150H199Z" fill="#fffbdb"/>
+ <path d="M178 150Q237 89 287 128Q280 112 306 100Q294 131 379 125L480 80V150Z" fill="#f28c37"/>
+ <use href="#coin" transform="translate(273 68) rotate(-37)"/><use href="#coin" transform="translate(451 43) rotate(54)"/>
+ <use href="#spark" x="241" y="28"/><use href="#spark" x="461" y="17"/>
+ <g stroke="#601936" stroke-width="4" stroke-linejoin="round" transform="rotate(-12 366 88)">
+ <path d="M406 91Q430 63 451 71L444 95 456 115Q425 124 406 99M329 52Q375 7 397 49L384 68" fill="#e9482a"/>
+ <path d="M296 86Q309 36 359 43Q396 46 419 94Q382 147 323 121Q302 110 296 86Z" fill="#fff5d8"/>
+ <path d="M300 89Q310 117 349 119Q387 119 412 95Q349 117 300 89" fill="#fff4cc" stroke="none"/>
+ <path fill="#e9482a" stroke="none" d="M308 67Q332 37 364 46Q357 71 341 60Q326 50 308 67M371 81Q391 80 392 61L416 94Q369 104 371 81"/>
+ <path d="M369 89Q403 82 388 105Q380 116 369 89Z" fill="#e9482a"/>
+ <circle cx="328" cy="75" r="15" fill="#fff"/>
+ <circle cx="325" cy="76" r="9" fill="#601936"/><circle cx="328" cy="72" r="3.5" stroke="none" fill="#fff"/>
+ <path d="M312 92Q322 104 334 94M356 72Q368 86 354 98" stroke-linecap="round"/>
+ <ellipse cx="346" cy="91" rx="7" ry="4" fill="#ef6850" stroke="none"/>
+ <path d="M319 40 313 16 328 24 337 10 348 26 361 18 356 43Z" fill="#ffcc36"/></g>
+ <path d="M212 150Q251 118 298 132T384 124Q438 99 441 81Q461 98 440 114L480 101V150Z" fill="#d44331"/>
+ <path d="M312 150Q367 130 421 138Q453 143 480 120V150Z" fill="#f28c37"/>
+ <use href="#spark" x="412" y="36"/><use href="#spark" x="293" y="105"/>
+ <use href="#coin" transform="translate(424 126) rotate(-24)"/><use href="#coin" transform="translate(284 133) rotate(18)"/>
+ </svg>

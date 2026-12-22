@@ -31,6 +31,7 @@ const UndercoverGame = lazy(() =>
 const DarkRoomGame = lazy(() =>
   import('./DarkRoomGame').then((m) => ({ default: m.DarkRoomGame })),
 );
+const ScratchGame = lazy(() => import('./ScratchGame').then((m) => ({ default: m.ScratchGame })));
 const Merge2048Game = lazy(() =>
   import('./Merge2048Game').then((m) => ({ default: m.Merge2048Game })),
 );
@@ -66,6 +67,7 @@ export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: 
         </Button>
       </div>
     );
+  if (game === 'scratch') return <ScratchGame key={session.user.id} userId={session.user.id} />;
   if (game === 'gomoku') return <GomokuGame />;
   if (game === 'landlords') return <LandlordsGame />;
   if (game === 'farm')

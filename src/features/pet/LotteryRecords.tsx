@@ -6,6 +6,25 @@ import { usePetPages } from './use-pet-pages';
 import { ResourceView } from './Feedback';
 import { ItemIcon } from './ItemIcon';
 import styles from './Lottery.module.css';
+
+const drawTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+function DrawTime({ value }: { value: string }) {
+  const normalized = value
+    .trim()
+    .replace(' ', 'T')
+    .replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+  // 旧记录没有时区，按北京时间解析。
+  const hasZone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(normalized);
+  const date = new Date(hasZone ? normalized : `${normalized}+08:00`);
+  if (!Number.isFinite(date.getTime())) return null;
+  return <time dateTime={date.toISOString()}>{drawTime.format(date)}</time>;
+}
+
 export function LotteryRecords({ service, id }: { service: PetPort; id: string }) {
   const load = useCallback(
     (page: number, signal: AbortSignal) => service.drawRecords(page, signal, id),
@@ -28,7 +47,8 @@ export function LotteryRecords({ service, id }: { service: PetPort; id: string }
                       抽中 <strong>{prize.name}</strong>
                     </span>
                     <small>
-                      {prize.quality} · {prize.time}
+                      {prize.quality}
+                      <DrawTime value={prize.time} />
                     </small>
                   </div>
                 </article>

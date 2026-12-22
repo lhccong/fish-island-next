@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupPet } from './pet-fixture';
-import { assertPetLayout } from './pet-layout';
+import { assertPetLayout, swipePetContent } from './pet-layout';
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark'])
@@ -110,7 +110,8 @@ for (const skin of builtinSkins)
                 ...Array.from({ length: 25 }, (_, i) => ({
                   ...prizes[i % 9],
                   id: String(1000 + i),
-                  createTime: '2026-11-14 09:00',
+                  createTime:
+                    ['2026-12-18T16:05:10.000+0000', 'invalid', ''][i] ?? '2026-11-14 09:00',
                 })),
               );
             return route.fulfill({
@@ -166,6 +167,11 @@ for (const skin of builtinSkins)
         await assertPetLayout(page);
         expect(recordsRead).toBeGreaterThan(2);
         const history = dialog.getByRole('region', { name: '我的中奖记录' });
+        const entries = history.locator('article');
+        await expect(entries.nth(2).locator('time')).toHaveText('2026-12-19 00:05');
+        await expect(entries.nth(3).locator('small')).toHaveText('普通(N)');
+        await expect(entries.nth(4).locator('small')).toHaveText('稀有(R)');
+        await expect(entries.nth(5).locator('time')).toHaveText('2026-11-14 09:00');
         await history.locator('[data-scroll-pagination]').scrollIntoViewIfNeeded();
         await expect(history.getByRole('alert')).toContainText('记录续载失败');
         await expect(history.locator('article')).toHaveCount(13);
@@ -192,6 +198,13 @@ for (const skin of builtinSkins)
         await recordsViewport.focus();
         await page.keyboard.press('Home');
         await expect.poll(() => recordsViewport.evaluate((element) => element.scrollTop)).toBe(0);
+        if (width <= 760) {
+          await recordsViewport.scrollIntoViewIfNeeded();
+          await swipePetContent(page, recordsViewport);
+          await expect
+            .poll(() => recordsViewport.evaluate((element) => element.scrollTop))
+            .toBeGreaterThan(0);
+        }
         await page.keyboard.press('End');
         await expect
           .poll(() => recordsViewport.evaluate((element) => element.scrollTop))

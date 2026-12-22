@@ -230,6 +230,8 @@ ADR-050 好友面板复用 pet-path/path-edge/wood 作为木质外框，surface/
 
 好友面板像素菜单使用 color-pixel-* 明暗纸面/木框 token，局部映射 surface/text/muted/border；主操作维持主题 action。Select 的 pixel 呈现同时覆盖触发器与 Portal 面板，保留统一焦点、选中和禁用状态。
 
+ADR-124 摸鱼刮刮乐的票头、银漆、印章、刮奖工具图标和纸面属于游戏美术，原色呈现并使用票面局部色板。周围文字、控件、反馈、记录和弹窗使用站点语义变量，窄容器单列，切换外观不重置进度。
+
 ADR-051 游戏独立窗口沿用 surface/canvas/text/muted/border/action 语义变量；全部注册主题与明暗共用窗口和游戏内核。手机全屏、安全区、44px 控件与 reserved gutter；桌面可拖动和调整大小。外观切换不重挂载游戏或新增业务请求。
 
 ADR-062 五子棋使用局部 color-gomoku-board/grid/black/white/stone-edge 语义变量提供明暗棋盘与固定黑白身份；界面、操作、选点与胜线复用主题 surface/text/muted/border/action/accent。房间信息横排于顶部，桌面右上公共聊天室限高内部滚动、右下棋谱，手机及窄浮窗单列重排；点按棋盘直接落子，保留键盘落子和安全区。全部注册主题共用业务状态与外壳，切换不新增请求或连接。

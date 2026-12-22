@@ -6,7 +6,7 @@ import styles from './Select.module.css';
 interface SelectProps {
   label: string;
   value: string;
-  options: readonly { value: string; label: string; disabled?: boolean }[];
+  options: readonly { value: string; label: string; icon?: ReactNode; disabled?: boolean }[];
   disabled?: boolean;
   className?: string;
   appearance?: 'default' | 'pixel';
@@ -44,7 +44,9 @@ export function Select({
         className={`${styles.trigger} ${appearance === 'pixel' ? styles.pixel : ''} ${className}`}
         aria-label={label}
         data-icon-only={!!triggerIcon}
-        title={triggerIcon ? `${label}：${selected?.label ?? placeholder}` : undefined}
+        title={
+          triggerIcon || selected?.icon ? `${label}：${selected?.label ?? placeholder}` : undefined
+        }
       >
         {triggerIcon ? (
           <span className={styles.hiddenValue}>
@@ -54,7 +56,14 @@ export function Select({
           </span>
         ) : (
           <Primitive.Value placeholder={placeholder}>
-            {selected?.label ?? placeholder}
+            {selected?.icon ? (
+              <span className={styles.choice}>
+                {selected.icon}
+                <span data-selected-label>{selected.label}</span>
+              </span>
+            ) : (
+              (selected?.label ?? placeholder)
+            )}
           </Primitive.Value>
         )}
         <Primitive.Icon className={styles.icon}>
@@ -87,6 +96,7 @@ export function Select({
                 key={option.value}
                 disabled={option.disabled}
               >
+                {option.icon}
                 <Primitive.ItemText>{option.label}</Primitive.ItemText>
                 <Primitive.ItemIndicator className={styles.indicator}>
                   <Check size={16} aria-hidden="true" />
