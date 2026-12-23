@@ -412,6 +412,47 @@
   flex: 1;
 }
 
+.solitaireArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-sky) url('/assets/solitaire.svg') center / cover no-repeat;
+}
+@media (max-width: 760px) {
+  .solitaireArt {
+    height: 240px;
+  }
+}
+
+.townArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-sky) url('/assets/town/cover.png') center/cover;
+  image-rendering: pixelated;
+}
+.fishSweepArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-sky) url('/assets/fish-sweep.svg') center / cover;
+}
+.fortuneArt {
+  width: 100%;
+  height: 260px;
+  padding: 20px 8px;
+  background: var(--color-game-frame) url('/assets/fortune.svg') center bottom / auto 76% no-repeat;
+  color: var(--color-game-ink);
+  font-size: 1.625rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+@media (max-width: 760px) {
+  .townArt,
+  .fishSweepArt,
+  .fortuneArt {
+    height: 240px;
+  }
+}
+
 .stockArt.mergeArt {
   display: grid;
   place-items: center;

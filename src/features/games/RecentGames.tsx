@@ -7,37 +7,17 @@ import {
   Pencil,
   Spade,
   Flame,
+  Diamond,
+  Fish,
+  House,
+  FishSymbol,
   Ticket,
   Layers2,
   Crown,
 } from 'lucide-react';
 import styles from './GameCatalog.module.css';
 
-export type CatalogGame =
-  | 'farm'
-  | 'life'
-  | 'stock'
-  | 'gomoku'
-  | 'xiangqi'
-  | 'undercover'
-  | 'draw'
-  | 'landlords'
-  | 'dark-room'
-  | 'scratch'
-  | '2048';
-const catalogGames = [
-  'scratch',
-  '2048',
-  'farm',
-  'life',
-  'dark-room',
-  'stock',
-  'gomoku',
-  'xiangqi',
-  'undercover',
-  'draw',
-  'landlords',
-] as const;
+import { catalogGames, type CatalogGame } from './recent';
 export function RecentGames({
   recent,
   onPlay,
@@ -58,6 +38,10 @@ export function RecentGames({
             .filter((game) => recent[game])
             .map((game) => {
               const Icon = {
+                town: House,
+                fishSweep: FishSymbol,
+                solitaire: Diamond,
+                fortune: Fish,
                 scratch: Ticket,
                 '2048': Layers2,
                 farm: Sprout,
@@ -83,6 +67,10 @@ export function RecentGames({
                   <span>
                     {
                       {
+                        town: '摸鱼小镇',
+                        fishSweep: '扫鱼',
+                        solitaire: '摸鱼纸牌',
+                        fortune: '每日摸鱼运势',
                         scratch: '摸鱼刮刮乐',
                         '2048': '2048',
                         farm: '摸鱼农场',

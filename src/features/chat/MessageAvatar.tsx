@@ -14,7 +14,7 @@ export function MessageAvatar({
   message: ReceivedMessage;
   showFrame: boolean;
 }) {
-  const { controller, user, draft, composerRef } = useChatRealtime();
+  const { controller, user, draft, composerRef, avatarCache } = useChatRealtime();
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const ignoreUntil = useRef(0);
   const cancel = () => {
@@ -58,6 +58,7 @@ export function MessageAvatar({
         <BigFishSprite />
       ) : (
         <MemberAvatar
+          cache={avatarCache}
           showFrame={showFrame}
           key={`${message.senderId}:${message.senderAvatar ?? ''}`}
           member={{

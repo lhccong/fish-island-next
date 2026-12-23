@@ -2,6 +2,10 @@ import { createContext, useContext } from 'react';
 import {
   ChartNoAxesCombined,
   Dices,
+  Diamond,
+  Fish,
+  House,
+  FishSymbol,
   Grid3X3,
   LampDesk,
   Crown,
@@ -15,6 +19,10 @@ import {
 } from 'lucide-react';
 
 export type GameId =
+  | 'town'
+  | 'fishSweep'
+  | 'solitaire'
+  | 'fortune'
   | 'farm'
   | 'pet'
   | 'life'
@@ -28,6 +36,10 @@ export type GameId =
   | 'scratch'
   | '2048';
 export const gameTitles: Record<GameId, string> = {
+  town: '摸鱼小镇',
+  fishSweep: '扫鱼',
+  solitaire: '摸鱼纸牌',
+  fortune: '每日摸鱼运势',
   scratch: '摸鱼刮刮乐',
   '2048': '2048',
   farm: '摸鱼农场',
@@ -42,6 +54,10 @@ export const gameTitles: Record<GameId, string> = {
   'dark-room': '小黑屋模拟器',
 };
 export const gameIcons = {
+  town: House,
+  fishSweep: FishSymbol,
+  solitaire: Diamond,
+  fortune: Fish,
   scratch: Ticket,
   '2048': Layers2,
   farm: Sprout,

@@ -19,6 +19,7 @@ import { useBubblePreference } from './use-bubble-preference';
 import { useImagePreference } from './use-image-preference';
 import type { BlacklistPort } from '@/domain/account-tools';
 import { createImageGeometry } from './image-geometry';
+import { createAvatarCache } from './avatar-cache';
 
 export function ChatRealtimeProvider({
   controller,
@@ -62,13 +63,19 @@ export function ChatRealtimeProvider({
     };
   }, [luckyBags, luckyBagCreation, controller]);
   const imagePreference = useImagePreference(preferences);
-  const [geometryScope, setGeometryScope] = useState(() => ({
+  const [images, setImages] = useState(() => ({
     userId,
     controller,
-    cache: createImageGeometry(),
+    geometry: createImageGeometry(),
+    avatars: createAvatarCache(),
   }));
-  if (geometryScope.userId !== userId || geometryScope.controller !== controller)
-    setGeometryScope({ userId, controller, cache: createImageGeometry() });
+  if (images.userId !== userId || images.controller !== controller)
+    setImages({
+      userId,
+      controller,
+      geometry: createImageGeometry(),
+      avatars: createAvatarCache(),
+    });
   const draft = useMemo(() => createChatDraft(userId), [userId]);
   const imageUpload = useMemo(
     () => createImageUploadController(imageUploadPort, userId),
@@ -116,7 +123,8 @@ export function ChatRealtimeProvider({
         bubblePreference,
         bigFishPreference,
         imagePreference,
-        imageGeometry: geometryScope.cache,
+        imageGeometry: images.geometry,
+        avatarCache: images.avatars,
         draft,
         imageUpload,
         composerRef,

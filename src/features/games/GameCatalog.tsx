@@ -2,15 +2,24 @@ import { useState } from 'react';
 import { WindowLauncher } from '@/shared/ui/WindowLauncher';
 import { Sparkles, Sprout, Sun, ChartCandlestick, Grid3X3, Flame } from 'lucide-react';
 import styles from './GameCatalog.module.css';
-import { RecentGames, type CatalogGame } from './RecentGames';
+import { readRecentGames, type CatalogGame } from './recent';
+import { RecentGames } from './RecentGames';
 import { DrawEntry } from './DrawEntry';
 import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
 import { ScratchEntry } from './ScratchEntry';
+import { TownEntry } from './TownEntry';
+import { FishSweepEntry } from './FishSweepEntry';
+import { SolitaireEntry } from './SolitaireEntry';
+import { FortuneEntry } from './FortuneEntry';
 import { Merge2048Entry } from './Merge2048Entry';
 import { XiangqiEntry } from './XiangqiEntry';
 export function GameCatalog({
   onPlay,
+  onTown,
+  onFishSweep,
+  onSolitaire,
+  onFortune,
   onScratch,
   onMerge2048,
   onDarkRoom,
@@ -24,6 +33,10 @@ export function GameCatalog({
   onWindow,
 }: {
   onPlay: () => void;
+  onTown: () => void;
+  onFishSweep: () => void;
+  onSolitaire: () => void;
+  onFortune: () => void;
   onScratch: () => void;
   onMerge2048: () => void;
   onDarkRoom: () => void;
@@ -36,28 +49,7 @@ export function GameCatalog({
   onLandlords: () => void;
   onWindow: (game: CatalogGame) => void;
 }) {
-  const [recent, setRecent] = useState<Record<CatalogGame, boolean>>(() => {
-    const read = (game: CatalogGame) => {
-      try {
-        return localStorage.getItem(`fish-island:recent-${game}`) === 'true';
-      } catch {
-        return false;
-      }
-    };
-    return {
-      scratch: read('scratch'),
-      '2048': read('2048'),
-      farm: read('farm'),
-      life: read('life'),
-      'dark-room': read('dark-room'),
-      stock: read('stock'),
-      gomoku: read('gomoku'),
-      xiangqi: read('xiangqi'),
-      undercover: read('undercover'),
-      draw: read('draw'),
-      landlords: read('landlords'),
-    };
-  });
+  const [recent, setRecent] = useState(readRecentGames);
   const remember = (game: CatalogGame) => {
     setRecent((items) => ({ ...items, [game]: true }));
     try {
@@ -69,6 +61,10 @@ export function GameCatalog({
   const playGame = (game: CatalogGame) => {
     remember(game);
     ({
+      town: onTown,
+      fishSweep: onFishSweep,
+      solitaire: onSolitaire,
+      fortune: onFortune,
       scratch: onScratch,
       '2048': onMerge2048,
       farm: onFarm,
@@ -98,6 +94,16 @@ export function GameCatalog({
           <span>发现另一种可能</span>
         </div>
         <div className={styles.cards}>
+          <TownEntry onPlay={() => playGame('town')} onWindow={() => openWindow('town')} />
+          <FishSweepEntry
+            onPlay={() => playGame('fishSweep')}
+            onWindow={() => openWindow('fishSweep')}
+          />
+          <SolitaireEntry
+            onPlay={() => playGame('solitaire')}
+            onWindow={() => openWindow('solitaire')}
+          />
+          <FortuneEntry onPlay={() => playGame('fortune')} onWindow={() => openWindow('fortune')} />
           <ScratchEntry onPlay={() => playGame('scratch')} onWindow={() => openWindow('scratch')} />
           <XiangqiEntry onPlay={() => playGame('xiangqi')} onWindow={() => openWindow('xiangqi')} />
           <Merge2048Entry onPlay={() => playGame('2048')} onWindow={() => openWindow('2048')} />

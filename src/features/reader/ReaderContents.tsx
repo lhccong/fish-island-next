@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { Book } from '@/domain/reader';
 import { Dialog } from '@/shared/ui/Dialog';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
@@ -20,14 +20,6 @@ export function ReaderContents({
   const [query, setQuery] = useState('');
   const [searchContent, setSearchContent] = useState(false);
   const [reverse, setReverse] = useState(false);
-  const keyword = query.toLowerCase();
-  const filtered = book.chapters.filter((chapter) => {
-    if (chapter.title.toLowerCase().includes(keyword)) return true;
-    if (!searchContent || !chapter.content) return false;
-    const content = book.source === 'local' ? chapter.content : plainText(chapter.content);
-    return content.toLowerCase().includes(keyword);
-  });
-  const chapters = reverse ? [...filtered].reverse() : filtered;
   return (
     <Dialog
       open
@@ -66,27 +58,78 @@ export function ReaderContents({
           刷新目录
         </Button>
       </div>
-      <ScrollArea label="章节目录" className={styles.chapterList ?? ''}>
-        {chapters.length ? (
-          chapters.map((chapter) => (
-            <button
-              key={chapter.index}
-              className={styles.chapter}
-              disabled={chapter.isVolume}
-              aria-current={chapter.index === book.lastReadChapter ? 'true' : undefined}
-              onClick={() => {
-                onJump(chapter.index);
-                onClose();
-              }}
-            >
-              {chapter.title}
-              {chapter.index === book.lastReadChapter ? ' · 当前' : ''}
-            </button>
-          ))
-        ) : (
-          <p>没有匹配的章节</p>
-        )}
-      </ScrollArea>
+      <ChapterList
+        book={book}
+        keyword={query.toLowerCase()}
+        searchContent={searchContent}
+        reverse={reverse}
+        onJump={(index) => {
+          onJump(index);
+          onClose();
+        }}
+      />
     </Dialog>
+  );
+}
+
+function ChapterList({
+  book,
+  keyword,
+  searchContent,
+  reverse,
+  onJump,
+}: {
+  book: Book;
+  keyword: string;
+  searchContent: boolean;
+  reverse: boolean;
+  onJump: (index: number) => void;
+}) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const currentRef = useRef<HTMLButtonElement>(null);
+  const filtered = book.chapters.filter((chapter) => {
+    if (chapter.title.toLowerCase().includes(keyword)) return true;
+    if (!searchContent || !chapter.content) return false;
+    const content = book.source === 'local' ? chapter.content : plainText(chapter.content);
+    return content.toLowerCase().includes(keyword);
+  });
+  const chapters = reverse ? filtered.reverse() : filtered;
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const current = currentRef.current;
+    if (!viewport) return;
+    // 书架可能先提供当前章摘要，完整目录到达后再按实际行高定位。
+    viewport.scrollTop =
+      !keyword && current
+        ? current.offsetTop - (viewport.clientHeight - current.offsetHeight) / 2
+        : 0;
+  }, [book.chapters, book.lastReadChapter, keyword, reverse, searchContent]);
+
+  return (
+    <ScrollArea
+      label="章节目录"
+      className={styles.chapterList ?? ''}
+      viewportRef={viewportRef}
+      gutter="reserved"
+    >
+      {chapters.length ? (
+        chapters.map((chapter) => (
+          <button
+            key={chapter.index}
+            ref={chapter.index === book.lastReadChapter ? currentRef : undefined}
+            className={styles.chapter}
+            disabled={chapter.isVolume}
+            aria-current={chapter.index === book.lastReadChapter ? 'true' : undefined}
+            onClick={() => onJump(chapter.index)}
+          >
+            {chapter.title}
+            {chapter.index === book.lastReadChapter ? ' · 当前' : ''}
+          </button>
+        ))
+      ) : (
+        <p>没有匹配的章节</p>
+      )}
+    </ScrollArea>
   );
 }

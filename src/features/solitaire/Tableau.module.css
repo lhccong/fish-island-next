@@ -1,0 +1,178 @@
+.sea {
+  --inset: clamp(10px, 2cqi, 24px);
+  --offset: clamp(10px, 1.5cqi, 18px);
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--inset) + 8px) var(--inset) 104px;
+  border-radius: var(--radius-panel);
+  background:
+    linear-gradient(
+      116deg,
+      transparent 10%,
+      color-mix(in srgb, var(--color-solitaire-foam) 16%, transparent) 10% 15%,
+      transparent 15% 17%,
+      color-mix(in srgb, var(--color-solitaire-foam) 12%, transparent) 17% 26%,
+      transparent 26%
+    ),
+    linear-gradient(var(--color-solitaire-surface), var(--color-solitaire-deep));
+  user-select: none;
+  min-height: clamp(370px, 44cqi, 490px);
+}
+.sea::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-solitaire-water);
+  opacity: 0.48;
+  mask: url('/assets/solitaire-reef.svg') bottom / 100% auto no-repeat;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(8px, 1.15cqi, 14px);
+}
+.pile {
+  min-width: 0;
+  position: relative;
+  container: pile / inline-size;
+}
+.face,
+.empty,
+.back::before {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.72;
+  border-radius: clamp(5px, 10cqi, 10px);
+  padding: 0;
+}
+.back {
+  height: var(--offset);
+  pointer-events: none;
+}
+.back::before {
+  content: '';
+  box-sizing: border-box;
+  border: 1px solid var(--color-solitaire-foam);
+  background: var(--color-solitaire-back) url('/assets/solitaire-back.svg') center top / 100% auto;
+  box-shadow: 0 -1px 2px var(--color-solitaire-shade);
+}
+.face,
+.empty {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+.face {
+  --ink: var(--color-solitaire-whale);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, var(--color-solitaire-paper));
+  background: var(--color-solitaire-paper);
+  box-shadow:
+    0 3px 0 var(--color-solitaire-shade),
+    0 5px 10px var(--color-solitaire-shade);
+}
+.face[data-kind='1'] {
+  --ink: var(--color-solitaire-clown);
+}
+.face[data-kind='2'] {
+  --ink: var(--color-solitaire-octopus);
+}
+.face[data-kind='3'] {
+  --ink: var(--color-solitaire-turtle);
+}
+.face:not(:last-child) {
+  height: 44px;
+  aspect-ratio: auto;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 0;
+  box-shadow: 0 -1px 3px var(--color-solitaire-shade);
+}
+.face:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: -1px;
+  right: -1px;
+  height: 11px;
+  background: inherit;
+  border-inline: inherit;
+}
+.rank {
+  position: absolute;
+  inset: 5cqi 7cqi auto;
+  font-size: clamp(1.0625rem, 31cqi, 1.875rem);
+  font-weight: 750;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.rank span {
+  font-family: Georgia, serif;
+  font-size: 0.86em;
+}
+.fish {
+  position: absolute;
+  width: 87%;
+  left: 6.5%;
+  top: 36%;
+  pointer-events: none;
+}
+.empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-solitaire-water);
+  border: 2px dashed currentColor;
+  background: color-mix(in srgb, var(--color-solitaire-foam) 15%, transparent);
+}
+.face[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-text);
+  box-shadow: 0 0 0 3px var(--color-accent-text);
+}
+.pile[data-destination] > :last-child {
+  outline: 3px dashed var(--color-accent-text);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-surface);
+}
+.pile button:focus-visible {
+  outline: 3px var(--focus-outline-style, solid) var(--color-text);
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .face:hover,
+  .empty:hover {
+    border-color: var(--color-accent-text);
+    box-shadow: 0 0 0 2px var(--color-accent-text);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fish {
+    animation: swim-in 180ms ease-out;
+  }
+  @keyframes swim-in {
+    from {
+      transform: translateX(8%) scale(0.9);
+      opacity: 0.5;
+    }
+  }
+}
+@container solitaire (max-width:640px) {
+  .sea {
+    --offset: 10px;
+    padding-bottom: 68px;
+  }
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+  .sea::before {
+    mask-size: 170% auto;
+  }
+}

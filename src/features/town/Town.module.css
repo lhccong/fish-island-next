@@ -1,0 +1,470 @@
+.game {
+  container: town / inline-size;
+  width: 100%;
+
+  margin: auto;
+  padding: 6px clamp(10px, 1.4vw, 22px) max(20px, env(safe-area-inset-bottom));
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.game p,
+.game small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  margin: 0;
+}
+.game h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 1rem;
+  margin: 0;
+}
+.header,
+.row,
+.balance,
+.balance b,
+.selection,
+.actions,
+.profile,
+.tabs,
+.name,
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.name,
+.tabs button,
+.blueprint {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  min-height: 34px;
+}
+.name svg {
+  color: var(--color-muted);
+}
+.name:hover,
+.name:hover svg {
+  color: var(--color-accent-text);
+}
+.balance {
+  gap: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.balance b {
+  font-size: 1.125rem;
+  gap: 5px;
+}
+.balance b svg,
+.blueprint small svg {
+  color: var(--color-warning);
+}
+.balance p {
+  color: var(--color-accent-text);
+}
+.header input {
+  width: 10em;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: 1rem;
+}
+.header form {
+  min-width: 0;
+  max-width: 100%;
+}
+.header form button {
+  flex: none;
+}
+.panel {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.tabs {
+  gap: 0;
+
+  padding-inline: 8px;
+}
+.tabs button {
+  display: flex;
+  gap: 6px;
+  padding-inline: 18px;
+  min-height: 48px;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.tabs button:hover,
+.blueprint:hover {
+  background: var(--color-hover);
+}
+.tabs button[aria-pressed='true'] {
+  font-weight: 600;
+  border-color: currentColor;
+  color: var(--color-accent-text);
+}
+.body {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.plans {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+.blueprint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 68px;
+  justify-content: center;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+}
+.blueprint:focus-visible,
+.tabs button:focus-visible {
+  outline-offset: -2px;
+}
+.blueprint img {
+  width: 39%;
+  max-width: 60px;
+}
+.blueprint small {
+  margin-top: 3px;
+}
+.panel img {
+  image-rendering: pixelated;
+}
+.selection {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.member {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.member img {
+  width: 34px;
+}
+.member + .member,
+.actions {
+  border-top: 1px solid var(--color-divider);
+  padding-top: 12px;
+}
+.profile {
+  gap: 16px;
+}
+.profile img {
+  width: 72px;
+}
+.actions {
+  justify-content: flex-end;
+}
+.error {
+  min-height: 260px;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--color-danger);
+}
+.palette {
+  padding: 8px;
+}
+.game .invalid {
+  color: var(--color-danger);
+}
+.body {
+  max-width: 640px;
+  margin: auto;
+}
+.detail,
+.placement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+.detail .actions,
+.placement .actions {
+  border: 0;
+  padding: 0;
+}
+.upgrades {
+  display: grid;
+  gap: 8px;
+  min-width: 260px;
+}
+.placement {
+  max-width: 700px;
+  margin: auto;
+}
+.placement img {
+  width: 48px;
+}
+.placement .row {
+  flex-wrap: wrap;
+}
+.placement .row > div {
+  min-width: 0;
+}
+.placement .actions {
+  margin-left: auto;
+}
+@container town (max-width:1060px) {
+  .blueprint {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .blueprint small {
+    justify-content: center;
+  }
+  .blueprint img {
+    width: 42px;
+  }
+  .plans {
+    gap: 2px;
+  }
+}
+@container town (max-width:760px) {
+  .name {
+    font-size: 1.125rem;
+    min-height: 36px;
+  }
+  .balance {
+    gap: 10px;
+  }
+  .balance b {
+    font-size: 1rem;
+  }
+  .header {
+    gap: 6px;
+  }
+  .body {
+    padding: 12px;
+    gap: 10px;
+  }
+  .detail {
+    display: grid;
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .placement {
+    padding: 10px;
+    gap: 6px;
+  }
+  .upgrades {
+    min-width: 0;
+  }
+  .tabs {
+    padding: 0;
+  }
+  .tabs button {
+    padding-inline: 12px;
+    min-height: 44px;
+  }
+  .plans {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .blueprint {
+    padding: 4px;
+    flex-direction: row;
+  }
+  .blueprint small {
+    justify-content: start;
+  }
+}
+@container town (max-width:550px) {
+  .tabs button {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .blueprint {
+    flex-direction: column;
+    min-height: 44px;
+    padding: 3px;
+    font-size: 0.8125rem;
+  }
+  .blueprint small {
+    justify-content: center;
+  }
+  .palette {
+    padding: 5px;
+  }
+  .blueprint img {
+    width: 38px;
+  }
+}
+.materials {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.materials button {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid transparent;
+  min-height: 44px;
+  padding: 4px 10px;
+}
+.materials button:hover {
+  background: var(--color-hover);
+}
+.materials button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-action) 10%, var(--color-surface));
+  border-color: currentColor;
+  color: var(--color-accent-text);
+}
+.materials button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.materials button:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+}
+.detail .actions {
+  flex-wrap: wrap;
+}
+@container town (max-width:475px) {
+  .tabs button {
+    flex-direction: column;
+    gap: 0;
+    min-width: 44px;
+    padding-inline: 4px;
+    font-size: 0.8125rem;
+  }
+}
+@container town (max-width:420px) {
+  .materials {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .materials button {
+    padding-inline: 5px;
+    gap: 3px;
+  }
+}
+@container town (max-width:315px) {
+  .header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .balance {
+    justify-content: space-between;
+  }
+  .body {
+    padding: 8px;
+  }
+  .plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .name {
+    min-height: 44px;
+  }
+  .game {
+    padding-top: 4px;
+  }
+}
+.blueprint {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.blueprint img,
+.blueprint svg {
+  pointer-events: none;
+}
+.blueprint[aria-pressed='true'] {
+  border-color: var(--color-action);
+  color: var(--color-accent-text);
+  background: var(--color-selected-muted);
+}
+.nature {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.nature span {
+  width: 60px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.nature svg {
+  width: 100%;
+  height: 100%;
+  max-height: 46px;
+  overflow: hidden;
+}
+.palette > .selection {
+  padding: 6px 6px 2px;
+}
+@container town (max-width:560px) {
+  .nature {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nature .blueprint {
+    flex-direction: row;
+    gap: 3px;
+  }
+  .nature span {
+    width: 40px;
+    height: 36px;
+  }
+  .nature svg {
+    max-height: 36px;
+  }
+}

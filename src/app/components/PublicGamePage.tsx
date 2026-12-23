@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { GameErrorBoundary } from './GameErrorBoundary';
+import { gameTitles } from './game-windows-context';
 import styles from './PublicGamePage.module.css';
 
 const DrawPage = lazy(() => import('@/app/pages/DrawPage').then((m) => ({ default: m.DrawPage })));
@@ -21,6 +22,14 @@ const XiangqiPage = lazy(() =>
 );
 
 const publicGames = {
+  solitaire: lazy(() =>
+    import('@/app/pages/SolitairePage').then((m) => ({ default: m.SolitairePage })),
+  ),
+  town: lazy(() => import('@/app/pages/TownPage').then((m) => ({ default: m.TownPage }))),
+  fishSweep: lazy(() =>
+    import('@/app/pages/FishSweepPage').then((m) => ({ default: m.FishSweepPage })),
+  ),
+  fortune: lazy(() => import('@/app/pages/FortunePage').then((m) => ({ default: m.FortunePage }))),
   scratch: lazy(() => import('@/app/pages/ScratchPage').then((m) => ({ default: m.ScratchPage }))),
   '2048': Merge2048Page,
   xiangqi: XiangqiPage,
@@ -34,13 +43,19 @@ export function PublicGamePage({ game }: { game: keyof typeof publicGames }) {
   const Page = publicGames[game];
   return (
     <GameErrorBoundary key={game}>
-      {game === 'scratch' || game === '2048' || game === 'xiangqi' ? (
+      {game === 'scratch' ||
+      game === '2048' ||
+      game === 'xiangqi' ||
+      game === 'fortune' ||
+      game === 'town' ||
+      game === 'fishSweep' ||
+      game === 'solitaire' ? (
         <Suspense
           fallback={
             <main className={styles.loading}>
               <LoadingIndicator>
                 正在打开
-                {game === 'scratch' ? '摸鱼刮刮乐' : game === 'xiangqi' ? '中国象棋' : ' 2048'}…
+                {game === '2048' ? ' 2048' : gameTitles[game]}…
               </LoadingIndicator>
             </main>
           }

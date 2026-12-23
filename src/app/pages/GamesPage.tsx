@@ -25,6 +25,10 @@ export function GamesPage() {
         content: (
           <GameCatalog
             onPlay={() => navigate('/game/life')}
+            onTown={() => navigate('/game/town')}
+            onFishSweep={() => navigate('/game/fishSweep')}
+            onSolitaire={() => navigate('/game/solitaire')}
+            onFortune={() => navigate('/game/fortune')}
             onScratch={() => navigate('/game/scratch')}
             onMerge2048={() => navigate('/game/2048')}
             onDarkRoom={() => navigate('/game/darkRoom')}

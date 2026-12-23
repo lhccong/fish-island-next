@@ -16,6 +16,7 @@ import type { useImagePreference } from './use-image-preference';
 
 import type { MessageNavigation } from './message-navigation';
 import type { ImageGeometry } from './image-geometry';
+import type { AvatarCache } from './avatar-cache';
 
 export const ChatRealtimeContext = createContext<{
   controller: ChatRealtimeController;
@@ -30,6 +31,7 @@ export const ChatRealtimeContext = createContext<{
   bigFishPreference: ReturnType<typeof useBigFishPreference>;
   imagePreference: ReturnType<typeof useImagePreference>;
   imageGeometry: ImageGeometry;
+  avatarCache: AvatarCache;
   draft: ChatDraft;
   imageUpload: ImageUploadController;
   emoticons: EmoticonController;

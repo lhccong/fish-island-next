@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { Coins, Pencil, TrendingUp } from 'lucide-react';
+import { rate, accrued, validName, specialty, type Command, type Town } from '@/domain/town';
+import { Button } from '@/shared/ui/Button';
+import styles from './Town.module.css';
+
+export function Treasury({
+  town,
+  guest,
+  submit,
+  busy,
+}: {
+  town: Town;
+  guest: boolean;
+  submit: (cmd: Command) => Promise<boolean>;
+  busy: boolean;
+}) {
+  const [draft, edit] = useState<string | null>(null);
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const id = window.setInterval(() => tick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const amount = Math.floor(accrued(town, now));
+  return (
+    <header className={styles.header}>
+      {draft === null ? (
+        <div>
+          <button
+            className={styles.name}
+            type="button"
+            aria-label="修改镇名"
+            onClick={() => edit(town.name)}
+          >
+            {town.name}
+            <Pencil size={15} aria-hidden />
+          </button>
+          <p>
+            {specialty(town)} · {guest ? '游客本机试玩' : '本机试玩'}{' '}
+          </p>
+        </div>
+      ) : (
+        <form
+          className={styles.row}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (validName(draft))
+              void submit({ type: 'rename', name: draft }).then((ok) => {
+                if (ok) edit(null);
+              });
+          }}
+        >
+          <input
+            aria-label="小镇名称"
+            value={draft}
+            maxLength={10}
+            onChange={(event) => edit(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !event.nativeEvent.isComposing) edit(null);
+            }}
+          />
+          <Button variant="secondary" onClick={() => edit(null)}>
+            取消
+          </Button>
+          <Button type="submit" disabled={busy || !validName(draft)}>
+            保存
+          </Button>
+        </form>
+      )}
+      <div className={styles.balance}>
+        <div>
+          <b aria-label="小镇金币">
+            <Coins size={19} aria-hidden />
+            {town.coins.toLocaleString()}
+          </b>
+          <p>
+            <TrendingUp size={14} aria-hidden /> +{rate(town)} / 分钟
+          </p>
+        </div>
+        <Button disabled={busy || !amount} onClick={() => void submit({ type: 'collect' })}>
+          收取 {amount.toLocaleString()}
+        </Button>
+      </div>
+    </header>
+  );
+}
