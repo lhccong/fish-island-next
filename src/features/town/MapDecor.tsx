@@ -1,0 +1,67 @@
+import { landscapes, type Town } from '@/domain/town';
+import type { Grab } from './useGrab';
+import type { useCamera } from './useCamera';
+import { Sprite } from './Scenery';
+import styles from './Map.module.css';
+type Camera = ReturnType<typeof useCamera>;
+export function MapDecor({
+  camera,
+  grab,
+  town,
+  disabled,
+  active,
+  select,
+}: {
+  camera: Camera;
+  grab: Grab;
+  town: Town;
+  disabled: boolean;
+  active: number | null;
+  select: (id: number) => void;
+}) {
+  return town.scenery.map((item, id) => {
+    const spec = landscapes[item.kind];
+    const s = camera.view.scale;
+    return (
+      <button
+        type="button"
+        key={id}
+        className={styles.decor}
+        disabled={disabled}
+        aria-label={spec.name + ' ' + (id + 1)}
+        aria-pressed={active === id}
+        style={{ ...camera.screen(item), width: spec.width * s, height: spec.height * s }}
+        {...grab.bind({ type: 'nature', kind: item.kind, id })}
+        onFocus={(e) => {
+          if (e.currentTarget.matches(':focus-visible')) camera.reveal(item);
+        }}
+        onClick={() => select(id)}
+      >
+        <Sprite kind={item.kind} />
+      </button>
+    );
+  });
+}
+export function DragPreview({ camera, ghost }: { camera: Camera; ghost: Grab['ghost'] }) {
+  if (!ghost) return null;
+  const { at, piece, reason } = ghost;
+  const spec = piece.type === 'building' ? { width: 60, height: 60 } : landscapes[piece.kind];
+  return (
+    <span
+      aria-hidden
+      className={styles.drag}
+      data-invalid={!!reason}
+      style={{
+        ...camera.screen(at),
+        width: spec.width * camera.view.scale,
+        height: spec.height * camera.view.scale,
+      }}
+    >
+      {piece.type === 'building' ? (
+        <img src={'/assets/town/' + piece.kind + '.png'} alt="" />
+      ) : (
+        <Sprite kind={piece.kind} />
+      )}
+    </span>
+  );
+}
