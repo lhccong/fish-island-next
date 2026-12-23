@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" fill="none">
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#84ede6"/><stop offset=".53" stop-color="#21bbd0"/><stop offset="1" stop-color="#1263a0"/>
+    </linearGradient>
+    <linearGradient id="body" x2=".3" y2="1">
+      <stop stop-color="#ffbd43"/><stop offset="1" stop-color="#ff663a"/>
+    </linearGradient>
+    <g id="fish">
+      <path d="M39 0Q78 -37 75 -20L70 -1 76 23Q75 34 39 9" fill="#ff9140" stroke="#883d38" stroke-width="4"/>
+      <path d="M-12 -22Q-2 -54 19 -39L34 -19M-8 23Q15 51 29 19" fill="#fd7341" stroke="#883d38" stroke-width="4"/>
+      <path d="M-54 -3C-49 -48 30 -45 51 4C16 49 -55 37 -54 -3Z" fill="url(#body)" stroke="#783942" stroke-width="4"/>
+      <path d="M-20 -30Q-3 -12 -19 26L-6 29Q14 -7 0 -31ZM24 -21Q28 -3 15 25L25 20Q36 3 34 -13Z" fill="#fff8da"/>
+      <path d="M-5 2Q19 -9 12 9Q8 19 -5 10" fill="#fea53c" stroke="#bc502d" stroke-width="3"/>
+      <circle cx="-34" cy="-7" r="11" fill="#fff9e9"/><circle cx="-36" cy="-7" r="7" fill="#193c55"/><circle cx="-38" cy="-10" r="2.6" fill="white"/>
+      <path d="M-51 5Q-45 11 -40 5" stroke="#713343" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path id="weed" d="M2 0Q-58 -63 -25 -102Q-26 -62 5 -43Q-7 -108 32 -131Q49 -109 19 -52Q66 -93 57 -65Q24 -12 21 0" fill="#075987"/>
+    <g id="buoy" stroke="#244b60" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 0V-62L36 -48 0 -34" fill="#ff5a40"/>
+      <path d="M-29 1A29 29 0 0 1 29 1L20 10H-20Z" fill="#fff9e9"/>
+      <path d="M-26 -12H26L29 1Q0 9 -29 1Z" fill="#ff6948" stroke="none"/>
+      <path d="M-43 3Q-29 -3 -14 3T14 3T43 3" stroke="#e6fff7" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#sea)" d="M0 0H480V330H0Z"/>
+  <path d="M154 0 24 233 222 0H271L123 263 300 0M330 0 211 253 400 0" fill="#e9ffff" opacity=".18"/>
+  <path d="M0 22Q70 -3 131 16T257 15T399 14T520 15V0H0" fill="#f9fff3" opacity=".68"/>
+  <g stroke="#d3ffff" stroke-width="3" opacity=".76">
+    <circle cx="110" cy="134" r="8"/><circle cx="90" cy="104" r="13"/><circle cx="116" cy="71" r="5"/>
+    <circle cx="379" cy="199" r="6"/><circle cx="404" cy="176" r="11"/><circle cx="393" cy="143" r="4"/>
+  </g>
+  <path d="M0 223Q75 194 130 263T270 290Q420 193 480 224V330H0" fill="#196a99" opacity=".5"/>
+  <use href="#weed" transform="translate(54 332) rotate(-14) scale(1.2)"/>
+  <use href="#weed" transform="translate(434 332) rotate(14)"/>
+  <path d="M0 280Q112 325 208 302T402 293T480 305V330H0" fill="#064975"/>
+  <use href="#fish" transform="translate(219 165) rotate(-13) scale(1.66)"/>
+  <use href="#fish" transform="translate(318 249) rotate(8) scale(.78)"/>
+  <use href="#buoy" transform="translate(345 101) rotate(9)"/>
+  <g fill="#effffc" opacity=".9"><circle cx="152" cy="266" r="4"/><circle cx="173" cy="51" r="3"/><circle cx="294" cy="194" r="3"/><circle cx="71" cy="166" r="3"/></g>
+</svg>

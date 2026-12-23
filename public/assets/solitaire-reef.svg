@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 165">
+<defs>
+<path id="kelp" d="M0 0C8-44-24-52-18-87Q7-58 5-35C14-50 4-93 31-111Q32-92 24-71Q12-40 14-26C18-42 33-49 41-69Q44-38 24-22L17 0Z"/>
+<path id="fish" d="M0 0Q16-16 35-1L46-9L43 0L46 9L35 1Q16 16 0 0"/>
+<g id="bubbles" fill="none" stroke="black" stroke-width="2"><circle r="6"/><circle cx="11" cy="-24" r="3"/><circle cx="-4" cy="-47" r="9"/></g>
+</defs>
+<path d="M0 111Q130 176 292 141T645 156T1000 107V165H0Z" opacity=".55"/>
+<path d="M0 144Q87 99 208 144T570 149T864 139T1000 121V165H0Z"/>
+<use href="#kelp" x="30" y="160"/><use href="#kelp" transform="translate(118 149) scale(-.65 .75)"/>
+<use href="#kelp" transform="translate(958 153) scale(-1.1 1.2)"/><use href="#kelp" transform="translate(849 156) scale(.8 .7)"/>
+<g opacity=".7"><use href="#bubbles" x="155" y="111"/><use href="#bubbles" x="899" y="95"/>
+<use href="#fish" transform="translate(688 94) rotate(6)"/><use href="#fish" transform="translate(751 67) scale(.75)"/><use href="#fish" transform="translate(744 108) scale(.55)"/>
+<use href="#fish" transform="translate(343 85) scale(-.8 .8)"/><use href="#fish" transform="translate(292 63) scale(-.5 .5)"/></g>
+</svg>
