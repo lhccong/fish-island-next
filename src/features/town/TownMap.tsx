@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { LocateFixed, Minus, Plus, Star } from 'lucide-react';
 import {
   fenceStep,
@@ -40,7 +40,6 @@ interface Props {
   fence: ReturnType<typeof useFenceEditor> | null;
   onPlace: (p: Point) => void;
   onChoose: (plot: number) => void;
-  children: ReactNode;
 }
 export function TownMap({
   town,
@@ -56,7 +55,6 @@ export function TownMap({
   invalid,
   onPlace,
   onChoose,
-  children,
 }: Props) {
   const { root, size: viewport, events, view, screen, target, zoom, min, max, reveal } = camera;
   const paths = useMemo(() => streets(town.sites, town.scenery), [town.sites, town.scenery]);
@@ -212,7 +210,6 @@ export function TownMap({
         )}
       </div>
       <div className={styles.tools}>
-        {children}
         <div className={styles.camera}>
           <button
             type="button"

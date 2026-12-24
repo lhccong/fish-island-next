@@ -196,32 +196,36 @@ function TownScene({
   return (
     <div className={styles.layout}>
       <Treasury town={town} guest={guest} submit={submit} busy={busy} />
-      <div
-        className={styles.panel}
-        onPointerDownCapture={(e) => {
-          if (!e.isPrimary) grab.cancel();
-          grab.clear();
-          report('');
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') grab.cancel();
-        }}
-      >
-        <TownMap
-          camera={camera}
-          grab={{ ...grab, warning: grab.warning || natureError }}
-          decoration={decor}
-          landMode={landscaping}
-          onDecor={(i) => landscape(town.scenery[i]!.kind, i)}
-          town={town}
-          selected={selected}
-          plan={ghost}
-          at={at}
-          invalid={!!reason}
-          fence={fencing ? editor : null}
-          onPlace={onPlace}
-          onChoose={choose}
+      <div className={styles.workspace}>
+        <div
+          className={styles.mapPanel}
+          onPointerDownCapture={(e) => {
+            if (!e.isPrimary) grab.cancel();
+            grab.clear();
+            report('');
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') grab.cancel();
+          }}
         >
+          <TownMap
+            camera={camera}
+            grab={{ ...grab, warning: grab.warning || natureError }}
+            decoration={decor}
+            landMode={landscaping}
+            onDecor={(i) => landscape(town.scenery[i]!.kind, i)}
+            town={town}
+            selected={selected}
+            plan={ghost}
+            at={at}
+            invalid={!!reason}
+            fence={fencing ? editor : null}
+            onPlace={onPlace}
+            onChoose={choose}
+          />
+          {busy && <LoadingIndicator compact>正在保存…</LoadingIndicator>}
+        </div>
+        <aside className={styles.panel} aria-label="小镇管理">
           <nav aria-label="小镇管理" className={styles.tabs}>
             {tabs.map(({ name, Icon }) => (
               <button
@@ -235,59 +239,58 @@ function TownScene({
               </button>
             ))}
           </nav>
-        </TownMap>
-        {busy && <LoadingIndicator compact>正在保存…</LoadingIndicator>}
-        {landscaping ? (
-          <LandscapeTools
-            grab={grab}
-            busy={busy}
-            kind={nature}
-            selected={decor !== null}
-            choose={(kind) => landscape(kind)}
-            remove={() => {
-              if (decor !== null)
-                void submit({ type: 'landscape', index: decor, item: null }).then((ok) => {
-                  if (ok) landscape(null);
+          {landscaping ? (
+            <LandscapeTools
+              grab={grab}
+              busy={busy}
+              kind={nature}
+              selected={decor !== null}
+              choose={(kind) => landscape(kind)}
+              remove={() => {
+                if (decor !== null)
+                  void submit({ type: 'landscape', index: decor, item: null }).then((ok) => {
+                    if (ok) landscape(null);
+                  });
+              }}
+            />
+          ) : fencing ? (
+            <FenceEditor editor={editor} />
+          ) : tab !== '建造' ? (
+            <Residents town={town} pet={tab === '宠物'} submit={submit} busy={busy} />
+          ) : ghost ? (
+            <Placement
+              town={town}
+              kind={ghost}
+              at={at}
+              reason={reason}
+              moving={moving}
+              busy={busy}
+              onCancel={() => inspect(selected)}
+              onAccept={() => {
+                if (!at || reason) return;
+                const id = moving ? selected : freeIndex(town.sites);
+                void submit(
+                  moving
+                    ? { type: 'move', plot: selected, to: at }
+                    : { type: 'build', kind: ghost, at },
+                ).then((ok) => {
+                  if (ok) inspect(id);
                 });
-            }}
-          />
-        ) : fencing ? (
-          <FenceEditor editor={editor} />
-        ) : tab !== '建造' ? (
-          <Residents town={town} pet={tab === '宠物'} submit={submit} busy={busy} />
-        ) : ghost ? (
-          <Placement
-            town={town}
-            kind={ghost}
-            at={at}
-            reason={reason}
-            moving={moving}
-            busy={busy}
-            onCancel={() => inspect(selected)}
-            onAccept={() => {
-              if (!at || reason) return;
-              const id = moving ? selected : freeIndex(town.sites);
-              void submit(
-                moving
-                  ? { type: 'move', plot: selected, to: at }
-                  : { type: 'build', kind: ghost, at },
-              ).then((ok) => {
-                if (ok) inspect(id);
-              });
-            }}
-          />
-        ) : (
-          <Construction
-            grab={grab}
-            town={town}
-            plot={selected}
-            preview={preview}
-            reason={reason}
-            onMove={() => move(true)}
-            submit={submit}
-            busy={busy}
-          />
-        )}
+              }}
+            />
+          ) : (
+            <Construction
+              grab={grab}
+              town={town}
+              plot={selected}
+              preview={preview}
+              reason={reason}
+              onMove={() => move(true)}
+              submit={submit}
+              busy={busy}
+            />
+          )}
+        </aside>
       </div>
     </div>
   );
