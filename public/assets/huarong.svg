@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#ecd29f"/><stop offset=".6" stop-color="#fff1cd"/><stop offset="1" stop-color="#c5d0b1"/></linearGradient>
+    <g id="ridge">
+      <path d="M0 108 48 65 78 77 125 22 176 75 206 56 271 112 350 35 390 57 423 42 451 65 512 4 542 36 575 15 644 88V192H0Z"/>
+    </g>
+    <g id="tile">
+      <rect width="54" height="112" rx="6" fill="#23605e"/>
+      <rect x="5" y="5" width="44" height="102" rx="3" stroke="#d5d7af"/>
+    </g>
+    <g id="pawn">
+      <rect width="54" height="54" rx="6" fill="#f6cf89"/>
+      <circle cx="27" cy="27" r="18" stroke="#995631" stroke-width="2"/>
+      <path d="m27 17 10 10-10 10-10-10Z" fill="#995631"/>
+    </g>
+    <g id="pine" fill="#173e3d">
+      <path d="m0 0 10 30-5-1 13 23-9-2 15 24H-24L-9 50l-9 2 13-23-5 1Z"/>
+    </g>
+  </defs>
+  <rect width="640" height="400" fill="url(#paper)"/>
+  <circle cx="476" cy="102" r="65" fill="#d85835"/>
+  <path stroke="#fff1cd" stroke-width="8" stroke-linecap="round" d="M460 125h124m-26-15h90m-180 29h40M30 104h124m-49-13h78"/>
+  <path stroke="#774130" stroke-width="3" d="M114 77q10-2 16 5 3-9 13-11m12-13q9 0 13 4 2-7 11-10"/>
+  <use href="#ridge" y="158" fill="#abb39b"/>
+  <use href="#ridge" transform="translate(640 194) scale(-1 1)" fill="#708e80"/>
+  <path fill="#38635b" d="m0 192 96 78 30-12 163 104 75-4 125-59 45-53 20 11 86-74v217H0Z"/>
+  <use href="#pine" x="75" y="247"/><use href="#pine" x="560" y="269"/><use href="#pine" x="519" y="312"/>
+  <path fill="#173e3d" d="M0 264Q147 329 314 380Q470 367 640 276V400H0Z"/>
+  <g transform="rotate(-8 320 200) translate(206 54)">
+    <rect x="-16" y="-9" width="260" height="326" rx="16" fill="#472d27"/>
+    <rect x="-16" y="-16" width="260" height="320" rx="16" fill="#935434"/>
+    <rect x="-8" y="-8" width="244" height="304" rx="9" fill="#402622" stroke="#e6b572" stroke-width="2"/>
+    <use href="#tile"/><use href="#tile" x="174"/><use href="#tile" y="116"/><use href="#tile" x="174" y="116"/>
+    <use href="#tile" transform="translate(170 116) rotate(90)"/>
+    <use href="#pawn" y="232"/><use href="#pawn" x="174" y="232"/><use href="#pawn" x="58" y="174"/><use href="#pawn" x="116" y="174"/>
+    <rect x="58" width="112" height="112" rx="7" fill="#b93224"/>
+    <rect x="65" y="7" width="98" height="98" rx="5" stroke="#ffda83" stroke-width="2"/>
+    <text x="114" y="69" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="36" font-weight="bold" fill="#fff2cb">曹操</text>
+    <path d="m96 246 18 14 18-14m-36 16 18 14 18-14" stroke="#ffda83" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>
