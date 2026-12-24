@@ -1,0 +1,60 @@
+.dialog {
+  --scroll-area-reserved-gutter: 24px;
+  display: flex;
+  flex-direction: column;
+  width: min(388px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: var(--scroll-area-reserved-gutter) 0;
+  color: var(--color-text);
+  overflow: hidden;
+}
+.dialog h2 {
+  margin: 0 52px var(--space-3) var(--scroll-area-reserved-gutter);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.dialog .scroll {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: auto;
+  min-height: 0;
+}
+.body {
+  display: grid;
+  gap: var(--space-3);
+  align-content: center;
+  min-height: 208px;
+  padding: 4px 0 4px var(--scroll-area-reserved-gutter);
+}
+.body p {
+  margin: 0;
+  color: var(--color-danger);
+  text-align: center;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.picture {
+  position: relative;
+}
+.picture img:first-child {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-control);
+}
+.picture img:last-child {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: var(--space-3) var(--scroll-area-reserved-gutter) 0;
+}
+@media (max-width: 760px) {
+  .dialog {
+    --scroll-area-reserved-gutter: 20px;
+  }
+}
