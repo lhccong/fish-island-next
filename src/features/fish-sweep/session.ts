@@ -1,7 +1,10 @@
 import {
   blankRound,
+  blankRounds,
   play,
   type FishSweepStorage,
+  type Mode,
+  type Round,
   type Save,
   type Water,
 } from '@/domain/fish-sweep';
@@ -13,7 +16,8 @@ export function createFishSweepSession(storage: FishSweepStorage) {
   function read(): Snapshot {
     const initial: Save = {
       selected: 'shoal',
-      rounds: { shoal: blankRound(), reef: blankRound(), ocean: blankRound() },
+      mode: 'classic',
+      rounds: { classic: blankRounds(), noGuess: blankRounds() },
     };
     try {
       return { game: storage.load() ?? initial, marking: false, error: null };
@@ -35,6 +39,14 @@ export function createFishSweepSession(storage: FishSweepStorage) {
     }
     publish({ game, marking, error: null });
   }
+  function saveRound(round: Round, marking: boolean) {
+    const { game } = state;
+    const { selected, mode, rounds } = game;
+    save(
+      { ...game, rounds: { ...rounds, [mode]: { ...rounds[mode], [selected]: round } } },
+      marking,
+    );
+  }
   return {
     getSnapshot: () => state,
     subscribe(listener: () => void) {
@@ -49,15 +61,18 @@ export function createFishSweepSession(storage: FishSweepStorage) {
     select(selected: Water['id']) {
       save({ ...state.game, selected }, false);
     },
+    setMode(mode: Mode) {
+      save({ ...state.game, mode }, false);
+    },
     move(water: Water, index: number, action: 'scan' | 'mark') {
-      const { selected, rounds } = state.game;
+      const { selected, mode, rounds } = state.game;
       if (water.id !== selected) return;
-      const next = play(rounds[selected], water, index, action, Date.now(), Math.random);
-      if (next !== rounds[selected]) save({ selected, rounds: { ...rounds, [selected]: next } });
+      const round = rounds[mode][selected];
+      const next = play(round, water, index, action, Date.now(), Math.random, mode);
+      if (next !== round) saveRound(next, state.marking);
     },
     restart() {
-      const { selected, rounds } = state.game;
-      save({ selected, rounds: { ...rounds, [selected]: blankRound() } }, false);
+      saveRound(blankRound(), false);
     },
     retry() {
       if (state.error === 'load') publish(read());

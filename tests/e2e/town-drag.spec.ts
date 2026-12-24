@@ -20,7 +20,9 @@ for (const skin of builtinSkins)
       await page.route('**/api/**', (r) => r.abort());
       await page.route('https://**/*', (r) => r.abort());
       await page.goto('/game/town');
-      await expect(map.getByRole('button')).toHaveCount(1);
+      await expect(button(page, '选择建造位置')).toBeAttached();
+      await expect(button(page, '渔夫阿海，开始钓鱼')).toBeAttached();
+      await expect(map.getByRole('button', { name: /号 ·/ })).toHaveCount(0);
       await fit(page);
       const drag = async (name: string, dx: number, dy: number) => {
         const source = button(page, name);
@@ -68,7 +70,7 @@ for (const skin of builtinSkins)
             coins: number;
           },
       );
-      expect(saved.coins).toBe(500);
+      expect(saved.coins).toBe(220);
       expect(Math.abs(saved.sites[0]!.y - 565)).toBeLessThan(3);
       [430, 445, 595, 610].forEach((y, i) =>
         expect(Math.abs(saved.scenery[i]!.y - y)).toBeLessThan(3),

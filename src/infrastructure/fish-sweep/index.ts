@@ -1,7 +1,10 @@
 import {
+  blankRounds,
+  canSolve,
   columns,
   waters,
   type FishSweepStorage,
+  type Mode,
   type Round,
   type Save,
   type Water,
@@ -35,6 +38,18 @@ function validRound(value: unknown, water: Water): value is Round {
   return typeof ended === 'number' && Number.isSafeInteger(ended) && ended >= started;
 }
 
+function validRounds(value: unknown, mode: Mode): value is Save['rounds'][Mode] {
+  if (!value || typeof value !== 'object') return false;
+  return waters.every((water) => {
+    const round: unknown = Reflect.get(value, water.id);
+    if (!validRound(round, water)) return false;
+    if (mode === 'classic') return true;
+    return round.started === null
+      ? round.buoys.length === 0
+      : canSolve(water, round.opened[0]!, round.fish);
+  });
+}
+
 export function createFishSweepStorage(
   storage: () => Pick<Storage, 'getItem' | 'setItem'>,
 ): FishSweepStorage {
@@ -44,14 +59,28 @@ export function createFishSweepStorage(
       if (raw === null) return null;
       const data: unknown = JSON.parse(raw);
       if (data && typeof data === 'object' && 'selected' in data && 'rounds' in data) {
-        const rounds = data.rounds;
+        const { rounds } = data;
+        const selected = waters.find((w) => w.id === data.selected)?.id;
+        if (selected && !('mode' in data) && validRounds(rounds, 'classic')) {
+          return { selected, mode: 'classic', rounds: { classic: rounds, noGuess: blankRounds() } };
+        }
         if (
-          waters.some((w) => w.id === data.selected) &&
+          selected &&
+          'mode' in data &&
+          (data.mode === 'classic' || data.mode === 'noGuess') &&
           rounds &&
           typeof rounds === 'object' &&
-          waters.every((w) => validRound(Reflect.get(rounds, w.id), w))
-        )
-          return data as Save;
+          'classic' in rounds &&
+          validRounds(rounds.classic, 'classic') &&
+          'noGuess' in rounds &&
+          validRounds(rounds.noGuess, 'noGuess')
+        ) {
+          return {
+            selected,
+            mode: data.mode,
+            rounds: { classic: rounds.classic, noGuess: rounds.noGuess },
+          };
+        }
       }
       throw new Error('无效的扫鱼存档');
     },

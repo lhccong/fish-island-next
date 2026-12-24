@@ -1,3 +1,4 @@
+import { permitsFor } from './permits';
 import { startTown } from './town';
 import { legacyLocations } from './land';
 import type { Town, Kind, Site } from './catalog';
@@ -21,9 +22,10 @@ export function originalTown(now: number): Town {
       kind && {
         ...legacyLocations[i]!,
         kind,
+        level: 1,
         branch: null,
         worker: i === 0 ? 0 : i === 5 ? 1 : null,
       },
   );
-  return { ...startTown(now), sites };
+  return { ...startTown(now), coins: 600, sites, ...permitsFor(sites) };
 }

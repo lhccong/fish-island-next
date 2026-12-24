@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Trees, Fence, Hammer, UsersRound, PawPrint } from 'lucide-react';
+import { TownTabs } from './TownTabs';
 import {
   decorError,
   type Nature,
@@ -14,11 +14,15 @@ import {
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useCamera } from './useCamera';
+import { useTownDay } from './useTownDay';
 import { useGrab, type Piece } from './useGrab';
 import { LandscapeTools } from './LandscapeTools';
 import { TownMap } from './TownMap';
+import { useFishingPier } from './useFishingPier';
 import { Treasury } from './Treasury';
 import { Placement } from './Placement';
+import { RoadEditor } from './RoadEditor';
+import { useRoadEditor } from './useRoadEditor';
 import { FenceEditor } from './FenceEditor';
 import { useFenceEditor } from './useFenceEditor';
 import { Construction } from './Construction';
@@ -26,33 +30,31 @@ import { preload } from './preload';
 import { Residents } from './Residents';
 import styles from './Town.module.css';
 
-const tabs = [
-  { name: '建造', Icon: Hammer },
-  { name: '景观', Icon: Trees },
-  { name: '围栏', Icon: Fence },
-  { name: '员工', Icon: UsersRound },
-  { name: '宠物', Icon: PawPrint },
-] as const;
-export function TownGameView({ service, guest }: { service: TownService; guest: boolean }) {
+type TownEntry = { guest: boolean; fishingRequest: string | null };
+export function TownGameView({ service, ...entry }: TownEntry & { service: TownService }) {
+  const { guest } = entry;
   const [attempt, retry] = useState(0);
   const [town, setTown] = useState<Town>();
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   useEffect(() => {
-    let active = true;
-    Promise.all([service.load(), preload()]).then(
+    const controller = new AbortController();
+    Promise.all([service.load(controller.signal), preload()]).then(
       ([data]) => {
-        if (active) setTown(data);
+        if (!controller.signal.aborted) setTown(data);
       },
       () => {
-        if (active) setFailure('小镇加载失败，请检查网络和浏览器存储。');
+        if (!controller.signal.aborted)
+          setFailure(
+            guest ? '小镇加载失败，请检查浏览器存储。' : '小镇加载失败，请检查网络后重新读取。',
+          );
       },
     );
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [service, attempt]);
+  }, [service, attempt, guest]);
   async function submit(command: Command) {
     if (!town || pending.current) return false;
     pending.current = true;
@@ -62,7 +64,11 @@ export function TownGameView({ service, guest }: { service: TownService; guest: 
       setFailure('');
       return true;
     } catch {
-      setFailure('未能保存，存档可能已更新。请检查浏览器存储后重新读取。');
+      setFailure(
+        guest
+          ? '未能保存，存档可能已更新。请检查浏览器存储后重新读取。'
+          : '未能确认保存结果，请重新读取账号进度。',
+      );
       return false;
     } finally {
       pending.current = false;
@@ -85,7 +91,7 @@ export function TownGameView({ service, guest }: { service: TownService; guest: 
           </Button>
         </div>
       ) : town ? (
-        <TownScene town={town} guest={guest} submit={submit} busy={busy} />
+        <TownScene {...entry} town={town} submit={submit} busy={busy} />
       ) : (
         <LoadingIndicator>正在打开小镇…</LoadingIndicator>
       )}
@@ -93,23 +99,20 @@ export function TownGameView({ service, guest }: { service: TownService; guest: 
   );
 }
 
-function TownScene({
-  town,
-  guest,
-  submit,
-  busy,
-}: {
+interface SceneProps extends TownEntry {
   town: Town;
-  guest: boolean;
   submit: (cmd: Command) => Promise<boolean>;
   busy: boolean;
-}) {
+}
+function TownScene({ town, guest, submit, busy, fishingRequest }: SceneProps) {
+  const day = useTownDay(town.clockOffset);
   const [selected, select] = useState(-1);
   const [at, place] = useState<Point | null>(null);
   const [tab, showTab] = useState<string>('建造');
   const [plan, preview] = useState<Kind | null>(null);
   const [moving, move] = useState(false);
   const camera = useCamera();
+  const pier = useFishingPier(camera, town, guest, busy, submit, fishingRequest);
   const [decor, mark] = useState<number | null>(null);
   const [nature, paint] = useState<Nature | null>(null);
   const [natureError, report] = useState('');
@@ -137,12 +140,14 @@ function TownScene({
     }
   }
   const grab = useGrab(town, camera, busy, drop);
+  const road = useRoadEditor(town, camera, busy, submit);
   const editor = useFenceEditor(town, busy, submit);
   const fencing = tab === '围栏';
   const reason = at
-    ? obstruction(town.sites, at, moving ? selected : -1, town.fences, town.scenery)
+    ? obstruction(town.sites, at, moving ? selected : -1, town.fences, town.scenery, town.roads)
     : null;
   function switchTab(name: string) {
+    road.cancel();
     grab.clear();
     mark(null);
     paint(null);
@@ -195,7 +200,8 @@ function TownScene({
   const ghost = moving ? (town.sites[selected]?.kind ?? null) : plan;
   return (
     <div className={styles.layout}>
-      <Treasury town={town} guest={guest} submit={submit} busy={busy} />
+      <Treasury day={day} town={town} guest={guest} submit={submit} busy={busy} />
+      {pier.dialog}
       <div className={styles.workspace}>
         <div
           className={styles.mapPanel}
@@ -205,10 +211,15 @@ function TownScene({
             report('');
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') grab.cancel();
+            if (e.key === 'Escape') {
+              grab.cancel();
+              road.cancel();
+            }
           }}
         >
           <TownMap
+            pier={pier}
+            day={day}
             camera={camera}
             grab={{ ...grab, warning: grab.warning || natureError }}
             decoration={decor}
@@ -219,6 +230,7 @@ function TownScene({
             plan={ghost}
             at={at}
             invalid={!!reason}
+            road={tab === '道路' ? road : null}
             fence={fencing ? editor : null}
             onPlace={onPlace}
             onChoose={choose}
@@ -226,19 +238,7 @@ function TownScene({
           {busy && <LoadingIndicator compact>正在保存…</LoadingIndicator>}
         </div>
         <aside className={styles.panel} aria-label="小镇管理">
-          <nav aria-label="小镇管理" className={styles.tabs}>
-            {tabs.map(({ name, Icon }) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={tab === name}
-                onClick={() => switchTab(name)}
-              >
-                <Icon size={17} aria-hidden />
-                {name}
-              </button>
-            ))}
-          </nav>
+          <TownTabs tab={tab} switchTab={switchTab} />
           {landscaping ? (
             <LandscapeTools
               grab={grab}
@@ -253,6 +253,8 @@ function TownScene({
                   });
               }}
             />
+          ) : tab === '道路' ? (
+            <RoadEditor editor={road} />
           ) : fencing ? (
             <FenceEditor editor={editor} />
           ) : tab !== '建造' ? (
@@ -280,6 +282,7 @@ function TownScene({
             />
           ) : (
             <Construction
+              inspect={inspect}
               grab={grab}
               town={town}
               plot={selected}

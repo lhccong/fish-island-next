@@ -1,6 +1,7 @@
 import type { RedPacketDetail, RedPacketPort, RedPacketRecord } from '@/domain/chat';
 import { RedPacketCreateError } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
+import { giftVerificationRequired } from './gift-verification';
 import { giftActionTicketHeader, prepareGiftAction } from './gift-action-ticket';
 
 function object(value: unknown): Record<string, unknown> {
@@ -95,6 +96,8 @@ export function createRedPacketClient(
         onExpired();
         throw new Error('登录已过期，请重新登录');
       }
+      if (action === 'grab' && payload.code === 40301)
+        throw giftVerificationRequired(baseUrl, credential, token, onExpired);
       if (payload.code !== 0)
         throw new Error(
           typeof payload.message === 'string'

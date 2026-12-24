@@ -7,6 +7,27 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const game = (page: Page) => page.getByRole('region', { name: '摸鱼华容道', exact: true });
 const board = (page: Page) => page.getByRole('group', { name: '摸鱼华容道棋盘' });
 
+async function expectArtwork(page: Page) {
+  const tiles = board(page).locator('[data-kind]');
+  await expect(tiles).toHaveCount(10);
+  await expect
+    .poll(() =>
+      tiles.evaluateAll((buttons) =>
+        buttons.every((button) => {
+          const art = button.querySelector('use');
+          return (
+            !button.textContent?.trim() &&
+            art &&
+            art.getBBox().width > 20 &&
+            art.getAttribute('href')?.endsWith('#' + button.getAttribute('data-kind'))
+          );
+        }),
+      ),
+    )
+    .toBe(true);
+  await expect(game(page).getByRole('img', { name: '出海口' })).toBeVisible();
+}
+
 async function fit(page: Page) {
   await expect(board(page)).toBeVisible();
   const issues = await game(page).evaluate((root) => {
@@ -124,6 +145,7 @@ for (const skin of builtinSkins)
       );
       await activate(launch);
       await expect(game(page).getByRole('alert')).toContainText('读取失败');
+      await expectArtwork(page);
       await fit(page);
       await activate(btn('重试'));
       await expect(game(page).getByRole('alert')).toHaveCount(0);
@@ -167,6 +189,7 @@ for (const skin of builtinSkins)
         gate.resolve();
       }
       await steps(1);
+      await expectArtwork(page);
       await fit(page);
       await activate(shell);
       await expect(shell).toHaveAttribute('aria-pressed', 'true');
@@ -202,6 +225,7 @@ for (const skin of builtinSkins)
       await activate(btn('关闭游戏窗口'));
       await steps(1);
       await page.reload();
+      await expect(board(page)).toBeVisible({ timeout: 15000 });
       await steps(1);
       await expect(level('浅水湾')).toBeChecked();
       const path = [
@@ -240,5 +264,23 @@ for (const skin of builtinSkins)
       await activate(page.getByRole('link', { name: '返回游戏' }));
       await activate(page.getByRole('button', { name: /摸鱼华容道.*再玩一次/ }));
       await expect(level('浅水湾')).toBeChecked();
+      const images = Promise.withResolvers<void>();
+      await page.route('**/assets/huarong.svg*', async (route) => {
+        await images.promise;
+        await route.abort();
+      });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      try {
+        await expect(
+          game(page).locator('[data-loading-indicator]').filter({ hasText: '正在准备棋盘' }),
+        ).toBeVisible();
+      } finally {
+        images.resolve();
+      }
+      await expect(board(page).locator('[data-kind] svg.lucide')).toHaveCount(10);
+      await fit(page);
+      await piece('贝壳丙').press('ArrowRight');
+      await expect(piece('贝壳丙')).toHaveAccessibleName(/第5行第4列/);
+      await expect(btn('撤销')).toBeEnabled();
     });
   }

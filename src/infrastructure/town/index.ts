@@ -1,11 +1,25 @@
+import type { SessionToken } from '@/domain/auth';
 import {
   changeTown,
+  emptyFishing,
+  validFishing,
+  fishRewards,
+  newChronicle,
+  validChronicle,
+  validPermits,
+  permitsFor,
+  roadError,
   originalTown,
   validScenery,
   decorError,
   type Decor,
   fenceError,
   maxLevel,
+  maxBuildingLevel,
+  maxVault,
+  ledgerLimit,
+  capacity,
+  harborCost,
   people,
   petJobs,
   plans,
@@ -20,8 +34,34 @@ import {
 function valid(town: Town) {
   if (
     !town ||
+    !validFishing(town.fishing) ||
+    !validChronicle(town.story) ||
     typeof town.name !== 'string' ||
     !validName(town.name) ||
+    !Number.isSafeInteger(town.harbor) ||
+    town.harbor < 0 ||
+    !Number.isSafeInteger(harborCost(town.harbor)) ||
+    !Number.isInteger(town.vault) ||
+    town.vault < 0 ||
+    town.vault > maxVault ||
+    !Number.isSafeInteger(town.elapsed) ||
+    town.elapsed < 0 ||
+    town.elapsed > capacity(town) ||
+    !Number.isInteger(town.petLevel) ||
+    town.petLevel < 1 ||
+    town.petLevel > maxLevel ||
+    !Array.isArray(town.ledger) ||
+    town.ledger.length > ledgerLimit ||
+    town.ledger.some(
+      (entry) =>
+        !entry ||
+        !Number.isSafeInteger(entry.amount) ||
+        !entry.amount ||
+        !Number.isSafeInteger(entry.at) ||
+        entry.at < 0 ||
+        typeof entry.label !== 'string' ||
+        entry.label.length > 24,
+    ) ||
     !Number.isFinite(town.pending) ||
     town.pending < 0 ||
     ![town.version, town.coins, town.updated].every((n) => Number.isSafeInteger(n) && n >= 0) ||
@@ -31,8 +71,11 @@ function valid(town: Town) {
     town.levels.length !== people.length ||
     !town.levels.every((n) => Number.isInteger(n) && n >= 0 && n <= maxLevel) ||
     !Array.isArray(town.sites) ||
+    !validPermits(town) ||
     fenceError(town.sites, town.fences) ||
-    !validScenery(town)
+    !Array.isArray(town.roads) ||
+    !validScenery(town) ||
+    roadError(town, town.roads)
   )
     return false;
   const assigned = new Set<number>();
@@ -40,6 +83,9 @@ function valid(town: Town) {
     if (site === null) return true;
     if (
       !site ||
+      !Number.isInteger(site.level) ||
+      site.level < 1 ||
+      site.level > maxBuildingLevel ||
       obstruction(town.sites, site, i) ||
       typeof site.kind !== 'string' ||
       !Object.hasOwn(plans, site.kind) ||
@@ -61,6 +107,34 @@ export function createTownMock(
   const key = 'fish-island:town:v2:' + suffix;
   function decode(raw: string) {
     const town = JSON.parse(raw) as Town;
+    if (
+      town &&
+      town.ledger === undefined &&
+      town.petLevel === undefined &&
+      town.harbor === undefined &&
+      town.vault === undefined &&
+      town.elapsed === undefined
+    ) {
+      town.ledger = [];
+      town.vault = town.harbor = town.elapsed = 0;
+      town.petLevel = 1;
+      if (Array.isArray(town.sites)) {
+        for (const s of town.sites) if (s && s.level === undefined) s.level = 1;
+      }
+    }
+    if (town && Array.isArray(town.sites) && town.slots === undefined && town.permits === undefined)
+      Object.assign(town, permitsFor(town.sites));
+    if (town && town.story === undefined) town.story = newChronicle();
+    if (town && town.fishing === undefined) town.fishing = emptyFishing();
+    if (
+      town?.fishing &&
+      town.fishing.casts === undefined &&
+      town.fishing.lastCastAt === undefined
+    ) {
+      town.fishing.casts = town.fishing.hooked ? 1 : 0;
+      town.fishing.lastCastAt = town.fishing.hooked ? town.updated : 0;
+    }
+    if (town && town.roads === undefined) town.roads = [];
     if (town && town.fences === undefined) town.fences = [];
     return town;
   }
@@ -76,8 +150,22 @@ export function createTownMock(
       town.pending === 0 &&
       town.pet === sample.pet &&
       town.fences.length === 0 &&
+      Array.isArray(town.roads) &&
+      !town.roads.length &&
       JSON.stringify(town.levels) === JSON.stringify(sample.levels) &&
-      JSON.stringify(town.sites) === JSON.stringify(sample.sites)
+      town.sites.length === sample.sites.length &&
+      town.sites.every((s, i) => {
+        const ref = sample.sites[i];
+        return s === null
+          ? ref === null
+          : ref &&
+              s.kind === ref.kind &&
+              s.x === ref.x &&
+              s.y === ref.y &&
+              s.worker === ref.worker &&
+              s.branch === ref.branch &&
+              s.level === 1;
+      })
     )
       return startTown(town.updated);
     town.scenery = [];
@@ -136,5 +224,70 @@ export function createTownMock(
       if (!town || town.version !== version) throw new Error('存档已变化');
       return save(changeTown(town, command, Date.now()));
     },
+  };
+}
+
+export function createTownClient(
+  base: string,
+  credential: () => SessionToken | null,
+  onExpired: () => void,
+): TownService {
+  const url = base.replace(/\/+$/, '') + '/api/game/town';
+  let loadedWith: SessionToken | null = null;
+  function expired(): never {
+    onExpired();
+    throw new Error('登录状态已变化');
+  }
+  async function request(
+    action: { version: number; command: Parameters<TownService['submit']>[1] } | null,
+    signal?: AbortSignal,
+  ) {
+    const token = credential();
+    if (!token || (action && (loadedWith?.name !== token.name || loadedWith.value !== token.value)))
+      return expired();
+    const timeout = AbortSignal.timeout(15000);
+    const response = await fetch(url + (action ? '/command' : ''), {
+      method: action ? 'POST' : 'GET',
+      cache: 'no-store',
+      credentials: 'include',
+      headers: {
+        [token.name]: token.value,
+        ...(action ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: action ? JSON.stringify(action) : null,
+      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
+    });
+    signal?.throwIfAborted();
+    if (response.status === 401) return expired();
+    if (!response.ok) throw new Error('小镇服务暂不可用');
+    const result = (await response.json()) as {
+      code: number;
+      data?: { serverTime: number; town: Town };
+    };
+    signal?.throwIfAborted();
+    if (result.code === 40100) return expired();
+    const data = result.data;
+    const received = Date.now();
+    if (
+      result.code !== 0 ||
+      !data ||
+      !Number.isSafeInteger(data.serverTime) ||
+      !valid(data.town) ||
+      (action?.command.type === 'sellFish' &&
+        !fishRewards.some((reward) => data.town.salePoints === reward)) ||
+      (action && data.town.version !== action.version + 1)
+    )
+      throw new Error('小镇存档未同步');
+    loadedWith = token;
+    // Anchor the projected yield to the response clock. Never send client time or a balance.
+    return {
+      ...data.town,
+      clockOffset: data.serverTime - received,
+      updated: Math.max(0, received - (data.serverTime - data.town.updated)),
+    };
+  }
+  return {
+    load: (signal) => request(null, signal),
+    submit: (version, command) => request({ version, command }),
   };
 }

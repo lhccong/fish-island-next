@@ -1,10 +1,5 @@
-export const columns = 7;
-export const waters = [
-  { id: 'shoal', name: '浅滩', rows: 7, fish: 7 },
-  { id: 'reef', name: '珊瑚礁', rows: 8, fish: 11 },
-  { id: 'ocean', name: '深海', rows: 9, fish: 15 },
-] as const;
-export type Water = (typeof waters)[number];
+import { columns, deal, neighbors, type Mode, type Water } from './board';
+
 export type Round = {
   fish: readonly number[];
   opened: readonly number[];
@@ -12,7 +7,11 @@ export type Round = {
   started: number | null;
   ended: number | null;
 };
-export type Save = { selected: Water['id']; rounds: Record<Water['id'], Round> };
+export type Save = {
+  selected: Water['id'];
+  mode: Mode;
+  rounds: Record<Mode, Record<Water['id'], Round>>;
+};
 export interface FishSweepStorage {
   load(): Save | null;
   save(value: Save): void;
@@ -22,28 +21,8 @@ export function blankRound(): Round {
   return { fish: [], opened: [], buoys: [], started: null, ended: null };
 }
 
-export function neighbors(index: number, rows: number) {
-  const row = Math.floor(index / columns);
-  const col = index % columns;
-  const cells: number[] = [];
-  for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) {
-    for (let c = Math.max(0, col - 1); c <= Math.min(columns - 1, col + 1); c++) {
-      const cell = r * columns + c;
-      if (cell !== index) cells.push(cell);
-    }
-  }
-  return cells;
-}
-
-function scatter(water: Water, first: number, random: () => number) {
-  const safe = new Set([first, ...neighbors(first, water.rows)]);
-  const pool = Array.from({ length: water.rows * columns }, (_, i) => i).filter(
-    (i) => !safe.has(i),
-  );
-  return Array.from(
-    { length: water.fish },
-    () => pool.splice(Math.floor(random() * pool.length), 1)[0]!,
-  );
+export function blankRounds() {
+  return { shoal: blankRound(), reef: blankRound(), ocean: blankRound() };
 }
 
 export function outcome(round: Round) {
@@ -58,11 +37,13 @@ export function play(
   action: 'scan' | 'mark',
   now: number,
   random: () => number,
+  mode: Mode = 'classic',
 ): Round {
   const size = water.rows * columns;
   if (!Number.isInteger(index) || index < 0 || index >= size || round.ended !== null) return round;
   const marked = round.buoys.includes(index);
   if (action === 'mark') {
+    if (mode === 'noGuess' && round.started === null) return round;
     if (round.opened.includes(index) || (!marked && round.buoys.length >= water.fish)) return round;
     return {
       ...round,
@@ -70,7 +51,7 @@ export function play(
     };
   }
   if (marked) return round;
-  const fish = round.started === null ? scatter(water, index, random) : round.fish;
+  const fish = round.started === null ? deal(water, index, random, mode) : round.fish;
   const opened = new Set(round.opened);
   const pending = [index];
   if (opened.has(index)) {

@@ -170,9 +170,6 @@
   .layout {
     padding: 6px;
   }
-  .tools svg {
-    display: none;
-  }
 }
 @media (pointer: coarse), (max-width: 760px) {
   .help span {

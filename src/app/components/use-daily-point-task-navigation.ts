@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import type { DailyPointTaskId } from '@/domain/sign-in';
+import { useGameWindows, useIsGameWindowOpen } from './game-windows-context';
 
 const destinations: Record<Exclude<DailyPointTaskId, 'sign_in' | 'sign_in_makeup'>, string> = {
   speak: '/chat',
@@ -7,6 +8,8 @@ const destinations: Record<Exclude<DailyPointTaskId, 'sign_in' | 'sign_in_makeup
   moments_like: '/moments/fish-circle',
   pet_treasure: '/pet',
   free_draw: '/pet?panel=supplies',
+  free_scratch: '/game/scratch',
+  town_fishing: '/game/town?panel=fishing',
   tower_climb: '/pet?challenge=tower',
   farm_harvest: '/game/farm',
   farm_steal: '/game/farm',
@@ -23,7 +26,12 @@ const destinations: Record<Exclude<DailyPointTaskId, 'sign_in' | 'sign_in_makeup
 
 export function useDailyPointTaskNavigation() {
   const navigate = useNavigate();
+  const openWindow = useGameWindows();
+  const scratchOpen = useIsGameWindowOpen('scratch');
+  const townOpen = useIsGameWindowOpen('town');
   return (task: DailyPointTaskId) => {
+    if (task === 'free_scratch' && scratchOpen) return openWindow('scratch');
+    if (task === 'town_fishing' && townOpen) return openWindow('town');
     if (task !== 'sign_in' && task !== 'sign_in_makeup') void navigate(destinations[task]);
   };
 }

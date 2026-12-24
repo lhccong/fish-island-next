@@ -201,6 +201,7 @@ export interface AdminPort {
   ): Promise<void>;
   userTitles(userId: string, signal: AbortSignal): Promise<AdminTitle[]>;
   assignTitle(userId: string, titleId: string, assign: boolean, signal: AbortSignal): Promise<void>;
+  requireGiftVerification(userId: string, signal: AbortSignal): Promise<void>;
   markScript(
     userId: string,
     marked: boolean,

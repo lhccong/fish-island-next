@@ -7,10 +7,11 @@ interface SeaBoardProps {
   round: Round;
   water: Water;
   marking: boolean;
+  canMark: boolean;
   onMove: (index: number, action: 'mark' | 'scan') => void;
 }
 
-export function SeaBoard({ round, water, marking, onMove }: SeaBoardProps) {
+export function SeaBoard({ round, water, marking, canMark, onMove }: SeaBoardProps) {
   const [focus, setFocus] = useState(0);
   const finished = round.ended !== null;
   const won = outcome(round) === 'won';
@@ -32,6 +33,7 @@ export function SeaBoard({ round, water, marking, onMove }: SeaBoardProps) {
       const target = event.currentTarget.parentElement?.children.item(next);
       if (target instanceof HTMLButtonElement) target.focus();
     } else if (
+      canMark &&
       event.key.toLowerCase() === 'f' &&
       !event.ctrlKey &&
       !event.altKey &&
@@ -78,7 +80,7 @@ export function SeaBoard({ round, water, marking, onMove }: SeaBoardProps) {
             tabIndex={focus === i ? 0 : -1}
             aria-label={`第${Math.floor(i / columns) + 1}行第${(i % columns) + 1}列，${label}`}
             aria-disabled={finished}
-            aria-keyshortcuts="F"
+            aria-keyshortcuts={canMark ? 'F' : undefined}
             data-kind={kind}
             data-count={count}
             className={styles.cell}
@@ -86,7 +88,7 @@ export function SeaBoard({ round, water, marking, onMove }: SeaBoardProps) {
             onKeyDown={(event) => onKey(event, i)}
             onContextMenu={(event) => {
               event.preventDefault();
-              onMove(i, 'mark');
+              if (canMark) onMove(i, 'mark');
             }}
             onClick={() => onMove(i, marking ? 'mark' : 'scan')}
           >

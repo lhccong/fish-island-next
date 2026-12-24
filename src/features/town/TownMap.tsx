@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { LocateFixed, Minus, Plus, Star } from 'lucide-react';
 import {
+  roadSnap,
+  floodedRoad,
+  roadStep,
   fenceStep,
   snap,
   linkDistance,
@@ -11,6 +14,7 @@ import {
   type Point,
   type Kind,
 } from '@/domain/town';
+import type { RoadEditorState } from './useRoadEditor';
 import type { Grab } from './useGrab';
 import { MapDecor, DragPreview } from './MapDecor';
 import type { useCamera } from './useCamera';
@@ -27,6 +31,8 @@ const keys: Record<string, Point> = {
   ArrowDown: { x: 0, y: 1 },
 };
 interface Props {
+  pier: { marker: ReactNode; locate: ReactNode };
+  day: number;
   camera: ReturnType<typeof useCamera>;
   grab: Grab;
   decoration: number | null;
@@ -37,11 +43,14 @@ interface Props {
   plan: Kind | null;
   at: Point | null;
   invalid: boolean;
+  road: RoadEditorState | null;
   fence: ReturnType<typeof useFenceEditor> | null;
   onPlace: (p: Point) => void;
   onChoose: (plot: number) => void;
 }
 export function TownMap({
+  pier,
+  day,
   town,
   camera,
   grab,
@@ -49,6 +58,7 @@ export function TownMap({
   onDecor,
   landMode,
   fence,
+  road,
   selected,
   plan,
   at,
@@ -57,12 +67,19 @@ export function TownMap({
   onChoose,
 }: Props) {
   const { root, size: viewport, events, view, screen, target, zoom, min, max, reveal } = camera;
-  const paths = useMemo(() => streets(town.sites, town.scenery), [town.sites, town.scenery]);
+  const roads = road?.roads ?? town.roads;
+  const flood = floodedRoad(town.story, day);
+  const closed = flood && roads.find((p) => p.x === flood.x && p.y === flood.y);
+  const paths = useMemo(() => streets(town.sites, roads, closed), [town.sites, roads, closed]);
+  const pin = road?.anchor ?? fence?.anchor;
   const [aim, setAim] = useState<Point | null>(null);
   const origin = screen({ x: 0, y: 0 });
   const size = 60 * view.scale;
   const radius = linkDistance * view.scale;
   const cursor = at ?? town.sites[selected];
+  const preview = grab.ghost
+    ? grab.ghost.piece.type === 'building' && !grab.ghost.reason && grab.ghost.at
+    : plan && !invalid && at;
   return (
     <>
       <div
@@ -84,19 +101,47 @@ export function TownMap({
           }}
         >
           <Village
+            projects={town.story.projects}
+            roads={roads}
             paths={paths}
             fences={fence?.fences ?? town.fences}
             sites={town.sites}
+            preview={preview || null}
             pet={town.pet}
           />
+          {closed && (
+            <span
+              className={styles.flood}
+              role="img"
+              aria-label="道路积水，午夜恢复"
+              style={{ left: closed.x, top: closed.y }}
+            >
+              ≈
+            </span>
+          )}
         </div>
         <button
           className={styles.land}
           type="button"
-          aria-label={fence ? '选择围栏位置' : landMode ? '选择景观位置' : '选择建造位置'}
+          {...road?.handlers}
+          data-stroke={road && road.tool !== 'pan' ? 'true' : undefined}
+          aria-label={
+            road
+              ? '选择道路位置'
+              : fence
+                ? '选择围栏位置'
+                : landMode
+                  ? '选择景观位置'
+                  : '选择建造位置'
+          }
           onBlur={() => setAim(null)}
           aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
           onClick={(e) => {
+            if (road) {
+              if (!e.detail) road.pick(aim ?? target(e));
+              else setAim(null);
+              return;
+            }
             if (landMode) {
               onPlace(!e.detail && aim ? aim : target(e));
               if (e.detail) setAim(null);
@@ -115,15 +160,16 @@ export function TownMap({
             const dir = keys[e.key];
             if (!dir) return;
             e.preventDefault();
-            if (fence || landMode) {
+            if (fence || landMode || road) {
+              const stride = road ? roadStep : fenceStep;
               const base =
                 aim ??
-                fence?.anchor ??
+                pin ??
                 (decoration === null ? null : town.scenery[decoration]) ??
-                snap(view);
+                (road ? roadSnap(view) : snap(view));
               const next = {
-                x: Math.max(0, Math.min(world.width, base.x + dir.x * fenceStep)),
-                y: Math.max(0, Math.min(world.height, base.y + dir.y * fenceStep)),
+                x: Math.max(0, Math.min(world.width, base.x + dir.x * stride)),
+                y: Math.max(0, Math.min(world.height, base.y + dir.y * stride)),
               };
               reveal(next);
               setAim(next);
@@ -139,8 +185,8 @@ export function TownMap({
             onPlace(point);
           }}
         />
-        {fence?.anchor && <span className={styles.pin} style={screen(fence.anchor)} aria-hidden />}
-        {(fence || landMode) && aim && (
+        {pin && <span className={styles.pin} style={screen(pin)} aria-hidden />}
+        {(fence || landMode || road) && aim && (
           <span className={styles.aim} style={screen(aim)} aria-hidden />
         )}
         {cursor && (
@@ -155,7 +201,7 @@ export function TownMap({
           camera={camera}
           grab={grab}
           town={town}
-          disabled={!!fence || !!plan}
+          disabled={!!fence || !!plan || !!road}
           active={decoration}
           select={onDecor}
         />
@@ -173,7 +219,7 @@ export function TownMap({
               key={i}
               className={styles.building}
               style={{ ...screen(site), width: size, height: size }}
-              disabled={!!fence}
+              disabled={!!fence || !!road}
               {...(!plan ? grab.bind({ type: 'building', kind: site.kind, id: i }) : {})}
               aria-label={label}
               aria-pressed={selected === i}
@@ -191,8 +237,21 @@ export function TownMap({
             </button>
           );
         })}
-        <StreetScene paths={paths} town={town} size={viewport} screen={screen} scale={view.scale} />
+        {pier.marker}
+        <StreetScene
+          day={day}
+          paths={paths}
+          town={town}
+          size={viewport}
+          screen={screen}
+          scale={view.scale}
+        />
         <DragPreview camera={camera} ghost={grab.ghost} />
+        {road?.message && (
+          <span className={styles.problem} aria-hidden>
+            {road.message}
+          </span>
+        )}
         {(grab.ghost?.reason || grab.warning) && (
           <span role="alert" className={styles.problem}>
             {grab.ghost?.reason || grab.warning}
@@ -231,6 +290,7 @@ export function TownMap({
             <Plus size={18} />
           </button>
         </div>
+        {pier.locate}
       </div>
     </>
   );

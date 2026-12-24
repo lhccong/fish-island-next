@@ -79,7 +79,8 @@
   color: var(--color-accent-text);
 }
 .balance {
-  gap: 22px;
+  gap: 14px;
+  flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
 }
 .balance b {
@@ -125,7 +126,8 @@
   background: var(--color-surface);
 }
 .tabs {
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: 2px;
   padding: 8px;
@@ -134,11 +136,11 @@
 .tabs button {
   display: flex;
   gap: 6px;
-  padding: 10px 12px;
+  padding: 8px 6px;
   min-height: 44px;
   white-space: nowrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   color: var(--color-muted);
   border: 0;
   border-left: 3px solid transparent;
@@ -152,7 +154,7 @@
   font-weight: 600;
   border-left-color: currentColor;
   color: var(--color-accent-text);
-  background: var(--color-selected-muted);
+  background: color-mix(in srgb, var(--color-action) 9%, var(--color-surface));
 }
 .body {
   display: grid;
@@ -212,11 +214,10 @@
 }
 .profile {
   gap: 16px;
-}
-.profile img {
-  width: 72px;
+  overflow-wrap: anywhere;
 }
 .actions {
+  flex-wrap: wrap;
   justify-content: flex-end;
 }
 .error {
@@ -252,7 +253,8 @@
 .upgrades {
   display: grid;
   gap: 8px;
-  min-width: 260px;
+  width: 100%;
+  min-width: 0;
 }
 .placement {
   max-width: 700px;
@@ -294,7 +296,7 @@
     min-height: 36px;
   }
   .balance {
-    gap: 10px;
+    gap: 8px;
   }
   .balance b {
     font-size: 1rem;
@@ -319,7 +321,9 @@
     min-width: 0;
   }
   .tabs {
+    display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: stretch;
     gap: 0;
     padding: 0;
@@ -405,9 +409,6 @@
 .materials button:focus-visible {
   outline: 2px solid var(--color-accent-text);
 }
-.detail .actions {
-  flex-wrap: wrap;
-}
 @container town (max-width:475px) {
   .tabs button {
     flex-direction: column;
@@ -450,6 +451,56 @@
     padding-top: 4px;
   }
 }
+.lots {
+  display: grid;
+  gap: 4px;
+  padding: 6px 6px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.blueprint:disabled {
+  touch-action: auto;
+  cursor: default;
+  color: var(--color-muted);
+  background: transparent;
+}
+.blueprint:disabled img {
+  opacity: 0.55;
+}
+.blueprint:disabled svg {
+  color: var(--color-muted);
+}
+
+.detail .actions {
+  margin-left: auto;
+}
+.blueprint span {
+  overflow-wrap: anywhere;
+}
+.blueprint small {
+  font-variant-numeric: tabular-nums;
+}
+@container town (max-width:550px) {
+  .balance {
+    width: 100%;
+  }
+  .balance > div {
+    margin-right: auto;
+  }
+  .header {
+    align-items: center;
+    flex-direction: row;
+  }
+  .name {
+    overflow-wrap: anywhere;
+  }
+  .header > div:first-child {
+    min-width: 0;
+  }
+  .blueprint small svg {
+    flex: none;
+  }
+}
 .blueprint {
   touch-action: none;
   cursor: grab;
@@ -462,7 +513,7 @@
 .blueprint[aria-pressed='true'] {
   border-color: var(--color-action);
   color: var(--color-accent-text);
-  background: var(--color-selected-muted);
+  background: color-mix(in srgb, var(--color-action) 9%, var(--color-surface));
 }
 .nature {
   display: grid;

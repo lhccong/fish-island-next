@@ -1,6 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { dailyPointTaskIds } from '../../src/domain/sign-in';
+import { startTown } from '../../src/domain/town';
+import { scratchFixture } from './scratch-fixture';
 import { assertArea } from './sign-in-layout';
 
 for (const width of [1280, 375, 390]) {
@@ -18,22 +20,33 @@ for (const width of [1280, 375, 390]) {
             ({ skin, colorMode }) => {
               localStorage.setItem('fish-island:skin', skin);
               localStorage.setItem('fish-island:color-mode', colorMode);
-              sessionStorage.setItem(
-                'fish-island-next.session:https%3A%2F%2Fapi.yucoder.cn',
-                JSON.stringify({ tokenName: 'synthetic-session', tokenValue: 'synthetic' }),
-              );
+              for (const origin of [location.origin, 'https://api.yucoder.cn'])
+                sessionStorage.setItem(
+                  'fish-island-next.session:' + encodeURIComponent(origin),
+                  JSON.stringify({ tokenName: 'synthetic-session', tokenValue: 'synthetic' }),
+                );
             },
             { skin: skin.id, colorMode },
           );
-          await page.routeWebSocket(/\/ws\//, (socket) => socket.onMessage(() => {}));
+          await page.route('https://**/*', (route) => route.abort());
+          const scratch = await scratchFixture(page);
           const api = (data: unknown) => ({ json: { code: 0, data } });
-          await page.route('**/api/**', (route) => route.fulfill(api([])));
-          await page.route('**/api/user/get/login', (route) =>
-            route.fulfill(api({ id: 'task-user', userName: '任务岛友', userRole: 'user' })),
+          const serverTime = Date.UTC(2026, 11, 24, 4);
+          const town = startTown(serverTime);
+          town.fishing.casts = 3;
+          town.fishing.lastCastAt = serverTime;
+          await page.route('**/api/game/town**', (route) =>
+            route.fulfill(api({ town, serverTime })),
           );
           await page.route('**/api/pet/my/get', (route) =>
             route.fulfill(
-              api({ petId: '17', userId: 'task-user', name: '伙伴', level: 1, equippedItems: {} }),
+              api({
+                petId: '17',
+                userId: 'synthetic-user',
+                name: '伙伴',
+                level: 1,
+                equippedItems: {},
+              }),
             ),
           );
           await page.route('**/api/tower/progress', (route) =>
@@ -84,6 +97,26 @@ for (const width of [1280, 375, 390]) {
                   outcome === 'empty'
                     ? []
                     : dailyPointTaskIds.map((id) => {
+                        if (id === 'free_scratch')
+                          return {
+                            id,
+                            state: scratch.ticket ? 'done' : 'ready',
+                            goal: 1,
+                            progress: scratch.ticket ? 1 : 0,
+                            earned: '0',
+                            detail: null,
+                          };
+                        if (id === 'town_fishing') {
+                          const done = town.fishing.casts === 10;
+                          return {
+                            id,
+                            state: done ? 'done' : 'waiting',
+                            goal: 10,
+                            progress: town.fishing.casts,
+                            earned: '5',
+                            detail: done ? null : '12:30 可再抛竿',
+                          };
+                        }
                         const quota =
                           id === 'sign_in' ||
                           id === 'speak' ||
@@ -133,9 +166,15 @@ for (const width of [1280, 375, 390]) {
           outcome = 'ready';
           await activate(dialog.getByRole('button', { name: '刷新进度' }));
           const scroll = dialog.getByRole('region', { name: '今日积分任务' });
-          await expect(scroll.getByRole('heading', { name: '待完成 · 4 项' })).toBeVisible();
+          await expect(scroll.getByRole('heading', { name: '待完成 · 6 项' })).toBeVisible();
           const progress = scroll.getByRole('progressbar', { name: '任务完成进度' });
-          await expect(progress).toHaveAttribute('aria-valuetext', '已完成 1 / 5 项');
+          await expect(progress).toHaveAttribute('aria-valuetext', '已完成 1 / 7 项');
+          const lottery = scroll.getByRole('listitem').filter({ hasText: '每日免费彩票' });
+          const fishing = scroll.getByRole('listitem').filter({ hasText: '每日钓鱼' });
+          await expect(lottery).toContainText('0/1');
+          await expect(fishing).toContainText('3/10');
+          await expect(fishing).toContainText('12:30 可再抛竿');
+          await expect(fishing).toContainText('今日 +5 积分');
           await expect(scroll.getByText('今日任务积分', { exact: true })).toBeVisible();
           await expect(
             scroll.getByRole('listitem').filter({ hasText: '聊天室发言' }),
@@ -153,11 +192,41 @@ for (const width of [1280, 375, 390]) {
           await activate(dialog.getByRole('button', { name: '立即签到' }));
           await expect(dialog.getByRole('button', { name: '今日已签到' })).toBeDisabled();
           await activate(tasksTab);
-          await expect(scroll.getByRole('heading', { name: '待完成 · 3 项' })).toBeVisible();
-          await expect(progress).toHaveAttribute('aria-valuetext', '已完成 2 / 5 项');
+          await expect(scroll.getByRole('heading', { name: '待完成 · 5 项' })).toBeVisible();
+          await expect(progress).toHaveAttribute('aria-valuetext', '已完成 2 / 7 项');
           await expect(scroll.getByRole('listitem').filter({ hasText: '每日签到' })).toContainText(
             '今日 +10 积分',
           );
+          const ticket = lottery.getByRole('button', { name: '前往每日免费彩票' });
+          await ticket.focus();
+          if (!mobile) await ticket.hover();
+          await activate(ticket);
+          await expect(page).toHaveURL('/game/scratch');
+          await activate(page.getByRole('button', { name: '刷新奖票' }));
+          expect(scratch.writes).toBe(0);
+          await activate(page.getByRole('button', { name: '免费领一张' }));
+          await expect(page.getByRole('button', { name: '一键刮开' })).toBeVisible();
+          await page.goBack();
+          await activate(entry);
+          await expect(lottery).toContainText('1/1');
+          await expect(lottery).toContainText('已完成');
+          const pier = fishing.getByRole('button', { name: '前往每日钓鱼' });
+          await pier.focus();
+          if (skin.id === 'moyu-island')
+            await page.screenshot({ path: info.outputPath('tasks.png') });
+          await activate(pier);
+          await expect(page).toHaveURL('/game/town?panel=fishing');
+          const dock = page.getByRole('dialog', { name: '阿海的钓鱼台' });
+          await expect(dock).toContainText('今日剩余 7 / 10 次', { timeout: 12000 });
+          await expect(dock.getByRole('button', { name: '抛竿' })).toBeDisabled();
+          await activate(dock.getByRole('button', { name: '关闭钓鱼台' }));
+          await expect(page.getByRole('button', { name: '渔夫阿海，开始钓鱼' })).toBeFocused();
+          town.fishing.casts = 10;
+          await page.goBack();
+          await activate(entry);
+          await expect(fishing).toContainText('10/10');
+          await expect(fishing).toContainText('已完成');
+          await expect(progress).toHaveAttribute('aria-valuetext', '已完成 4 / 7 项');
           const tower = scroll.getByRole('button', { name: '前往宠物爬塔' });
           await expect(tower).toBeInViewport({ ratio: 1 });
           await activate(tower);

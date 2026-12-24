@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Town, Point } from '@/domain/town';
 import type { streets } from './paths';
 import { streetLife } from './walks';
+import { townTalk } from './townTalk';
 import { roofReports, type Payout } from './earnings';
 import styles from './StreetScene.module.css';
 
@@ -54,12 +55,18 @@ function Earnings({ town, screen, scale, size }: Camera & { town: Town }) {
 }
 
 type Roads = ReturnType<typeof streets>;
-function Workers({ paths: initial, screen, scale, size }: Camera & { paths: Roads }) {
+function Workers({
+  paths: initial,
+  screen,
+  scale,
+  size,
+  news,
+}: Camera & { paths: Roads; news: readonly string[] | undefined }) {
   const [paths] = useState(initial);
   const [people, update] = useState<ReturnType<ReturnType<typeof streetLife>>>([]);
   useEffect(() => {
     if (paths.every((p) => p.worker === null)) return;
-    const step = streetLife(paths);
+    const step = streetLife(paths, news);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let last = performance.now(),
       frame = 0;
@@ -73,7 +80,7 @@ function Workers({ paths: initial, screen, scale, size }: Camera & { paths: Road
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [paths]);
+  }, [paths, news]);
   const stopped = people.filter((p) => p.paused).map((p) => screen(p).top);
   return people.map((p) => {
     const { left, top } = screen(p);
@@ -84,7 +91,9 @@ function Workers({ paths: initial, screen, scale, size }: Camera & { paths: Road
       <div key={p.worker}>
         <img
           data-sprite={'person' + p.worker}
-          data-paused={p.paused}
+          data-paused={
+            p.paused || paths.some((lane) => lane.worker === p.worker && lane.points.length === 1)
+          }
           alt=""
           className={styles.person}
           style={{ left, top, width: 21 * scale }}
@@ -106,7 +115,13 @@ function Workers({ paths: initial, screen, scale, size }: Camera & { paths: Road
   });
 }
 
-export function StreetScene({ town, paths, ...camera }: Camera & { town: Town; paths: Roads }) {
+export function StreetScene({
+  town,
+  paths,
+  day,
+  ...camera
+}: Camera & { town: Town; paths: Roads; day: number }) {
+  const news = townTalk(town, day);
   const layer = useRef<HTMLDivElement>(null);
   const [active, set] = useState(false);
   useEffect(() => {
@@ -124,17 +139,14 @@ export function StreetScene({ town, paths, ...camera }: Camera & { town: Town; p
     };
   }, []);
   // A collection or rename replaces the snapshot, but should not interrupt a conversation.
-  const routeKey = useMemo(
-    () => JSON.stringify(paths.some((p) => p.worker !== null) ? paths : []),
-    [paths],
-  );
+  const routeKey = useMemo(() => JSON.stringify(paths.filter((p) => p.worker !== null)), [paths]);
 
   return (
     <div className={styles.layer} ref={layer} aria-hidden>
       {active && (
         <>
           <Earnings town={town} {...camera} />
-          <Workers key={routeKey} paths={paths} {...camera} />
+          <Workers key={routeKey} paths={paths} news={news} {...camera} />
         </>
       )}
     </div>

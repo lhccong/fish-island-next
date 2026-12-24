@@ -6,21 +6,49 @@ import {
   recruitCost,
   upgradeCost,
   maxLevel,
+  maxBuildingLevel,
+  maxVault,
+  ledgerLimit,
   type Town,
   type Site,
   type Command,
   type Kind,
 } from './catalog';
-import { distance, linkDistance, freeIndex, type Point } from './land';
+import { decide, newChronicle } from './events';
+import { emptyFishing, fishCommand } from './fishing';
+import { canBuild, unlocked } from './permits';
+import { freeIndex, type Point } from './land';
 
+import {
+  rate,
+  accrued,
+  earningTime,
+  buildCost,
+  improveCost,
+  petCost,
+  harborCost,
+  vaultCost,
+  refund,
+} from './economy';
+import { roadError } from './roads';
 import { fenceError, obstruction, decorError } from './fences';
 export function startTown(now: number): Town {
   return {
     name: '海风小镇',
-    coins: 600,
+    story: newChronicle(),
+    fishing: emptyFishing(),
+    coins: 320,
+    slots: 2,
+    permits: {},
+    petLevel: 1,
+    vault: 0,
+    harbor: 0,
+    elapsed: 0,
+    ledger: [],
     pending: 0,
     updated: now,
     version: 0,
+    roads: [],
     fences: [],
     sites: [],
     scenery: [],
@@ -29,36 +57,6 @@ export function startTown(now: number): Town {
   };
 }
 export const siteName = (site: Site) => plans[site.kind][site.branch ?? 'name'];
-export function revenue(town: Town, plot: number) {
-  const site = town.sites[plot];
-  if (!site) return 0;
-  const plan = plans[site.kind];
-  const links = town.sites.filter(
-    (other) => other?.kind === plan.partner && distance(other, site) <= linkDistance,
-  ).length;
-  const employee = site.worker;
-  const labor =
-    employee === null
-      ? 0
-      : town.levels[employee]! * (people[employee]!.sector === plan.sector ? 8 : 4);
-  return (
-    plan.rate +
-    labor +
-    (site.branch === 'solo' ? 16 : 0) +
-    links * (site.branch === 'cluster' ? 30 : 10)
-  );
-}
-export function petBonus(town: Town) {
-  if (town.pet === 'roam') return 8;
-  if (town.pet === 'help')
-    return town.sites.reduce(
-      (sum, s) => sum + (s?.worker != null ? town.levels[s.worker]! * 4 : 0),
-      0,
-    );
-  return town.sites.filter((s) => s && ['度假', '商业'].includes(plans[s.kind].sector)).length * 3;
-}
-export const rate = (town: Town) =>
-  town.sites.reduce((sum, site, i) => sum + (site ? revenue(town, i) : 0), petBonus(town));
 function available(town: Town, kind: Kind) {
   const free = people
     .map((_, i) => i)
@@ -67,13 +65,16 @@ function available(town: Town, kind: Kind) {
 }
 export function buildingGain(town: Town, at: Point, kind: Kind) {
   const sites = town.sites.slice();
-  sites[freeIndex(sites)] = { x: at.x, y: at.y, kind, branch: null, worker: available(town, kind) };
+  sites[freeIndex(sites)] = {
+    x: at.x,
+    y: at.y,
+    kind,
+    level: 1,
+    branch: null,
+    worker: available(town, kind),
+  };
   return rate({ ...town, sites }) - rate(town);
 }
-export const earningTime = (town: Town, now: number) =>
-  Math.min(86400000, Math.max(0, now - town.updated));
-export const accrued = (town: Town, now: number) =>
-  town.pending + rate(town) * (earningTime(town, now) / 60000);
 export function specialty(town: Town) {
   const totals = new Map<string, number>();
   for (const site of town.sites) {
@@ -90,23 +91,34 @@ export function validName(name: string) {
 function ensure(ok: unknown): asserts ok {
   if (!ok) throw new Error('操作无效，请检查地块、员工和余额。');
 }
-export function changeTown(current: Town, cmd: Command, now: number): Town {
+export function changeTown(current: Town, cmd: Command, now: number, random = Math.random): Town {
   const town: Town = {
     ...current,
     version: current.version + 1,
     updated: Math.max(current.updated, now),
     pending: accrued(current, now),
+    elapsed: current.elapsed + earningTime(current, now),
     sites: current.sites.map((s) => s && { ...s }),
     levels: [...current.levels],
   };
-  const charge = (cost: number) => {
-    ensure(town.coins >= cost);
-    town.coins -= cost;
+  const post = (amount: number, label: string) => {
+    const balance = town.coins + amount;
+    ensure(Number.isSafeInteger(balance) && balance >= 0);
+    town.coins = balance;
+    town.ledger = [{ at: town.updated, amount, label }, ...town.ledger].slice(0, ledgerLimit);
   };
   if ('plot' in cmd && cmd.plot !== null)
     ensure(Number.isInteger(cmd.plot) && town.sites[cmd.plot]);
   if ('worker' in cmd) ensure(Number.isInteger(cmd.worker) && people[cmd.worker]);
   switch (cmd.type) {
+    case 'cast':
+    case 'reel':
+    case 'sellFish':
+      town.fishing = fishCommand(town.fishing, cmd, town.version, town.updated, post, random);
+      break;
+    case 'resolveEvent':
+      decide(town, cmd, post);
+      break;
     case 'landscape': {
       const { index, item } = cmd;
       ensure(index === null || (Number.isInteger(index) && town.scenery[index]));
@@ -121,6 +133,10 @@ export function changeTown(current: Town, cmd: Command, now: number): Town {
       town.scenery = scenery;
       break;
     }
+    case 'roads':
+      ensure(!roadError(town, cmd.roads));
+      town.roads = cmd.roads.map(({ x, y }) => ({ x, y }));
+      break;
     case 'fences':
       ensure(!fenceError(town.sites, cmd.fences, town.scenery));
       town.fences = cmd.fences.map(({ x, y, axis, style }) => ({ x, y, axis, style }));
@@ -133,7 +149,31 @@ export function changeTown(current: Town, cmd: Command, now: number): Town {
       const amount = Math.floor(town.pending);
       ensure(amount > 0);
       town.pending -= amount;
-      town.coins += amount;
+      town.elapsed = 0;
+      post(amount, '收取净收益');
+      break;
+    }
+    case 'trainPet':
+      ensure(town.petLevel < maxLevel);
+      post(-petCost(town.petLevel), '培养宠物');
+      town.petLevel++;
+      break;
+    case 'vault':
+      ensure(town.vault < maxVault);
+      post(-vaultCost(town.vault), '扩建金库');
+      town.vault++;
+      break;
+    case 'harbor':
+      ensure(town.sites.some(Boolean) && Number.isSafeInteger(harborCost(town.harbor + 1)));
+      post(-harborCost(town.harbor), '升级码头');
+      town.harbor++;
+      break;
+    case 'improve': {
+      const site = town.sites[cmd.plot];
+      ensure(site && site.level < maxBuildingLevel);
+      post(-improveCost(site.level), '升级' + siteName(site));
+      site.level++;
+      Object.assign(town, unlocked(town, site));
       break;
     }
     case 'pet':
@@ -143,13 +183,15 @@ export function changeTown(current: Town, cmd: Command, now: number): Town {
     case 'build':
       ensure(
         Object.hasOwn(plans, cmd.kind) &&
-          !obstruction(town.sites, cmd.at, -1, town.fences, town.scenery),
+          canBuild(town, cmd.kind) &&
+          !obstruction(town.sites, cmd.at, -1, town.fences, town.scenery, town.roads),
       );
-      charge(plans[cmd.kind].cost);
+      post(-buildCost(town, cmd.kind), '建造' + plans[cmd.kind].name);
       town.sites[freeIndex(town.sites)] = {
         x: cmd.at.x,
         y: cmd.at.y,
         kind: cmd.kind,
+        level: 1,
         worker: available(town, cmd.kind),
         branch: null,
       };
@@ -163,7 +205,7 @@ export function changeTown(current: Town, cmd: Command, now: number): Town {
         town.sites[cmd.to] = { ...other, x: site.x, y: site.y };
         town.sites[cmd.plot] = { ...site, x: other.x, y: other.y };
       } else {
-        ensure(!obstruction(town.sites, cmd.to, cmd.plot, town.fences, town.scenery));
+        ensure(!obstruction(town.sites, cmd.to, cmd.plot, town.fences, town.scenery, town.roads));
         site.x = cmd.to.x;
         site.y = cmd.to.y;
       }
@@ -172,14 +214,14 @@ export function changeTown(current: Town, cmd: Command, now: number): Town {
     case 'remove': {
       const site = town.sites[cmd.plot];
       ensure(site);
-      town.coins += plans[site.kind].cost / 2;
+      post(refund(site), '拆除' + siteName(site));
       town.sites[cmd.plot] = null;
       break;
     }
     case 'upgrade': {
       const site = town.sites[cmd.plot];
       ensure(site && !site.branch && (cmd.branch === 'solo' || cmd.branch === 'cluster'));
-      charge(upgradeCost);
+      post(-upgradeCost, '改建为' + plans[site.kind][cmd.branch]);
       site.branch = cmd.branch;
       break;
     }
@@ -187,7 +229,10 @@ export function changeTown(current: Town, cmd: Command, now: number): Town {
     case 'train': {
       const level = town.levels[cmd.worker]!;
       ensure(cmd.type === 'hire' ? level === 0 : level > 0 && level < maxLevel);
-      charge(level ? trainingCost(level) : recruitCost);
+      post(
+        level ? -trainingCost(level) : -recruitCost,
+        (level ? '培养' : '招募') + people[cmd.worker]!.name,
+      );
       town.levels[cmd.worker] = level + 1;
       break;
     }

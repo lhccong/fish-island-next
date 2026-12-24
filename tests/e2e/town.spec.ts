@@ -27,7 +27,7 @@ async function scrollPane(page: Page, mobile: boolean) {
     await page.mouse.wheel(0, 100);
   }
   await expect.poll(() => area.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  const last = button(page, '机械工厂');
+  const last = button(page, '面包工坊');
   await last.focus();
   await expect(last).toBeInViewport();
   const first = button(page, '修改镇名');
@@ -63,7 +63,7 @@ for (const skin of builtinSkins)
             set.call(this, name, value);
           };
         },
-        { skin: skin.id, mode, key: saveKey, sample: originalTown(Date.now()) },
+        { skin: skin.id, mode, key: saveKey, sample: { ...originalTown(Date.now()), coins: 2000 } },
       );
       await page.route('**/api/**', (r) => r.abort());
       await page.route('https://**/*', (r) => r.abort());
@@ -89,7 +89,9 @@ for (const skin of builtinSkins)
       } finally {
         gate.resolve();
       }
-      await expect(map.getByRole('button')).toHaveCount(10);
+      await expect(map.getByRole('button', { name: /号 ·/ })).toHaveCount(9);
+      await expect(button(page, '选择建造位置')).toBeAttached();
+      await expect(button(page, '渔夫阿海，开始钓鱼')).toBeAttached();
       const spot = async (x: number, y: number) => {
         const box = (await map.boundingBox())!;
         const scale = Number(await map.getAttribute('data-zoom'));
@@ -119,9 +121,11 @@ for (const skin of builtinSkins)
       await act('重新读取');
       await act('面包工坊');
       await spot(714, 392);
-      await expect(page.getByText('面包工坊 · +36 / 分钟')).toBeVisible();
+      await expect(page.getByText('面包工坊 · +12 / 分钟')).toBeVisible();
       await act('建造 140');
       await expect(button(page, '2 号 · 面包工坊')).toBeVisible();
+      await act('升级 220');
+      await expect(page.getByText(/面包工坊限建 2 座/)).toBeVisible();
       await tap(close);
       if (!mobile) await expect(launch).toBeFocused();
       await act('打开摸鱼小镇');
@@ -133,6 +137,8 @@ for (const skin of builtinSkins)
       await expect(count(0)).toBeVisible();
       await spot(720, 480);
       await expect(page.getByText(/离建筑太近/)).toBeVisible();
+      // The north fence is outside the initial camera on short desktop maps.
+      if (!mobile) await act('缩小地图');
       await spot(672, 312);
       await spot(816, 312);
       await expect(count(6)).toBeVisible();
@@ -158,6 +164,7 @@ for (const skin of builtinSkins)
       await fit(page);
       await act('保存围栏');
       await expect(button(page, '保存围栏')).toBeDisabled();
+      if (!mobile) await act('回到镇中心');
       await act('建造');
       const bubble = map.locator('[data-speaker]');
       await expect(bubble).toBeVisible({ timeout: 15000 });
@@ -256,6 +263,7 @@ for (const skin of builtinSkins)
       await act('围栏');
       await expect(count(18)).toBeVisible();
       await act('拆段');
+      if (!mobile) await act('缩小地图');
       await spot(684, 312);
       await expect(count(17)).toBeVisible();
       await act('重置');

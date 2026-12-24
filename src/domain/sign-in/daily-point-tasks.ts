@@ -5,6 +5,8 @@ export const dailyPointTaskIds = [
   'moments_like',
   'pet_treasure',
   'free_draw',
+  'free_scratch',
+  'town_fishing',
   'tower_climb',
   'farm_harvest',
   'farm_steal',

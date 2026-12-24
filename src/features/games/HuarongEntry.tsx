@@ -4,7 +4,12 @@ import styles from './GameCatalog.module.css';
 export function HuarongEntry({ onPlay, onWindow }: { onPlay: () => void; onWindow: () => void }) {
   return (
     <div className={styles.entry}>
-      <button type="button" className={styles.stockCard} aria-label="打开摸鱼华容道" onClick={onPlay}>
+      <button
+        type="button"
+        className={styles.stockCard}
+        aria-label="打开摸鱼华容道"
+        onClick={onPlay}
+      >
         <div className={styles.huarongArt} aria-hidden="true" />
         <div className={styles.stockCaption}>
           <div>

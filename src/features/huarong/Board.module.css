@@ -7,22 +7,26 @@
   padding: 5px;
   border-radius: 24px;
   margin-bottom: 22px;
-  box-shadow: inset 0 3px 4px color-mix(in srgb,var(--color-huarong-edge) 65%,transparent),0 3px var(--color-huarong-edge);
+  box-shadow:
+    inset 0 3px 4px color-mix(in srgb, var(--color-huarong-edge) 65%, transparent),
+    0 3px var(--color-huarong-edge);
   user-select: none;
 }
-.board, .loading {
+.board,
+.loading {
   position: relative;
   width: 100%;
   aspect-ratio: 4/5;
 }
 .loading {
-  display:grid;
-  place-items:center;
+  display: grid;
+  place-items: center;
 }
 .loading [role='status'] {
   color: var(--color-huarong-foam);
 }
-.piece,.target {
+.piece,
+.target {
   appearance: none;
   border: 0;
   position: absolute;
@@ -32,7 +36,9 @@
   background: transparent;
   border-radius: 16px;
   cursor: pointer;
-  transition: left 135ms ease-out, top 135ms ease-out;
+  transition:
+    left 135ms ease-out,
+    top 135ms ease-out;
 }
 .piece {
   --face: var(--color-huarong-reef);
@@ -45,74 +51,112 @@
   position: absolute;
   inset: 2px;
   border-radius: 14px;
-  background: linear-gradient(color-mix(in srgb, var(--face), var(--color-huarong-foam) 24%), var(--face) 80%);
+  background: linear-gradient(
+    color-mix(in srgb, var(--face), var(--color-huarong-foam) 24%),
+    var(--face) 80%
+  );
   box-shadow:
-    inset 0 -5px color-mix(in srgb,var(--color-huarong-edge) 23%,transparent),
-    inset 0 3px color-mix(in srgb,var(--color-huarong-foam) 58%, transparent);
+    inset 0 -5px color-mix(in srgb, var(--color-huarong-edge) 23%, transparent),
+    inset 0 3px color-mix(in srgb, var(--color-huarong-foam) 58%, transparent);
 }
-.piece[data-kind='whale'] {--face:var(--color-huarong-whale);}
-.piece[data-kind='shell'] {--face:var(--color-huarong-shell);}
-.piece[data-kind='fish'] {--face:var(--color-huarong-fish);}
-.piece:not([data-kind='shell'],[data-kind='whale'])::after {
-  content:'';
-  position:absolute;
-  inset:5px;
-  --bubble:color-mix(in srgb,var(--color-huarong-foam) 75%,transparent);
-  background: radial-gradient(circle at 23% 16%,var(--bubble) 0 4px,transparent 4.6px),
-   radial-gradient(circle at 34% 11%,var(--bubble) 0 2px,transparent 2.6px),
-   radial-gradient(circle at 74% 81%,var(--bubble) 0 3px,transparent 3.6px),
-   radial-gradient(circle at 62% 86%,var(--bubble) 0 1.8px,transparent 2.4px);
-  pointer-events:none;
+.piece[data-kind='whale'] {
+  --face: var(--color-huarong-whale);
 }
-.creature,.fallback {
-  position:absolute;
-  width:82%;
-  height:82%;
-  translate:0 -2px;
-  pointer-events:none;
-  filter:drop-shadow(0 3px 0 color-mix(in srgb,var(--color-huarong-edge) 14%, transparent));
-  transition:transform 140ms ease;
+.piece[data-kind='shell'] {
+  --face: var(--color-huarong-shell);
 }
-.piece[data-kind='fish'] .creature {width:92%;height:92%;transform:rotate(-7deg);}
-.piece[data-kind='whale'] .creature {height:85%;}
-.piece[data-kind='shell'] .creature {width:68%;height:68%;}
-.fallback {width:52%;height:52%;}
-.piece:disabled {cursor:default;}
-.target {color:var(--color-huarong-guide);}
+.piece[data-kind='fish'] {
+  --face: var(--color-huarong-fish);
+}
+.piece:not([data-kind='shell'], [data-kind='whale'])::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  --bubble: color-mix(in srgb, var(--color-huarong-foam) 75%, transparent);
+  background:
+    radial-gradient(circle at 23% 16%, var(--bubble) 0 4px, transparent 4.6px),
+    radial-gradient(circle at 34% 11%, var(--bubble) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 74% 81%, var(--bubble) 0 3px, transparent 3.6px),
+    radial-gradient(circle at 62% 86%, var(--bubble) 0 1.8px, transparent 2.4px);
+  pointer-events: none;
+}
+.creature,
+.fallback {
+  position: absolute;
+  width: 82%;
+  height: 82%;
+  translate: 0 -2px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--color-huarong-edge) 14%, transparent));
+  transition: transform 140ms ease;
+}
+.piece[data-kind='fish'] .creature {
+  width: 89%;
+  height: 78%;
+  transform: rotate(-7deg);
+}
+.piece[data-kind='whale'] .creature {
+  height: 85%;
+}
+.piece[data-kind='shell'] .creature {
+  width: 68%;
+  height: 68%;
+}
+.fallback {
+  width: 52%;
+  height: 52%;
+}
+.piece:disabled {
+  cursor: default;
+}
+.target {
+  color: var(--color-huarong-guide);
+}
 .target svg {
-  width:34px;
-  height:34px;
-  stroke-width:3;
+  width: 34px;
+  height: 34px;
+  stroke-width: 3;
 }
-@media (hover:hover) {
-  .piece:enabled:hover .creature {transform:translateY(-3px) rotate(5deg);}
-  .piece:enabled:hover::before {outline:2px solid var(--color-huarong-foam);outline-offset:-2px;}
-  .target:hover {color:var(--color-huarong-foam);}
+@media (hover: hover) {
+  .piece:enabled:hover .creature {
+    transform: translateY(-3px) rotate(5deg);
+  }
+  .piece:enabled:hover::before {
+    outline: 2px solid var(--color-huarong-foam);
+    outline-offset: -2px;
+  }
+  .target:hover {
+    color: var(--color-huarong-foam);
+  }
 }
 .piece[aria-pressed='true']::before {
-  box-shadow: inset 0 0 0 4px var(--color-huarong-guide),inset 0 0 0 6px var(--color-huarong-edge);
+  box-shadow:
+    inset 0 0 0 4px var(--color-huarong-guide),
+    inset 0 0 0 6px var(--color-huarong-edge);
 }
 .board button:focus-visible {
-  outline:3px var(--focus-outline-style,solid) var(--color-huarong-foam);
-  outline-offset:-2px;
-  z-index:1;
+  outline: 3px var(--focus-outline-style, solid) var(--color-huarong-foam);
+  outline-offset: -2px;
+  z-index: 1;
 }
 .board .piece:focus-visible::before {
-  outline:2px var(--focus-outline-style,solid) var(--color-huarong-edge);
-  outline-offset:-5px;
+  outline: 2px var(--focus-outline-style, solid) var(--color-huarong-edge);
+  outline-offset: -5px;
 }
 .exit {
-  position:absolute;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:10px;
-  height:29px;
-  top:calc(100% - 1px);
-  left:25%;
-  width:50%;
-  background:var(--color-huarong-tray);
-  color:var(--color-huarong-guide);
-  border-radius:0 0 14px 14px;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  height: 29px;
+  top: calc(100% - 1px);
+  left: 25%;
+  width: 50%;
+  background: var(--color-huarong-tray);
+  color: var(--color-huarong-guide);
+  border-radius: 0 0 14px 14px;
 }
-.exit svg:not(:nth-child(2)) {color:var(--color-huarong-foam);}
+.exit .wave {
+  color: var(--color-huarong-foam);
+}

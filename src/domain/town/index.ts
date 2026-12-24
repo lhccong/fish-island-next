@@ -1,4 +1,21 @@
 export {
+  type Fish,
+  type Fishing,
+  type Fight,
+  emptyFishing,
+  validFishing,
+  fishStats,
+  castLimit,
+  castStatus,
+  fishRewards,
+  species,
+  basketLimit,
+  tickMs,
+  maxTicks,
+  firstPull,
+  pull,
+} from './fishing';
+export {
   plans,
   kinds,
   people,
@@ -7,21 +24,32 @@ export {
   recruitCost,
   upgradeCost,
   maxLevel,
+  maxBuildingLevel,
+  maxVault,
+  ledgerLimit,
 } from './catalog';
 export type { Town, Site, Command, TownService, Kind, PetJob } from './catalog';
+export { newChronicle, validChronicle, todayEvent, townDay, floodedRoad } from './events';
+export { projects, stories, type Choice } from './stories';
+export { startTown, changeTown, buildingGain, specialty, siteName, validName } from './town';
 export {
-  startTown,
-  changeTown,
-  buildingGain,
-  specialty,
-  siteName,
   rate,
   revenue,
   petBonus,
   accrued,
   earningTime,
-  validName,
-} from './town';
+  shop,
+  budget,
+  buildCost,
+  expansionFee,
+  improveCost,
+  petCost,
+  vaultHours,
+  vaultCost,
+  harborCost,
+  capacity,
+  refund,
+} from './economy';
 export {
   center,
   shore,
@@ -47,5 +75,7 @@ export {
   obstruction,
 } from './fences';
 export type { Fence } from './fences';
+export { roadKey, roadStep, roadSnap, roadLine, roadBlock, roadError } from './roads';
+export { canBuild, nextSlot, allowance, validPermits, permitsFor } from './permits';
 export { originalTown } from './example';
 export type { Nature, Decor, Point } from './land';

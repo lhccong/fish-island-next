@@ -47,6 +47,19 @@ function setup() {
   return { session, initial, pending, request, saveMarks, saveTool, refresh, idle };
 }
 
+it('今日有免费票时优先显示小试牛刀，仍需先刮完未结算的票', async () => {
+  const { session, pending, request, idle } = setup();
+  const receipt = { ...pending.ticket!, day: pending.today, done: true };
+  request.mockResolvedValueOnce({ ...pending, free: true, ticket: receipt });
+  session.reload();
+  await idle();
+  expect(session.getSnapshot().kind).toBe('sea');
+  request.mockResolvedValueOnce({ ...pending, free: true });
+  session.reload();
+  await idle();
+  expect(session.getSnapshot().kind).toBe('koi');
+});
+
 it('余额不足不出票，重复点击和丢失响应只产生一次扣款请求', async () => {
   const { session, pending, request, idle } = setup();
   session.reload();

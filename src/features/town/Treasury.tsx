@@ -1,17 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Coins, Pencil, TrendingUp } from 'lucide-react';
-import { rate, accrued, validName, specialty, type Command, type Town } from '@/domain/town';
+import { Ledger } from './Ledger';
+import { TownNews } from './TownNews';
+import {
+  capacity,
+  earningTime,
+  rate,
+  accrued,
+  validName,
+  specialty,
+  type Command,
+  type Town,
+} from '@/domain/town';
 import { Button } from '@/shared/ui/Button';
 import styles from './Town.module.css';
 
 export function Treasury({
   town,
   guest,
+  day,
   submit,
   busy,
 }: {
   town: Town;
   guest: boolean;
+  day: number;
   submit: (cmd: Command) => Promise<boolean>;
   busy: boolean;
 }) {
@@ -21,6 +34,7 @@ export function Treasury({
     const id = window.setInterval(() => tick(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
+  const full = town.elapsed + earningTime(town, now) >= capacity(town);
   const amount = Math.floor(accrued(town, now));
   return (
     <header className={styles.header}>
@@ -36,7 +50,7 @@ export function Treasury({
             <Pencil size={15} aria-hidden />
           </button>
           <p>
-            {specialty(town)} · {guest ? '游客本机试玩' : '本机试玩'}{' '}
+            {specialty(town)} · {guest ? '游客本机试玩' : '账号存档'}{' '}
           </p>
         </div>
       ) : (
@@ -67,6 +81,7 @@ export function Treasury({
           </Button>
         </form>
       )}
+      {draft === null && <TownNews town={town} day={day} busy={busy} submit={submit} />}
       <div className={styles.balance}>
         <div>
           <b aria-label="小镇金币">
@@ -74,9 +89,11 @@ export function Treasury({
             {town.coins.toLocaleString()}
           </b>
           <p>
-            <TrendingUp size={14} aria-hidden /> +{rate(town)} / 分钟
+            <TrendingUp size={14} aria-hidden />{' '}
+            {full ? '金库已满' : '净赚 ' + rate(town).toLocaleString() + ' / 分钟'}
           </p>
         </div>
+        <Ledger town={town} busy={busy} now={now} submit={submit} />
         <Button disabled={busy || !amount} onClick={() => void submit({ type: 'collect' })}>
           收取 {amount.toLocaleString()}
         </Button>

@@ -1,10 +1,43 @@
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { columns, neighbors, waters } from '../../src/domain/fish-sweep';
 import { builtinSkins } from '../../src/skins/builtin';
 import { swipe } from './merge-2048-motion';
 
 const key = 'fish-island:fish-sweep:v1';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const board = (page: Page) => page.getByRole('group', { name: '扫鱼棋盘' });
+
+async function solveShoal(page: Page, activate: (item: Locator) => Promise<void>) {
+  const cells = board(page).getByRole('button');
+  const flag = button(page, '浮标');
+  for (let step = 0; step < columns * waters[0].rows; step++) {
+    const visible = await cells.evaluateAll((items) =>
+      items.map((item) => ({
+        kind: item.getAttribute('data-kind'),
+        number: Number(item.textContent),
+      })),
+    );
+    if (visible.every(({ kind }) => kind !== 'water')) break;
+    let move: { index: number; mark: boolean } | undefined;
+    for (const [i, cell] of visible.entries()) {
+      if (cell.kind !== 'clear') continue;
+      const around = neighbors(i, waters[0].rows);
+      const hidden = around.filter((n) => visible[n]!.kind === 'water');
+      if (!hidden.length) continue;
+      const remaining = cell.number - around.filter((n) => visible[n]!.kind === 'buoy').length;
+      if (remaining === 0 || remaining === hidden.length) {
+        move = { index: remaining ? hidden[0]! : i, mark: remaining > 0 };
+        break;
+      }
+    }
+    if (!move) throw new Error('没有可从数字推出的下一步');
+    if (move.mark !== ((await flag.getAttribute('aria-pressed')) === 'true')) {
+      await activate(move.mark ? flag : button(page, '探查'));
+    }
+    await activate(cells.nth(move.index));
+  }
+  await expect(page.getByText(/全部探完/)).toBeVisible();
+}
 
 async function checkFit(page: Page) {
   const game = page.getByRole('region', { name: '扫鱼', exact: true });
@@ -156,7 +189,7 @@ for (const skin of builtinSkins)
       await expect(cells.nth(31)).toHaveAttribute('data-kind', 'clear');
       await activate(launch);
       const fish = await page.evaluate(
-        (key) => JSON.parse(localStorage.getItem(key)!).rounds.ocean.fish as number[],
+        (key) => JSON.parse(localStorage.getItem(key)!).rounds.classic.ocean.fish as number[],
         key,
       );
       await activate(cells.nth(fish[0]!));
@@ -174,7 +207,7 @@ for (const skin of builtinSkins)
       await page.reload();
       await expect(cells.nth(24)).toHaveAttribute('data-kind', 'clear');
       const safe = await page.evaluate((key) => {
-        const round = JSON.parse(localStorage.getItem(key)!).rounds.shoal;
+        const round = JSON.parse(localStorage.getItem(key)!).rounds.classic.shoal;
         return Array.from({ length: 49 }, (_, i) => i).filter(
           (i) => !round.fish.includes(i) && !round.opened.includes(i),
         );
@@ -187,6 +220,41 @@ for (const skin of builtinSkins)
       await expect(again).toBeEnabled();
       expect((await again.boundingBox())!.height).toBe(mobile ? 44 : 32);
       await checkFit(page);
+      const toggle = page.getByRole('switch', { name: '无猜模式' });
+      await expect(toggle).not.toBeChecked();
+      expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      if (!mobile) {
+        await toggle.hover();
+        await sea('浅滩').press('Shift+Tab');
+        await expect(toggle).toBeFocused();
+        await expect(toggle).toHaveCSS('outline-width', '2px');
+        await toggle.press('Space');
+      } else await activate(toggle);
+      await expect(toggle).toBeChecked();
+      await expect(page.getByText(/全程可用数字推理/)).toBeVisible();
+      await expect(button(page, '浮标')).toBeDisabled();
+      await first.press('f');
+      await expect(first).toHaveAttribute('data-kind', 'water');
+      await checkFit(page);
+      await activate(cells.nth(24));
+      await activate(sea('深海'));
+      await expect(first).toHaveAttribute('data-kind', 'water');
+      await activate(sea('浅滩'));
+      await activate(launch);
+      await expect(toggle).toBeChecked();
+      await activate(button(page, '收起游戏窗口'));
+      await activate(button(page, '继续扫鱼'));
+      await expect(cells.nth(24)).toHaveAttribute('data-kind', 'clear');
+      await checkFit(page);
+      await activate(close);
+      await page.reload();
+      await expect(toggle).toBeChecked();
+      await expect(cells.nth(24)).toHaveAttribute('data-kind', 'clear');
+      await solveShoal(page, activate);
+      await activate(again);
+      await expect(first).toHaveAttribute('data-kind', 'water');
+      await activate(toggle);
+      await expect(page.getByText(/全部探完/)).toBeVisible();
       if (!mobile && skin.id === 'moyu-island' && mode === 'light') {
         await activate(button(page, '切换主题'));
         const picker = page.getByRole('dialog', { name: '主题模式' });

@@ -1,3 +1,5 @@
+import type { Chronicle } from './events';
+import type { Fishing, FishingCommand } from './fishing';
 import type { Fence } from './fences';
 import type { Point, Decor } from './land';
 export const plans = {
@@ -82,29 +84,53 @@ export const people = [
   { name: '阿浪', sector: '度假', job: '向导' },
   { name: '栗子', sector: '工业', job: '工程师' },
 ] as const;
-export const trainingCost = (level: number) => level * 60;
-export const recruitCost = 90;
-export const upgradeCost = 120;
-export const maxLevel = 5;
+export const trainingCost = (level: number) => 180 * level ** 2;
+export const recruitCost = 360;
+export const upgradeCost = 900;
+export const maxLevel = 30;
+export const maxBuildingLevel = 100;
+export const maxVault = 9;
+export const ledgerLimit = 10;
 export const petJobs = { roam: '自由散步', greet: '招揽客人', help: '陪伴员工' } as const;
 export type PetJob = keyof typeof petJobs;
-export type Site = Point & { kind: Kind; branch: 'solo' | 'cluster' | null; worker: number | null };
+export type Site = Point & {
+  level: number;
+  kind: Kind;
+  branch: 'solo' | 'cluster' | null;
+  worker: number | null;
+};
 export type Town = {
+  fishing: Fishing;
+  salePoints?: number;
+  story: Chronicle;
+  clockOffset?: number;
   name: string;
   coins: number;
+  slots: number;
+  permits: Partial<Record<Kind, number>>;
+  petLevel: number;
+  harbor: number;
+  vault: number;
+  elapsed: number;
+  ledger: { label: string; amount: number; at: number }[];
   pending: number;
   updated: number;
   version: number;
   scenery: Decor[];
+  roads: Point[];
   fences: Fence[];
   sites: (Site | null)[];
   levels: number[];
   pet: PetJob;
 };
 export type Command =
+  | FishingCommand
+  | { type: 'resolveEvent'; id: string; day: number; choice: string }
+  | { type: 'roads'; roads: Point[] }
   | { type: 'fences'; fences: Fence[] }
   | { type: 'landscape'; index: number | null; item: Decor | null }
-  | { type: 'collect' }
+  | { type: 'collect' | 'harbor' | 'vault' | 'trainPet' }
+  | { type: 'improve'; plot: number }
   | { type: 'rename'; name: string }
   | { type: 'pet'; job: PetJob }
   | { type: 'train' | 'hire'; worker: number }
@@ -114,6 +140,6 @@ export type Command =
   | { type: 'upgrade'; plot: number; branch: 'solo' | 'cluster' }
   | { type: 'remove'; plot: number };
 export interface TownService {
-  load(): Promise<Town>;
+  load(signal?: AbortSignal): Promise<Town>;
   submit(version: number, command: Command): Promise<Town>;
 }

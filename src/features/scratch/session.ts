@@ -51,7 +51,7 @@ export function createScratchSession(
       if (ticket?.done) port.saveMarks(ticket.id, null);
       const previous = snapshot.game;
       const kind =
-        ticket && (!ticket.done || !previous || ticket.id !== previous.ticket?.id)
+        ticket && (!ticket.done || (previous ? ticket.id !== previous.ticket?.id : !game.free))
           ? ticket.kind
           : snapshot.kind;
       update({ game, kind, busy: null });

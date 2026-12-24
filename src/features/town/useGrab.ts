@@ -38,7 +38,7 @@ export function useGrab(
     const at = { x: pos.x + g.offset.x, y: pos.y + g.offset.y };
     const reason =
       piece.type === 'building'
-        ? obstruction(town.sites, at, piece.id ?? -1, town.fences, town.scenery)
+        ? obstruction(town.sites, at, piece.id ?? -1, town.fences, town.scenery, town.roads)
         : decorError(town, { ...at, kind: piece.kind }, piece.id ?? -1);
     return { at, reason, piece };
   }

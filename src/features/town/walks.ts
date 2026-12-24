@@ -15,36 +15,6 @@ const thoughts = [
   ['海风真舒服。', '那朵云像条鱼！', '等会儿去看日落。', '潮水要退了。', '听，海鸥在叫。'],
   ['扳手放哪了？', '歇一小会儿。', '风车转得真快！', '想造一艘小船。', '好像少了颗螺丝。'],
 ] as const;
-const key = (p: Point) => p.x + ',' + p.y;
-
-// Each lane ends at a node on an earlier road. Follow that road to its end.
-function routes(paths: ReturnType<typeof streets>) {
-  const next = new Map<string, Point>();
-  const staff = [];
-  for (const { worker, points } of paths) {
-    for (let i = 1; i < points.length - 1; i++) next.set(key(points[i]!), points[i + 1]!);
-    if (worker === null) continue;
-    const line = points.slice(1);
-    let p = next.get(key(line.at(-1)!));
-    while (p) {
-      line.push(p);
-      p = next.get(key(p));
-    }
-    staff.push({ worker, line });
-  }
-  return staff.sort((a, b) => a.worker - b.worker);
-}
-function visit(line: Point[], friend?: Point[]) {
-  if (!friend || distance(line.at(-1)!, friend.at(-1)!) > 0) return line;
-  let i = line.length - 1,
-    j = friend.length - 1;
-  while (i > 0 && j > 0 && distance(line[i - 1]!, friend[j - 1]!) === 0) {
-    i--;
-    j--;
-  }
-  const joined = line.slice(0, i + 1).concat(friend.slice(0, j).reverse());
-  return joined.length >= 4 ? joined : line;
-}
 function walker(worker: number, line: Point[], i: number, paired: boolean) {
   const offsets = [0];
   for (let j = 1; j < line.length; j++)
@@ -52,13 +22,16 @@ function walker(worker: number, line: Point[], i: number, paired: boolean) {
   const length = offsets.at(-1)!;
   const speed = 17 + ((worker * 7) % 9);
   let progress = paired ? Math.max(0, length / 2 - speed * (i < 2 ? 2.4 : 5.5)) : 0;
+  let segment = 1;
   function position() {
+    if (!length) return line[0]!;
     const offset = length - Math.abs(length - progress);
-    const n = offsets.findIndex((t) => t >= offset);
-    if (n <= 0) return line[0]!;
-    const a = line[n - 1]!,
-      b = line[n]!;
-    const t = (offset - offsets[n - 1]!) / (offsets[n]! - offsets[n - 1]!);
+    // Follow the current segment in either direction instead of rescanning a long route.
+    while (segment < line.length - 1 && offsets[segment]! < offset) segment++;
+    while (segment > 1 && offsets[segment - 1]! > offset) segment--;
+    const a = line[segment - 1]!,
+      b = line[segment]!;
+    const t = (offset - offsets[segment - 1]!) / (offsets[segment]! - offsets[segment - 1]!);
     return { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
   }
   return {
@@ -73,21 +46,33 @@ function walker(worker: number, line: Point[], i: number, paired: boolean) {
   };
 }
 
-export function streetLife(paths: ReturnType<typeof streets>) {
-  const staff = routes(paths);
-  const walkers = staff.map(({ worker, line }, i) =>
-    walker(worker, visit(line, staff[i ^ 1]?.line), i, !!staff[i ^ 1]),
+export function streetLife(paths: ReturnType<typeof streets>, news?: readonly string[]) {
+  const staff = paths
+    .flatMap(({ worker, points }) => (worker === null ? [] : [{ worker, points }]))
+    .sort((a, b) => a.worker - b.worker);
+  const walkers = staff.map(({ worker, points }, i) =>
+    walker(
+      worker,
+      points,
+      i,
+      staff.some((other) => other.worker !== worker && other.points[0] === points.at(-1)),
+    ),
   );
   let time = 0,
     turn = 0,
     quiet = 0;
   type Walker = (typeof walkers)[number];
   let chat: { first: Walker; second?: Walker; start: number; lines: readonly string[] } | undefined;
+  let heard = false;
   function begin(first: Walker, second?: Walker) {
     const personal = thoughts[first.worker]!;
-    const lines = second
-      ? greetings[turn++ % greetings.length]!
-      : [personal[first.turn++ % personal.length]!];
+    const lines =
+      news && !heard
+        ? news
+        : second
+          ? greetings[turn++ % greetings.length]!
+          : [personal[first.turn++ % personal.length]!];
+    heard = true;
     chat = { first, start: time, lines, ...(second ? { second } : {}) };
     for (const w of [first, second]) {
       if (!w) continue;

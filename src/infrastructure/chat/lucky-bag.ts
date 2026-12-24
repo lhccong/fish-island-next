@@ -5,6 +5,7 @@ import {
   type LuckyBagRecord,
 } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
+import { giftVerificationRequired } from './gift-verification';
 import { giftActionTicketHeader, prepareGiftAction } from './gift-action-ticket';
 
 function object(value: unknown): Record<string, unknown> {
@@ -113,6 +114,8 @@ export function createLuckyBagClient(
         onExpired();
         return reject('登录已过期，请重新登录');
       }
+      if (action === 'join' && payload.code === 40301)
+        throw giftVerificationRequired(baseUrl, credential, token, onExpired);
       if (payload.code !== 0) {
         if (
           typeof payload.code !== 'number' ||

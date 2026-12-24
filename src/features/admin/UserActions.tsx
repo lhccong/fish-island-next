@@ -13,6 +13,7 @@ const durationUnits = [
 ];
 
 const restrictions = [
+  { scope: 'verification', banned: false, label: '要求验证' },
   { scope: 'script', banned: true, label: '封禁脚本' },
   { scope: 'script', banned: false, label: '解禁脚本' },
   { scope: 'steal', banned: true, label: '封禁偷菜' },
@@ -39,13 +40,15 @@ function UserRestrictionDialog({
         ? '封禁时长过长，请输入更小的数值。'
         : '';
   const target =
-    scope === 'steal'
-      ? banned
-        ? `封禁期间，「${name}」不能偷取好友作物，仍可收获自己的作物。`
-        : `解除「${name}」的农场偷菜封禁？`
-      : banned
-        ? `对用户「${name}」启用脚本限制。`
-        : `解除用户「${name}」的脚本限制？`;
+    scope === 'verification'
+      ? `「${name}」下次抢红包或参与福袋前，需通过一次滑块验证。`
+      : scope === 'steal'
+        ? banned
+          ? `封禁期间，「${name}」不能偷取好友作物，仍可收获自己的作物。`
+          : `解除「${name}」的农场偷菜封禁？`
+        : banned
+          ? `对用户「${name}」启用脚本限制。`
+          : `解除用户「${name}」的脚本限制？`;
 
   return (
     <EditorFrame
@@ -55,6 +58,7 @@ function UserRestrictionDialog({
       submitLabel="确认"
       submitDisabled={banned && Boolean(durationError)}
       onSubmit={(signal) => {
+        if (scope === 'verification') return port.requireGiftVerification(user.id, signal);
         const durationMinutes = banned ? minutes : undefined;
         return scope === 'steal'
           ? port.setFarmStealBan(user.id, banned, signal, durationMinutes)

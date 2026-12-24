@@ -1,3 +1,4 @@
+import { roadHitsBuilding, roadHitsDecor } from './roads';
 import type { Town } from './catalog';
 import {
   shore,
@@ -34,9 +35,11 @@ export function obstruction(
   except = -1,
   fences: readonly Fence[] = [],
   scenery: readonly Decor[] = [],
+  roads: readonly Point[] = [],
 ) {
   return (
     landBlock(sites, p, except) ??
+    (roads.some((r) => roadHitsBuilding(r, p)) ? '这里有道路' : null) ??
     (scenery.some((item) => overlaps(p, 60, 68, item)) ? '这里有景观' : null) ??
     (fences.some((f) => touches(f, p)) ? '这里有围栏' : null)
   );
@@ -106,7 +109,7 @@ export function removeFence(fences: readonly Fence[], p: Point) {
   }
   return fences.filter((f) => f !== closest);
 }
-type Board = Pick<Town, 'scenery' | 'sites' | 'fences'>;
+type Board = Pick<Town, 'scenery' | 'sites' | 'fences' | 'roads'>;
 function known(item: Decor) {
   return !!item && typeof item.kind === 'string' && Object.hasOwn(landscapes, item.kind);
 }
@@ -118,6 +121,7 @@ export function decorError(town: Board, item: Decor, except = -1) {
       if (shore({ x: item.x + dx, y: item.y + dy }) < 6) return '岸边或水域';
   return (
     boundary(item, width, height) ??
+    (town.roads.some((p) => roadHitsDecor(p, item)) ? '这里有道路' : null) ??
     (town.scenery.some((other, i) => i !== except && overlaps(item, width, height, other))
       ? '景观重叠'
       : null) ??

@@ -202,6 +202,8 @@ export function createAdminClient(
         s,
       );
     },
+    requireGiftVerification: (userId, signal) =>
+      mutate(`gift/verification/require?${new URLSearchParams({ userId })}`, signal),
     markScript: (userId, marked, s, durationMinutes) => {
       const query = new URLSearchParams({ userId, mark: String(marked) });
       if (marked && durationMinutes !== undefined) {

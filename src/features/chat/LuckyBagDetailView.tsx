@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { Button } from '@/shared/ui/Button';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
+import { useGiftAction } from './useGiftAction';
 import { useChatRealtime } from './realtime-context';
 import { LuckyBagRecords } from './LuckyBagRecords';
 import { useLuckyBagDue } from './lucky-bag-presentation';
@@ -13,6 +14,7 @@ export function LuckyBagDetailView({ id }: { id: string }) {
   const { luckyBags } = useChatRealtime();
   const entry = useMemo(() => luckyBags.entry(id), [luckyBags, id]);
   const { detail, loading, error, joining, feedback, joinError } = useStore(entry.store);
+  const { trigger, run: join, verification } = useGiftAction(entry.join);
   const [records, setRecords] = useState(false);
   const due = useLuckyBagDue(detail);
   const status = !detail
@@ -71,6 +73,7 @@ export function LuckyBagDetailView({ id }: { id: string }) {
           {records && <LuckyBagRecords id={id} port={luckyBags.port} />}
         </div>
       </ScrollArea>
+      {verification}
       <div className={styles.feedback}>
         {feedback && <p role="status">{feedback}</p>}
         {joinError && <p role="alert">{joinError}</p>}
@@ -90,9 +93,8 @@ export function LuckyBagDetailView({ id }: { id: string }) {
         </Button>
         <Button
           disabled={!detail || loading || joining || detail.joined || detail.status !== 0 || due}
-          onClick={() => {
-            void entry.join();
-          }}
+          ref={trigger}
+          onClick={join}
         >
           {joining ? (
             <LoadingIndicator compact>{'参与中…'}</LoadingIndicator>

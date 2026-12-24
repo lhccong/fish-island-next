@@ -2,6 +2,7 @@ import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { Button } from '@/shared/ui/Button';
+import { useGiftAction } from './useGiftAction';
 import { useChatRealtime } from './realtime-context';
 import { RedPacketRecords } from './RedPacketRecords';
 import { RedPacketTitle } from './RedPacketTitle';
@@ -27,11 +28,15 @@ export function RedPacketMessage({ id }: { id: string }) {
     state.amount !== null
       ? `恭喜你抢到 ${state.amount} 积分！`
       : state.grabError || (state.loading ? '红包加载中…' : status);
-  const claim = () => {
-    void entry.grab(answer).then(() => {
-      if (entry.store.getState().amount !== null) setAnswer('');
-    });
-  };
+  const {
+    trigger,
+    run: claim,
+    verification,
+  } = useGiftAction(async () => {
+    const required = await entry.grab(answer);
+    if (entry.store.getState().amount !== null) setAnswer('');
+    return required;
+  });
   return (
     <span
       className={styles.card}
@@ -126,6 +131,7 @@ export function RedPacketMessage({ id }: { id: string }) {
             disabled={
               !state.detail || state.loading || state.grabbing || !!ended || state.amount !== null
             }
+            ref={trigger}
             onClick={claim}
           >
             {state.grabbing ? (
@@ -138,6 +144,7 @@ export function RedPacketMessage({ id }: { id: string }) {
               '抢红包'
             )}
           </Button>
+          {verification}
           <RedPacketRecords id={id} port={packets.port} />
         </span>
       </span>

@@ -1,10 +1,14 @@
 import { useState, useRef } from 'react';
-import { ArrowLeftRight, Coins, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Trash2 } from 'lucide-react';
 import {
   plans,
-  kinds,
+  nextSlot,
+  allowance,
   people,
-  revenue,
+  improveCost,
+  maxBuildingLevel,
+  refund,
+  shop,
   siteName,
   upgradeCost,
   type Kind,
@@ -15,9 +19,11 @@ import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import styles from './Town.module.css';
 
+import { Blueprints } from './Blueprints';
 import type { Grab } from './useGrab';
 interface Props {
   grab: Grab;
+  inspect: (plot: number) => void;
   town: Town;
   plot: number;
   reason: string | null;
@@ -26,56 +32,41 @@ interface Props {
   submit: (cmd: Command) => Promise<boolean>;
   busy: boolean;
 }
-export function Construction({ grab, town, plot, reason, preview, onMove, submit, busy }: Props) {
+export function Construction({
+  grab,
+  inspect,
+  town,
+  plot,
+  reason,
+  preview,
+  onMove,
+  submit,
+  busy,
+}: Props) {
   const [confirm, ask] = useState(false);
   const remove = useRef<HTMLButtonElement>(null);
   const site = town.sites[plot];
-  if (!site) {
+  if (!site)
     return (
-      <div className={styles.palette}>
-        {reason && (
-          <p role="alert" className={styles.invalid}>
-            {reason}，请重新选址
-          </p>
-        )}
-        <div className={styles.plans}>
-          {kinds.map((kind) => {
-            const spec = plans[kind];
-            return (
-              <button
-                key={kind}
-                {...grab.bind({ type: 'building', kind, id: null })}
-                type="button"
-                className={styles.blueprint}
-                aria-label={spec.name}
-                onClick={() => preview(kind)}
-              >
-                <img alt="" src={'/assets/town/' + kind + '.png'} />
-                <span>
-                  {spec.name}
-                  <small>
-                    <Coins size={13} aria-hidden />
-                    {spec.cost}
-                  </small>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <Blueprints town={town} reason={reason} preview={preview} grab={grab} inspect={inspect} />
     );
-  }
   const spec = plans[site.kind];
-  const refund = spec.cost / 2;
+  const { level, needed, qualified } = nextSlot(town);
+  const { limit } = allowance(town, site.kind);
+  const income = shop(town, site);
+  const cost = improveCost(site.level);
+  const gain = shop(town, { ...site, level: site.level + 1 }).net - income.net;
   const partner = plans[spec.partner].name;
   return (
     <div className={styles.detail}>
       <div className={styles.profile}>
         <img alt="" src={'/assets/town/' + site.kind + '.png'} />
         <div>
-          <h3>{siteName(site)}</h3>
+          <h3>
+            {siteName(site)} <small>Lv.{site.level}</small>
+          </h3>
           <p>
-            {spec.sector} · +{revenue(town, plot)} / 分钟
+            {spec.sector} · 净赚 {income.net} / 分钟
           </p>
           <p>
             {site.worker === null
@@ -86,8 +77,38 @@ export function Construction({ grab, town, plot, reason, preview, onMove, submit
       </div>
       <div className={styles.upgrades}>
         <p>
-          范围内每有一座{partner}，每分钟多赚 {site.branch === 'cluster' ? 30 : 10} 金币。
+          营业额 {income.gross} − 维护 {income.maintenance} − 工资 {income.wages}
         </p>
+        <p>
+          {partner}联动 {income.links}/3 · 每座 +{site.branch === 'cluster' ? 6 : 2} / 分钟
+        </p>
+        <p role="status">
+          已解锁 {town.slots} 个铺位 · {spec.name}限建 {limit} 座
+        </p>
+        {site.level < level && (
+          <p>
+            再有 {needed - qualified} 座升至 Lv.{level}，解锁第 {town.slots + 1} 个铺位
+          </p>
+        )}
+        {site.level < maxBuildingLevel ? (
+          <div className={styles.selection}>
+            <div>
+              <b>升至 Lv.{site.level + 1}</b>
+              <p>
+                净增 {gain} / 分钟{site.level === limit ? ' · 同类上限 +1' : ''}
+              </p>
+            </div>
+            <Button
+              disabled={busy || town.coins < cost}
+              onClick={() => void submit({ type: 'improve', plot })}
+            >
+              升级 {cost.toLocaleString()}
+            </Button>
+            {town.coins < cost && <p>还差 {(cost - town.coins).toLocaleString()} 金币</p>}
+          </div>
+        ) : (
+          <b>建筑已满级</b>
+        )}
         {!site.branch && (
           <>
             <h3>
@@ -97,7 +118,11 @@ export function Construction({ grab, town, plot, reason, preview, onMove, submit
               <div className={styles.selection} key={branch}>
                 <div>
                   <b>{spec[branch]}</b>
-                  <p>{branch === 'solo' ? '固定增收 16 / 分钟' : '联动加成提高至 30'}</p>
+                  <p>
+                    {branch === 'solo'
+                      ? '固定增收 5 / 分钟'
+                      : '每座额外 +4，当前 +' + (shop(town, { ...site, branch }).net - income.net)}
+                  </p>
                 </div>
                 <Button
                   aria-label={'改建为' + spec[branch]}
@@ -124,7 +149,9 @@ export function Construction({ grab, town, plot, reason, preview, onMove, submit
       {confirm && (
         <ConfirmDialog
           title={'拆除' + siteName(site) + '？'}
-          description={'返还 ' + refund + ' 金币。改建进度将丢失，在岗员工会回到待命状态。'}
+          description={
+            '返还 ' + refund(site) + ' 金币。铺位保留，升级和改建费用不退，员工回到待命状态。'
+          }
           returnFocusRef={remove}
           confirmLabel="确认拆除"
           errorMessage="拆除失败，请重试"

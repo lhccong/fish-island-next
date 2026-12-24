@@ -26,7 +26,7 @@ it('拒绝破损存档与重复岗位，不覆盖原记录', async () => {
     },
   }));
   const town = await mock.load();
-  const sample = { kind: 'farm', x: 720, y: 480, worker: 0, branch: null } as const;
+  const sample = { level: 1, kind: 'farm', x: 720, y: 480, worker: 0, branch: null } as const;
   town.sites = [sample, sample];
   raw = JSON.stringify(town);
   await expect(mock.load()).rejects.toThrow();
@@ -112,4 +112,71 @@ it('仅把未操作的样板转为空草地，已有进度保留，原湖泊可�
     item: { kind: 'lake', x: 315, y: 475 },
   });
   expect((await mock.load()).scenery).toEqual(changed.scenery);
+});
+it('旧版无道路时从空路网开始，手绘路面持久化，拒绝破损道路', async () => {
+  const old = originalTown(5);
+  let raw = JSON.stringify({ ...old, roads: undefined });
+  const mock = createTownMock(() => ({
+    getItem: () => raw,
+    setItem: (_, v) => {
+      raw = v;
+    },
+  }));
+  expect(await mock.load()).toEqual(old);
+  const roads = [
+    { x: 780, y: 480 },
+    { x: 780, y: 504 },
+  ];
+  const result = await mock.submit(0, { type: 'roads', roads });
+  expect((await mock.load()).roads).toEqual(roads);
+  raw = JSON.stringify({ ...result, roads: [roads[0], roads[0]] });
+  await expect(mock.load()).rejects.toThrow();
+});
+
+it('旧版自由布局保留余额和待收，补齐建筑等级，经济字段损坏或写入失败不覆盖存档', async () => {
+  const old = originalTown(Date.now());
+  let raw = JSON.stringify({
+    ...old,
+    coins: 8765,
+    pending: 32.5,
+    slots: undefined,
+    permits: undefined,
+    ledger: undefined,
+    vault: undefined,
+    harbor: undefined,
+    elapsed: undefined,
+    petLevel: undefined,
+    sites: old.sites.map((site) => site && { ...site, level: undefined }),
+  });
+  const mock = createTownMock(() => ({
+    getItem: () => raw,
+    setItem: (_, v) => {
+      raw = v;
+    },
+  }));
+  const upgraded = await mock.load();
+  expect(upgraded).toEqual({ ...old, coins: 8765, pending: 32.5 });
+  const next = await mock.submit(0, { type: 'improve', plot: 0 });
+  expect(next.coins).toBe(8545);
+  expect(next.sites[0]?.level).toBe(2);
+  expect(await mock.load()).toEqual(next);
+  const fail = createTownMock(() => ({
+    getItem: () => raw,
+    setItem: () => {
+      throw new Error('full');
+    },
+  }));
+  await expect(fail.submit(1, { type: 'trainPet' })).rejects.toThrow();
+  expect(await mock.load()).toEqual(next);
+  for (const patch of [
+    { petLevel: 0 },
+    { ledger: [{}] },
+    { vault: 10 },
+    { elapsed: 1e9 },
+    { harbor: 1.5 },
+    { sites: [{ ...next.sites[0], level: 101 }] },
+  ]) {
+    raw = JSON.stringify({ ...next, ...patch });
+    await expect(mock.load()).rejects.toThrow();
+  }
 });

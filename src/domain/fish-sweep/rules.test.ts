@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blankRound, columns, neighbors, outcome, play, waters, type Round } from './rules';
+import { columns, neighbors, waters } from './board';
+import { blankRound, outcome, play, type Round } from './rules';
 
 const scan = (round: Round, i: number) => play(round, waters[0], i, 'scan', 100, () => 0);
 const mark = (round: Round, i: number) => play(round, waters[0], i, 'mark', 100, () => 0);

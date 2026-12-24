@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ChevronsDown, Waves, Fish, FishSymbol, Shell, Turtle, Umbrella, Bubbles, Shrimp } from 'lucide-react';
-import {LoadingIndicator} from '@/shared/ui/LoadingIndicator';
+import {
+  ArrowUp,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ChevronsDown,
+  Waves,
+  Fish,
+  FishSymbol,
+  Shell,
+  Turtle,
+  Umbrella,
+  Bubbles,
+  Shrimp,
+} from 'lucide-react';
+import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import {
   escaped,
   legalMoves,
@@ -13,9 +27,17 @@ import styles from './Board.module.css';
 import { directionNames } from './directions';
 
 const arrows = { '-4': ArrowUp, '4': ArrowDown, '-1': ArrowLeft, '1': ArrowRight };
-const artwork='/assets/huarong.svg?v=reef';
-const creatures=['fish','whale','octopus','jelly','turtle','crab'] as const;
-const fallback={fish:Fish,whale:FishSymbol,octopus:Bubbles,jelly:Umbrella,turtle:Turtle,crab:Shrimp,shell:Shell};
+const artwork = '/assets/huarong.svg?v=reef';
+const creatures = ['fish', 'whale', 'octopus', 'jelly', 'turtle', 'crab'] as const;
+const fallback = {
+  fish: Fish,
+  whale: FishSymbol,
+  octopus: Bubbles,
+  jelly: Umbrella,
+  turtle: Turtle,
+  crab: Shrimp,
+  shell: Shell,
+};
 const keys: Record<string, Direction> = { ArrowUp: -4, ArrowDown: 4, ArrowLeft: -1, ArrowRight: 1 };
 function position(cell: number, width = 1, height = 1) {
   return {
@@ -41,14 +63,17 @@ export function PuzzleBoard({
   onMove: (move: Move) => void;
 }) {
   const drag = useRef<Drag | null>(null);
-  const [art,setArt] = useState<'loading'|'ready'|'fallback'>('loading');
-  useEffect(()=>{
-    const image=new Image();
-    image.onload=()=>setArt('ready');
-    image.onerror=()=>setArt('fallback');
-    image.src=artwork;
-    return ()=>{image.onload=null;image.onerror=null;};
-  },[]);
+  const [art, setArt] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => setArt('ready');
+    image.onerror = () => setArt('fallback');
+    image.src = artwork;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, []);
   const swiped = useRef(false);
   const done = escaped(board);
   const moves = legalMoves(board);
@@ -71,8 +96,17 @@ export function PuzzleBoard({
   }
   return (
     <div className={styles.tray}>
-      {art==='loading' && <div className={styles.loading}><LoadingIndicator>正在准备棋盘…</LoadingIndicator></div>}
-      <div className={styles.board} role="group" aria-label="摸鱼华容道棋盘" hidden={art==='loading'}>
+      {art === 'loading' && (
+        <div className={styles.loading}>
+          <LoadingIndicator>正在准备棋盘…</LoadingIndicator>
+        </div>
+      )}
+      <div
+        className={styles.board}
+        role="group"
+        aria-label="摸鱼华容道棋盘"
+        hidden={art === 'loading'}
+      >
         {pieces.map(({ name, width, height }, piece) => {
           const kind = creatures[piece] ?? 'shell';
           const Icon = fallback[kind];
@@ -117,10 +151,13 @@ export function PuzzleBoard({
                 attempt(piece, direction);
               }}
             >
-              {art==='fallback'?<Icon className={styles.fallback} aria-hidden="true"/>:
-              <svg className={styles.creature} aria-hidden="true" focusable="false">
-                <use href={artwork+'#'+kind}/>
-              </svg>}
+              {art === 'fallback' ? (
+                <Icon className={styles.fallback} aria-hidden="true" />
+              ) : (
+                <svg className={styles.creature} aria-hidden="true" focusable="false">
+                  <use href={artwork + '#' + kind} />
+                </svg>
+              )}
             </button>
           );
         })}
@@ -151,9 +188,9 @@ export function PuzzleBoard({
           })}
       </div>
       <span className={styles.exit} role="img" aria-label="出海口">
-        <Waves size={18} aria-hidden="true" />
+        <Waves className={styles.wave} size={18} aria-hidden="true" />
         <ChevronsDown size={24} aria-hidden="true" />
-        <Waves size={18} aria-hidden="true" />
+        <Waves className={styles.wave} size={18} aria-hidden="true" />
       </span>
     </div>
   );

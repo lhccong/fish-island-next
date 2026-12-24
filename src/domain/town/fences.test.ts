@@ -39,7 +39,7 @@ it('空地可围栏，禁止无效坐标、重复、边界、建筑重叠及后�
     expect(() => changeTown(saved, { type: 'fences', fences: bad }, 2)).toThrow();
   }
   expect(() => changeTown(saved, { type: 'move', plot: 0, to }, 2)).toThrow();
-  expect(() => changeTown(saved, { type: 'build', kind: 'farm', at: to }, 2)).toThrow();
+  expect(() => changeTown(saved, { type: 'build', kind: 'bakery', at: to }, 2)).toThrow();
   const bare = changeTown(saved, { type: 'fences', fences: [] }, 2);
-  expect(changeTown(bare, { type: 'build', kind: 'farm', at: to }, 3).sites[1]).toMatchObject(to);
+  expect(changeTown(bare, { type: 'build', kind: 'bakery', at: to }, 3).sites[1]).toMatchObject(to);
 });
