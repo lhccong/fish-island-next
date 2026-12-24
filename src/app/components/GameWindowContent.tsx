@@ -33,6 +33,7 @@ const DarkRoomGame = lazy(() =>
 );
 const ScratchGame = lazy(() => import('./ScratchGame').then((m) => ({ default: m.ScratchGame })));
 const TownGame = lazy(() => import('./TownGame').then((m) => ({ default: m.TownGame })));
+const HuarongGame = lazy(() => import('./HuarongGame').then((m) => ({ default: m.HuarongGame })));
 const FishSweepGame = lazy(() =>
   import('./FishSweepGame').then((m) => ({ default: m.FishSweepGame })),
 );
@@ -52,6 +53,7 @@ export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: 
   const [detailCode, setDetailCode] = useState<string | null>(null);
   if (game === 'life') return <LifeGame />;
   if (game === 'town') return <TownGame />;
+  if (game === 'huarong') return <HuarongGame />;
   if (game === 'fishSweep') return <FishSweepGame />;
   if (game === 'solitaire') return <SolitaireGame />;
   if (game === 'fortune') return <FortuneGame />;

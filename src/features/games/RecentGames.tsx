@@ -10,6 +10,7 @@ import {
   Diamond,
   Fish,
   House,
+  PanelsTopLeft,
   FishSymbol,
   Ticket,
   Layers2,
@@ -39,6 +40,7 @@ export function RecentGames({
             .map((game) => {
               const Icon = {
                 town: House,
+                huarong: PanelsTopLeft,
                 fishSweep: FishSymbol,
                 solitaire: Diamond,
                 fortune: Fish,
@@ -68,6 +70,7 @@ export function RecentGames({
                     {
                       {
                         town: '摸鱼小镇',
+                        huarong: '华容道',
                         fishSweep: '扫鱼',
                         solitaire: '摸鱼纸牌',
                         fortune: '每日摸鱼运势',

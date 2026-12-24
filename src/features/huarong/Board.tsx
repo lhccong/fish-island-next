@@ -1,0 +1,149 @@
+import { useRef, type PointerEvent } from 'react';
+import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ChevronsDown } from 'lucide-react';
+import {
+  escaped,
+  legalMoves,
+  pieces,
+  type Board,
+  type Direction,
+  type Move,
+} from '@/domain/huarong';
+import styles from './Board.module.css';
+import { directionNames } from './directions';
+
+const arrows = { '-4': ArrowUp, '4': ArrowDown, '-1': ArrowLeft, '1': ArrowRight };
+const keys: Record<string, Direction> = { ArrowUp: -4, ArrowDown: 4, ArrowLeft: -1, ArrowRight: 1 };
+function position(cell: number, width = 1, height = 1) {
+  return {
+    left: (cell % 4) * 25 + '%',
+    top: Math.floor(cell / 4) * 20 + '%',
+    width: width * 25 + '%',
+    height: height * 20 + '%',
+  };
+}
+
+type Drag = { id: number; x: number; y: number; piece: number };
+export function PuzzleBoard({
+  board,
+  selected,
+  hint,
+  onSelect,
+  onMove,
+}: {
+  board: Board;
+  selected: number | null;
+  hint: Move | undefined;
+  onSelect: (piece: number | null) => void;
+  onMove: (move: Move) => void;
+}) {
+  const drag = useRef<Drag | null>(null);
+  const swiped = useRef(false);
+  const done = escaped(board);
+  const moves = legalMoves(board);
+  function attempt(piece: number, direction?: Direction) {
+    const options = moves.filter(
+      (m) => m.piece === piece && (!direction || direction === m.direction),
+    );
+    if (options.length === 1) onMove(options[0]!);
+    else onSelect(selected === piece ? null : piece);
+  }
+  function release(event: PointerEvent<HTMLButtonElement>) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    drag.current = null;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
+    swiped.current = true;
+    attempt(start.piece, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : -1) : dy > 0 ? 4 : -4);
+  }
+  return (
+    <div className={styles.tray}>
+      <div className={styles.board} role="group" aria-label="华容道棋盘">
+        {pieces.map(({ name, width, height }, piece) => {
+          const cell = board[piece]!;
+          const available = moves.filter((m) => m.piece === piece);
+          const label = available.map((m) => directionNames[m.direction]).join('、');
+          return (
+            <button
+              type="button"
+              key={name}
+              className={styles.piece}
+              data-kind={
+                piece === 0
+                  ? 'lord'
+                  : piece === 1
+                    ? 'guard'
+                    : width === height
+                      ? 'soldier'
+                      : 'general'
+              }
+              aria-label={
+                name +
+                '，第' +
+                (Math.floor(cell / 4) + 1) +
+                '行第' +
+                ((cell % 4) + 1) +
+                '列，' +
+                (done ? '已通关' : label ? '可向' + label + '移动' : '被挡住')
+              }
+              aria-pressed={selected === piece}
+              disabled={done}
+              style={position(cell, width, height)}
+              onPointerDown={(event) => {
+                if (event.button !== 0 || !event.isPrimary) return;
+                swiped.current = false;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, piece };
+              }}
+              onPointerCancel={() => {
+                drag.current = null;
+              }}
+              onPointerUp={release}
+              onClick={(event) => {
+                if (!event.detail || !swiped.current) attempt(piece);
+              }}
+              onKeyDown={(event) => {
+                const direction = keys[event.key];
+                if (!direction) return;
+                event.preventDefault();
+                attempt(piece, direction);
+              }}
+            >
+              <span>{piece >= 6 ? '兵' : name}</span>
+            </button>
+          );
+        })}
+        {moves
+          .filter((move) => move.piece === selected && (!hint || move.direction === hint.direction))
+          .map((move) => {
+            const { piece, direction } = move;
+            const { width, height } = pieces[piece]!;
+            const Arrow = arrows[direction];
+            const cell =
+              board[piece]! + (direction === 1 ? width : direction === 4 ? height * 4 : direction);
+            return (
+              <button
+                className={styles.target}
+                key={direction}
+                type="button"
+                style={position(
+                  cell,
+                  Math.abs(direction) === 4 ? width : 1,
+                  Math.abs(direction) === 1 ? height : 1,
+                )}
+                aria-label={pieces[piece]!.name + '向' + directionNames[direction] + '移动'}
+                onClick={() => onMove(move)}
+              >
+                <Arrow aria-hidden="true" />
+              </button>
+            );
+          })}
+      </div>
+      <span className={styles.exit}>
+        <ChevronsDown size={18} aria-hidden="true" />
+        出口
+      </span>
+    </div>
+  );
+}

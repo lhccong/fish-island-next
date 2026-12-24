@@ -5,6 +5,7 @@ import {
   Diamond,
   Fish,
   House,
+  PanelsTopLeft,
   FishSymbol,
   Grid3X3,
   LampDesk,
@@ -20,6 +21,7 @@ import {
 
 export type GameId =
   | 'town'
+  | 'huarong'
   | 'fishSweep'
   | 'solitaire'
   | 'fortune'
@@ -37,6 +39,7 @@ export type GameId =
   | '2048';
 export const gameTitles: Record<GameId, string> = {
   town: '摸鱼小镇',
+  huarong: '华容道',
   fishSweep: '扫鱼',
   solitaire: '摸鱼纸牌',
   fortune: '每日摸鱼运势',
@@ -55,6 +58,7 @@ export const gameTitles: Record<GameId, string> = {
 };
 export const gameIcons = {
   town: House,
+  huarong: PanelsTopLeft,
   fishSweep: FishSymbol,
   solitaire: Diamond,
   fortune: Fish,

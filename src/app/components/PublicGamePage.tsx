@@ -22,6 +22,7 @@ const XiangqiPage = lazy(() =>
 );
 
 const publicGames = {
+  huarong: lazy(() => import('@/app/pages/HuarongPage').then((m) => ({ default: m.HuarongPage }))),
   solitaire: lazy(() =>
     import('@/app/pages/SolitairePage').then((m) => ({ default: m.SolitairePage })),
   ),
@@ -48,6 +49,7 @@ export function PublicGamePage({ game }: { game: keyof typeof publicGames }) {
       game === 'xiangqi' ||
       game === 'fortune' ||
       game === 'town' ||
+      game === 'huarong' ||
       game === 'fishSweep' ||
       game === 'solitaire' ? (
         <Suspense

@@ -9,6 +9,7 @@ import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
 import { ScratchEntry } from './ScratchEntry';
 import { TownEntry } from './TownEntry';
+import { HuarongEntry } from './HuarongEntry';
 import { FishSweepEntry } from './FishSweepEntry';
 import { SolitaireEntry } from './SolitaireEntry';
 import { FortuneEntry } from './FortuneEntry';
@@ -17,6 +18,7 @@ import { XiangqiEntry } from './XiangqiEntry';
 export function GameCatalog({
   onPlay,
   onTown,
+  onHuarong,
   onFishSweep,
   onSolitaire,
   onFortune,
@@ -34,6 +36,7 @@ export function GameCatalog({
 }: {
   onPlay: () => void;
   onTown: () => void;
+  onHuarong: () => void;
   onFishSweep: () => void;
   onSolitaire: () => void;
   onFortune: () => void;
@@ -62,6 +65,7 @@ export function GameCatalog({
     remember(game);
     ({
       town: onTown,
+      huarong: onHuarong,
       fishSweep: onFishSweep,
       solitaire: onSolitaire,
       fortune: onFortune,
@@ -95,6 +99,7 @@ export function GameCatalog({
         </div>
         <div className={styles.cards}>
           <TownEntry onPlay={() => playGame('town')} onWindow={() => openWindow('town')} />
+          <HuarongEntry onPlay={() => playGame('huarong')} onWindow={() => openWindow('huarong')} />
           <FishSweepEntry
             onPlay={() => playGame('fishSweep')}
             onWindow={() => openWindow('fishSweep')}

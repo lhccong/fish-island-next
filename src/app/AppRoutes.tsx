@@ -172,6 +172,7 @@ export function AppRoutes() {
               }
             />
             <Route path="/game/town" element={<PublicGamePage game="town" />} />
+            <Route path="/game/huarong" element={<PublicGamePage game="huarong" />} />
             <Route path="/game/fishSweep" element={<PublicGamePage game="fishSweep" />} />
             <Route path="/game/solitaire" element={<PublicGamePage game="solitaire" />} />
             <Route path="/game/fortune" element={<PublicGamePage game="fortune" />} />

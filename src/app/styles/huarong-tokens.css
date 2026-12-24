@@ -1,0 +1,22 @@
+:root {
+  --color-huarong-tray: #422b24;
+  --color-huarong-rim: #865535;
+  --color-huarong-lord: #ab3127;
+  --color-huarong-general: #23605e;
+  --color-huarong-guard: #244954;
+  --color-huarong-soldier: #f4d5a0;
+  --color-huarong-ink: #562e16;
+  --color-huarong-script: #fff5db;
+  --color-huarong-guide: #ffda68;
+}
+:root[data-color-mode='dark'] {
+  --color-huarong-tray: #221a19;
+  --color-huarong-rim: #71503a;
+  --color-huarong-lord: #902d24;
+  --color-huarong-general: #1f514e;
+  --color-huarong-guard: #193840;
+  --color-huarong-soldier: #d7b381;
+  --color-huarong-ink: #361b0d;
+  --color-huarong-script: #ffedcb;
+  --color-huarong-guide: #ffdf83;
+}
