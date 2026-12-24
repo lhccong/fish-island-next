@@ -1,0 +1,224 @@
+.dialog.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(470px, calc(100% - 24px));
+  padding: 20px 0 14px 18px;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.dialog > h2 {
+  font-size: 1.125rem;
+  margin: 0 52px 14px 4px;
+}
+.nav,
+.row,
+.item,
+.fish,
+.ends {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav {
+  padding: 0 12px 10px 4px;
+  flex-wrap: wrap;
+}
+.dialog .scroll {
+  height: auto;
+  min-height: 0;
+}
+.dialog .scroll > [role='region'] {
+  height: auto;
+  max-height: min(490px, calc(100dvh - 184px));
+}
+.sheet {
+  padding: 4px 0 6px 4px;
+}
+.sheet p,
+.row span,
+.item span,
+.ends {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  margin: 0;
+}
+.row,
+.item,
+.ends {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.row {
+  margin-block: 12px 8px;
+}
+.row:first-child {
+  margin-top: 0;
+}
+.row:last-child {
+  margin-bottom: 0;
+}
+.controls {
+  border-top: 1px solid var(--color-divider);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.controls .row > div {
+  flex: 1 1 140px;
+}
+.controls button {
+  margin-inline-start: auto;
+}
+.sheet .guest {
+  margin-top: 10px;
+}
+.fish .good {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.item {
+  border-top: 1px solid var(--color-divider);
+  padding: 12px 0;
+}
+.fish svg {
+  width: 56px;
+  color: var(--color-muted);
+}
+.item .record {
+  text-align: right;
+}
+.notice {
+  display: block;
+  margin: 12px 0;
+}
+.good,
+.notice,
+.record b {
+  color: var(--color-accent-text);
+}
+.danger {
+  color: var(--color-danger);
+}
+.scene {
+  position: relative;
+  border-radius: var(--radius-control);
+  height: 132px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: url('/assets/town/coast.png') calc(50% - 600px) calc(50% - 37px) / 1800px 1200px;
+  image-rendering: pixelated;
+}
+.scene .angler {
+  position: absolute;
+  left: calc(50% - 46px);
+  width: 122px;
+  bottom: 37px;
+}
+.float {
+  animation: bob 1.6s steps(4) infinite alternate;
+}
+.swimmer {
+  position: absolute;
+  bottom: 6px;
+  width: 44px;
+  color: var(--color-game-ink);
+  opacity: 0.66;
+}
+@keyframes bob {
+  to {
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+}
+.track,
+.meter {
+  border-radius: var(--radius-control);
+  position: relative;
+  background: color-mix(in srgb, var(--color-text) 19%, var(--color-surface));
+}
+.track {
+  height: 8px;
+}
+.track div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-text);
+}
+.meter {
+  height: 18px;
+  background: color-mix(in srgb, var(--color-danger) 22%, var(--color-canvas));
+}
+.meter div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-inline: 2px solid var(--color-accent-text);
+  background: color-mix(in srgb, var(--color-action) 50%, var(--color-surface));
+}
+.meter i {
+  position: absolute;
+  top: -4px;
+  height: 26px;
+  width: 5px;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  background: var(--color-text);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.ends {
+  margin-top: 6px;
+}
+.hold {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.hold:active {
+  background: var(--color-action-hover);
+}
+@media (max-width: 760px) {
+  .dialog.dialog {
+    padding: 14px 0 10px 10px;
+  }
+  .dialog > h2 {
+    margin-bottom: 12px;
+  }
+  .scene {
+    height: 108px;
+  }
+  .scene .angler {
+    bottom: 25px;
+  }
+  .fish svg {
+    width: 40px;
+  }
+  .nav {
+    gap: 6px;
+  }
+  .item {
+    padding-block: 10px;
+  }
+  .sheet .hold {
+    margin-left: auto;
+  }
+}
+@media (max-height: 560px) {
+  .scene {
+    display: none;
+  }
+  .dialog.dialog {
+    max-height: calc(100dvh - 12px);
+    padding-block: 8px;
+  }
+  .dialog .scroll > [role='region'] {
+    max-height: calc(100dvh - 124px);
+  }
+}

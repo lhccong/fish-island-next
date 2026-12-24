@@ -1,0 +1,91 @@
+.dialog.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(490px, calc(100% - 24px));
+  padding: 20px 0 14px 18px;
+  overflow: hidden;
+  color: var(--color-text);
+}
+.dialog > h2 {
+  font-size: 1.125rem;
+  margin: 0 48px 12px 4px;
+}
+.dialog .scroll > [role='region'] {
+  height: auto;
+  max-height: calc(100dvh - 136px);
+}
+.dialog .scroll {
+  height: auto;
+  min-height: 0;
+}
+.sheet {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 0 8px 4px;
+  line-height: 1.6;
+}
+.sheet h3,
+.sheet dl > div,
+.sheet section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+.sheet h3 {
+  font-size: 0.9375rem;
+  margin: 0 0 6px;
+}
+.sheet h3 strong {
+  color: var(--color-accent-text);
+  font-size: 1.25rem;
+}
+.sheet b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet span,
+.sheet p,
+.sheet time {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.sheet time {
+  margin-right: 10px;
+}
+.sheet p,
+.sheet dd {
+  margin: 0;
+}
+.sheet dd {
+  margin-left: auto;
+}
+.sheet dl {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sheet dl > div {
+  padding: 3px 0;
+}
+.sheet section,
+.sheet section + h3 {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-divider);
+}
+.sheet section button {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .dialog.dialog {
+    padding: 14px 0 10px 10px;
+  }
+  .sheet section {
+    gap: 8px;
+  }
+  .sheet dl > div {
+    padding: 5px 0;
+  }
+}
