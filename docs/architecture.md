@@ -1,6 +1,6 @@
 # 鱼岛 Next 系统架构基线
 
-ADR-131 新增公开单人游戏「华容道」。domain/huarong 管理棋局、移动、提示与存档契约，infrastructure/huarong 校验并读写本机记录。app 按需装配整页和 ADR-051 小窗，共享 features/huarong 的同一份对局。
+ADR-131 新增公开单人游戏「摸鱼华容道」。domain/huarong 管理棋局、移动、提示与存档契约，infrastructure/huarong 校验并读写本机记录。app 按需装配整页和 ADR-051 小窗，共享 features/huarong 的同一份对局。
 
 ADR-130 将「周易抽签」并入公开游戏「每日摸鱼运势」的页签。domain/zhouyi 管理六十四卦目录、随机起卦规则和存储契约，infrastructure/zhouyi 保存最近一次本机结果，features/zhouyi 负责呈现。app 在运势整页和 ADR-051 独立小窗内组合两个功能，结果不读取账号、聊天或网络数据。
 

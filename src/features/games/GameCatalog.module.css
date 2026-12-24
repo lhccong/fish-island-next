@@ -432,7 +432,7 @@
 .huarongArt {
   width: 100%;
   height: 260px;
-  background: var(--color-game-horizon) url('/assets/huarong.svg') center / cover;
+  background: var(--color-game-sky) url('/assets/huarong.svg?v=reef') center / cover;
 }
 .fishSweepArt {
   width: 100%;

@@ -1,41 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
   <defs>
-    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#ecd29f"/><stop offset=".6" stop-color="#fff1cd"/><stop offset="1" stop-color="#c5d0b1"/></linearGradient>
-    <g id="ridge">
-      <path d="M0 108 48 65 78 77 125 22 176 75 206 56 271 112 350 35 390 57 423 42 451 65 512 4 542 36 575 15 644 88V192H0Z"/>
-    </g>
-    <g id="tile">
-      <rect width="54" height="112" rx="6" fill="#23605e"/>
-      <rect x="5" y="5" width="44" height="102" rx="3" stroke="#d5d7af"/>
-    </g>
-    <g id="pawn">
-      <rect width="54" height="54" rx="6" fill="#f6cf89"/>
-      <circle cx="27" cy="27" r="18" stroke="#995631" stroke-width="2"/>
-      <path d="m27 17 10 10-10 10-10-10Z" fill="#995631"/>
-    </g>
-    <g id="pine" fill="#173e3d">
-      <path d="m0 0 10 30-5-1 13 23-9-2 15 24H-24L-9 50l-9 2 13-23-5 1Z"/>
+    <symbol id="fish" viewBox="0 0 140 120">
+      <g stroke="#77351d" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#ff8c32" d="M47 37Q44 7 71 14Q85 16 94 33M64 84Q70 117 96 96L89 80M43 60C25 47 3 27 7 51L12 65C-2 100 26 87 43 72Z"/>
+        <path fill="#ff9f32" d="M34 63C39 36 60 21 87 23C119 25 133 49 130 70C126 94 97 105 68 96Q40 88 34 63Z"/>
+        <path fill="#fff1ce" stroke="none" d="M52 80Q96 95 128 66C126 95 81 110 52 80Z"/>
+        <path fill="#fff8de" d="M68 27Q52 59 76 98L59 92Q40 61 53 36Z" stroke-width="2.5"/>
+        <path fill="#ff782e" d="M77 72C45 64 64 99 77 72Z"/>
+        <path d="M101 73Q110 81 118 70" fill="none"/>
+        <path d="m18 57 10 7-10 8M68 21l4 2" fill="none" stroke="#ffcd54"/>
+        <path fill="#142e47" stroke="#142e47" d="M57 48L83 46L99 47Q102 66 86 67Q72 68 70 50L57 51ZM105 47L133 45Q134 65 121 65Q108 66 105 47Z"/>
+        <path d="M96 51Q102 46 108 51" fill="none" stroke="#142e47" stroke-width="5"/>
+        <path d="m80 58 6-7m0 9 7-9m22 5 5-6" fill="none" stroke="#65cdeb" stroke-width="2.7"/>
+        <path d="M79 32Q92 29 101 34" fill="none" stroke="#ffdb82" stroke-width="5"/>
+      </g>
+      <ellipse cx="90" cy="74" rx="6" ry="3.5" fill="#ff714a"/>
+    </symbol>
+    <symbol id="whale" viewBox="0 0 160 90">
+      <g stroke="#174a7b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#51a7f8" d="M12 54C14 14 78 6 94 43Q115 70 134 39Q114 35 115 18Q129 16 136 26Q142 15 156 16Q156 33 144 39C140 80 89 85 47 80Q12 77 12 54Z"/>
+        <path fill="#f4fbff" stroke="none" d="M14 57Q56 76 94 60Q122 74 141 42Q133 82 55 79Q18 78 14 57Z"/>
+        <path fill="#51a7f8" d="M74 58Q110 54 89 72Q80 78 74 65"/>
+        <path d="M14 57Q30 66 42 56" fill="none"/>
+        <path d="M34 32Q46 25 58 27" stroke="#adddff" fill="none" stroke-width="5"/>
+        <path d="M59 14Q46 1 40 10M66 14Q81-2 87 9" stroke="#327ed6" stroke-width="5" fill="none"/>
+      </g>
+      <circle cx="53" cy="48" r="5.5" fill="#102e51"/><circle cx="54" cy="46" r="2" fill="#fff"/>
+      <ellipse cx="60" cy="56" rx="7" ry="4" fill="#ffadbd"/>
+    </symbol>
+    <symbol id="octopus" viewBox="0 0 100 100">
+      <path fill="#ff8797" stroke="#833753" stroke-width="3.6" d="M16 55C-2 -3 102 -3 84 55Q81 66 91 62C105 68 90 90 74 81Q63 98 50 84Q36 98 26 81C9 92-4 66 9 62Q19 66 16 55Z"/>
+      <path stroke="#833753" stroke-width="3.6" stroke-linecap="round" fill="none" d="m26 81 3-10m21 13V71m24 10-3-10"/>
+      <path d="M27 28Q35 19 47 20" stroke="#ffd3cb" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <g fill="#4e283b"><circle cx="32" cy="44" r="4.5"/><circle cx="68" cy="44" r="4.5"/></g>
+      <g fill="#f55977"><ellipse cx="26" cy="53" rx="6" ry="3.6"/><ellipse cx="74" cy="53" rx="6" ry="3.6"/></g>
+      <circle cx="50" cy="54" r="7" stroke="#ffd4be" stroke-width="4" fill="#943f53"/>
+    </symbol>
+    <symbol id="jelly" viewBox="0 0 100 100">
+      <g fill="none" stroke-linecap="round">
+        <path d="M26 53C16 71 37 73 22 86M49 54C39 72 61 74 47 91M71 54C61 72 87 73 74 85" stroke="#69459e" stroke-width="11"/>
+        <path d="M26 53C16 71 37 73 22 86M49 54C39 72 61 74 47 91M71 54C61 72 87 73 74 85" stroke="#e4b9ff" stroke-width="5"/>
+      </g>
+      <path d="M8 48C12-7 88-7 92 48Q95 70 73 60Q62 71 50 60Q38 71 27 60Q5 70 8 48Z" fill="#bc95f8" stroke="#603e97" stroke-width="3.6"/>
+      <path d="M23 29Q33 16 48 17" fill="none" stroke="#f3d9ff" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#402f63"><circle cx="31" cy="39" r="4.5"/><circle cx="69" cy="39" r="4.5"/></g>
+      <path d="M44 43Q50 51 56 43" stroke="#402f63" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <g fill="#ffabc9"><ellipse cx="24" cy="47" rx="6" ry="3.6"/><ellipse cx="76" cy="47" rx="6" ry="3.6"/></g>
+    </symbol>
+    <symbol id="turtle" viewBox="0 0 100 100">
+      <g stroke="#17624f" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#81dc85" d="M24 37C4 25-4 63 15 54L27 48M76 37C96 25 104 63 85 54L73 48M31 65Q9 89 31 89L45 72M67 66Q91 90 69 89L54 71"/>
+        <ellipse cx="50" cy="55" rx="30" ry="35" fill="#e6eb83"/>
+        <ellipse cx="50" cy="55" rx="24" ry="29" fill="#34ac77"/>
+        <path d="m50 43 14 9-5 15H41l-5-15ZM50 43V31M36 52l-9-5m37 5 9-5M41 67l-5 11m23-11 5 11" fill="#77ce77" stroke-width="2.8"/>
+        <rect x="29" y="5" width="42" height="34" rx="17" fill="#94e889"/>
+        <path d="M46 26Q50 31 54 26" fill="none" stroke-width="2.8"/>
+      </g>
+      <g fill="#183f43"><circle cx="39" cy="20" r="3.4"/><circle cx="61" cy="20" r="3.4"/></g>
+    </symbol>
+    <symbol id="crab" viewBox="0 0 100 100">
+      <g stroke="#913737" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M27 57 9 63m21 3L12 76m26-6L27 84m46-27 18 6m-21 3 18 10m-26-6 11 14" stroke-width="5"/>
+        <path d="M30 53 20 40m50 13 10-13" stroke-width="8"/>
+        <path fill="#ff654e" d="M9 16Q-6 40 18 45Q39 44 30 22L18 31ZM91 16Q106 40 82 45Q61 44 70 22L82 31Z"/>
+        <rect x="19" y="37" width="62" height="39" rx="19" fill="#ff8061"/>
+        <circle cx="37" cy="37" r="10" fill="#fff8df"/><circle cx="63" cy="37" r="10" fill="#fff8df"/>
+        <path d="M43 55Q50 64 57 55" fill="none"/>
+      </g>
+      <g fill="#4e283b"><circle cx="38" cy="38" r="4.5"/><circle cx="62" cy="38" r="4.5"/></g>
+      <g fill="#f3494e"><ellipse cx="31" cy="55" rx="6" ry="3.6"/><ellipse cx="69" cy="55" rx="6" ry="3.6"/></g>
+    </symbol>
+    <symbol id="shell" viewBox="0 0 80 80">
+      <g stroke="#934c51" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M25 52Q16 76 40 66Q64 76 55 52" fill="#ff8d76"/>
+        <path d="M33 63 8 42Q-1 30 12 24Q13 13 26 15Q31 5 40 10Q49 5 54 15Q67 13 68 24Q81 30 72 42L47 63Z" fill="#ffbfa3"/>
+        <path d="m14 26 17 26m-5-36 10 34m30-24L49 52m5-36L44 50M40 11v36" stroke-width="3" fill="none" stroke="#d97170"/>
+        <circle cx="40" cy="51" r="11" fill="#fff5df"/>
+      </g>
+      <circle cx="37" cy="47" r="3.5" fill="#fff"/>
+    </symbol>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#7bf2e2"/><stop offset=".48" stop-color="#28c8d8"/><stop offset="1" stop-color="#187fbc"/>
+    </linearGradient>
+    <path id="weed" d="M0 0Q-80-75-60-118Q-22-100-11-34Q-18-133 20-151Q43-105 13-43Q52-96 72-78Q71-38 0 0Z"/>
+    <path id="glint" d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="#fffad8"/>
+    <g id="air" fill="#fff" stroke="#fff" stroke-width="2">
+      <circle r="13" fill-opacity=".18"/><circle cx="-4" cy="-4" r="2"/>
+      <circle cx="21" cy="-27" r="6" fill-opacity=".25"/>
     </g>
   </defs>
-  <rect width="640" height="400" fill="url(#paper)"/>
-  <circle cx="476" cy="102" r="65" fill="#d85835"/>
-  <path stroke="#fff1cd" stroke-width="8" stroke-linecap="round" d="M460 125h124m-26-15h90m-180 29h40M30 104h124m-49-13h78"/>
-  <path stroke="#774130" stroke-width="3" d="M114 77q10-2 16 5 3-9 13-11m12-13q9 0 13 4 2-7 11-10"/>
-  <use href="#ridge" y="158" fill="#abb39b"/>
-  <use href="#ridge" transform="translate(640 194) scale(-1 1)" fill="#708e80"/>
-  <path fill="#38635b" d="m0 192 96 78 30-12 163 104 75-4 125-59 45-53 20 11 86-74v217H0Z"/>
-  <use href="#pine" x="75" y="247"/><use href="#pine" x="560" y="269"/><use href="#pine" x="519" y="312"/>
-  <path fill="#173e3d" d="M0 264Q147 329 314 380Q470 367 640 276V400H0Z"/>
-  <g transform="rotate(-8 320 200) translate(206 54)">
-    <rect x="-16" y="-9" width="260" height="326" rx="16" fill="#472d27"/>
-    <rect x="-16" y="-16" width="260" height="320" rx="16" fill="#935434"/>
-    <rect x="-8" y="-8" width="244" height="304" rx="9" fill="#402622" stroke="#e6b572" stroke-width="2"/>
-    <use href="#tile"/><use href="#tile" x="174"/><use href="#tile" y="116"/><use href="#tile" x="174" y="116"/>
-    <use href="#tile" transform="translate(170 116) rotate(90)"/>
-    <use href="#pawn" y="232"/><use href="#pawn" x="174" y="232"/><use href="#pawn" x="58" y="174"/><use href="#pawn" x="116" y="174"/>
-    <rect x="58" width="112" height="112" rx="7" fill="#b93224"/>
-    <rect x="65" y="7" width="98" height="98" rx="5" stroke="#ffda83" stroke-width="2"/>
-    <text x="114" y="69" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="36" font-weight="bold" fill="#fff2cb">曹操</text>
-    <path d="m96 246 18 14 18-14m-36 16 18 14 18-14" stroke="#ffda83" stroke-width="5" stroke-linecap="round"/>
+  <rect width="600" height="400" fill="url(#water)"/>
+  <path fill="#fff" opacity=".16" d="M0 0H600V18Q526 45 450 20T300 20T150 20T0 20ZM120 0 0 245V118L78 0ZM154 0H290L66 370ZM524 0H600L421 230Z"/>
+  <path fill="#165b9d" opacity=".5" d="M0 274Q120 260 227 335T600 248V400H0"/>
+  <use href="#weed" transform="translate(110 430) scale(1.45)" fill="#0e8e91"/>
+  <use href="#weed" transform="translate(497 432) scale(-1.4 1.2)" fill="#0d859b"/>
+  <path d="M0 350Q124 303 264 357T600 324V400H0Z" fill="#ffda91"/>
+  <path d="M0 365Q109 324 252 373T600 342" stroke="#fff3bc" stroke-width="9" fill="none"/>
+  <use href="#weed" transform="translate(32 405)" fill="#37d29a"/>
+  <use href="#weed" transform="translate(555 429)" fill="#35d9a1"/>
+  <use href="#air" x="111" y="131"/><use href="#air" x="416" y="78"/><use href="#air" x="493" y="211"/>
+  <use href="#glint" x="181" y="70"/><use href="#glint" x="429" y="234"/><use href="#glint" x="71" y="220"/>
+  <g transform="rotate(-8 300 164)">
+    <rect x="178" y="44" width="245" height="245" rx="45" fill="#237e92" opacity=".48"/>
+    <rect x="178" y="34" width="245" height="245" rx="45" fill="#ffad51"/>
+    <rect x="178" y="29" width="245" height="239" rx="45" fill="#ffe592" stroke="#fff4c3" stroke-width="6"/>
+    <use href="#fish" x="179" y="42" width="240" height="210"/>
   </g>
+  <use href="#octopus" x="94" y="204" width="138" height="138"/>
+  <use href="#whale" x="290" y="221" width="232" height="131"/>
+  <use href="#shell" x="192" y="286" width="88" height="88"/>
 </svg>

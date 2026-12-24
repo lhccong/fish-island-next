@@ -1,9 +1,9 @@
 import { applyMove, escaped, legalMoves, type Board, type Move } from './rules';
 
 export const levels = [
-  { id: 'easy', name: '初试身手', start: [8, 14, 3, 2, 1, 0, 10, 16, 18, 11] },
-  { id: 'medium', name: '突围奇兵', start: [6, 14, 1, 9, 0, 8, 2, 16, 19, 3] },
-  { id: 'classic', name: '横刀立马', start: [1, 9, 0, 3, 8, 11, 13, 14, 16, 19] },
+  { id: 'easy', name: '浅水湾', start: [8, 14, 3, 2, 1, 0, 10, 16, 18, 11] },
+  { id: 'medium', name: '珊瑚礁', start: [6, 14, 1, 9, 0, 8, 2, 16, 19, 3] },
+  { id: 'classic', name: '深海迷宫', start: [1, 9, 0, 3, 8, 11, 13, 14, 16, 19] },
 ] as const;
 export type Level = (typeof levels)[number]['id'];
 export type Round = { board: Board; moves: readonly Move[]; best: number | null };

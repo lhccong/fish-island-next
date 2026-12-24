@@ -1,22 +1,24 @@
 :root {
-  --color-huarong-tray: #422b24;
-  --color-huarong-rim: #865535;
-  --color-huarong-lord: #ab3127;
-  --color-huarong-general: #23605e;
-  --color-huarong-guard: #244954;
-  --color-huarong-soldier: #f4d5a0;
-  --color-huarong-ink: #562e16;
-  --color-huarong-script: #fff5db;
-  --color-huarong-guide: #ffda68;
+  --color-huarong-tray: #10618b;
+  --color-huarong-rim: #48b8d2;
+  --color-huarong-fish: #ffe290;
+  --color-huarong-reef: #90ebdd;
+  --color-huarong-whale: #9edfff;
+  --color-huarong-shell: #fff0d8;
+  --color-huarong-ink: #104568;
+  --color-huarong-foam: #f0ffff;
+  --color-huarong-guide: #fff183;
+  --color-huarong-edge: #104564;
 }
 :root[data-color-mode='dark'] {
-  --color-huarong-tray: #221a19;
-  --color-huarong-rim: #71503a;
-  --color-huarong-lord: #902d24;
-  --color-huarong-general: #1f514e;
-  --color-huarong-guard: #193840;
-  --color-huarong-soldier: #d7b381;
-  --color-huarong-ink: #361b0d;
-  --color-huarong-script: #ffedcb;
-  --color-huarong-guide: #ffdf83;
+  --color-huarong-tray: #0d314b;
+  --color-huarong-rim: #287797;
+  --color-huarong-fish: #edb757;
+  --color-huarong-reef: #54b9bb;
+  --color-huarong-whale: #6fb6da;
+  --color-huarong-shell: #edcdbb;
+  --color-huarong-ink: #082c43;
+  --color-huarong-foam: #c4f6ff;
+  --color-huarong-guide: #ffdf70;
+  --color-huarong-edge: #081e33;
 }

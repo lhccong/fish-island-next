@@ -17,11 +17,11 @@ export function HuarongPage() {
         sidebar: <DiscoveryNavigation />,
         header: (
           <div className={styles.header}>
-            <h1>华容道</h1>
+            <h1>摸鱼华容道</h1>
           </div>
         ),
         content: opened ? (
-          <p className={styles.windowNotice}>华容道已在独立窗口中打开</p>
+          <p className={styles.windowNotice}>摸鱼华容道已在独立窗口中打开</p>
         ) : (
           <HuarongGame />
         ),

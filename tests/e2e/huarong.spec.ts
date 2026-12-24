@@ -4,8 +4,8 @@ import { swipe } from './merge-2048-motion';
 
 const key = 'fish-island:huarong:v1';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const game = (page: Page) => page.getByRole('region', { name: '华容道', exact: true });
-const board = (page: Page) => page.getByRole('group', { name: '华容道棋盘' });
+const game = (page: Page) => page.getByRole('region', { name: '摸鱼华容道', exact: true });
+const board = (page: Page) => page.getByRole('group', { name: '摸鱼华容道棋盘' });
 
 async function fit(page: Page) {
   await expect(board(page)).toBeVisible();
@@ -29,7 +29,7 @@ async function fit(page: Page) {
 
 async function checkScroll(page: Page, mobile: boolean, activate: (el: Locator) => Promise<void>) {
   const size = page.viewportSize()!;
-  const region = page.getByRole('region', { name: '华容道内容' });
+  const region = page.getByRole('region', { name: '摸鱼华容道内容' });
   await page.setViewportSize({ ...size, height: 390 });
   await expect
     .poll(() => region.evaluate((el) => el.scrollHeight - el.clientHeight))
@@ -56,9 +56,9 @@ async function checkScroll(page: Page, mobile: boolean, activate: (el: Locator) 
   await expect(last).toBeInViewport();
   const offset = await region.evaluate((el) => el.scrollTop);
   await activate(button(page, '收起游戏窗口'));
-  await activate(button(page, '继续华容道'));
+  await activate(button(page, '继续摸鱼华容道'));
   await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBe(offset);
-  const first = page.getByRole('radio', { name: '初试身手' });
+  const first = page.getByRole('radio', { name: '浅水湾' });
   await first.focus();
   await expect(first).toBeInViewport();
   expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -68,11 +68,11 @@ async function checkScroll(page: Page, mobile: boolean, activate: (el: Locator) 
 test.use({ serviceWorkers: 'block' });
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
-    test(skin.id + ' ' + mode + ' 华容道整页与独立小窗', async ({ page }, info) => {
+    test(skin.id + ' ' + mode + ' 摸鱼华容道整页与独立小窗', async ({ page }, info) => {
       test.setTimeout(90000);
       const mobile = info.project.name.startsWith('mobile');
       const activate = (el: Locator) => (mobile ? el.tap() : el.click());
-      const launch = button(page, '独立窗口打开华容道');
+      const launch = button(page, '独立窗口打开摸鱼华容道');
       const btn = (name: string) => button(page, name);
       const level = (name: string) => page.getByRole('radio', { name });
       const piece = (name: string) =>
@@ -118,7 +118,7 @@ for (const skin of builtinSkins)
       await page.goto('/discover/games');
       await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
-      await expect(btn('打开华容道').locator('[aria-hidden]').first()).toHaveCSS(
+      await expect(btn('打开摸鱼华容道').locator('[aria-hidden]').first()).toHaveCSS(
         'background-image',
         /huarong.svg/,
       );
@@ -127,7 +127,7 @@ for (const skin of builtinSkins)
       await fit(page);
       await activate(btn('重试'));
       await expect(game(page).getByRole('alert')).toHaveCount(0);
-      await expect(level('横刀立马')).toBeChecked();
+      await expect(level('深海迷宫')).toBeChecked();
       await steps(0);
       await expect(btn('撤销')).toBeDisabled();
       if (!mobile) {
@@ -136,9 +136,9 @@ for (const skin of builtinSkins)
         await activate(btn('还原游戏窗口'));
       }
       await checkScroll(page, mobile, activate);
-      const pawn = piece('兵丙');
-      await pawn.scrollIntoViewIfNeeded();
-      const box = (await pawn.boundingBox())!;
+      const shell = piece('贝壳丙');
+      await shell.scrollIntoViewIfNeeded();
+      const box = (await shell.boundingBox())!;
       const x = box.x + box.width / 2,
         y = box.y + box.height / 2;
       if (mobile) await swipe(page, x, y, 55, 0);
@@ -154,28 +154,28 @@ for (const skin of builtinSkins)
       await activate(btn('重试'));
       await expect(game(page).getByRole('alert')).toHaveCount(0);
       await activate(btn('收起游戏窗口'));
-      await activate(btn('继续华容道'));
+      await activate(btn('继续摸鱼华容道'));
       await steps(1);
       await activate(btn('关闭游戏窗口'));
       if (!mobile) await expect(launch).toBeFocused();
-      await activate(btn('打开华容道'));
+      await activate(btn('打开摸鱼华容道'));
       try {
         await expect(
-          page.locator('[data-loading-indicator]').filter({ hasText: '正在打开华容道' }),
+          page.locator('[data-loading-indicator]').filter({ hasText: '正在打开摸鱼华容道' }),
         ).toBeVisible();
       } finally {
         gate.resolve();
       }
       await steps(1);
       await fit(page);
-      await activate(pawn);
-      await expect(pawn).toHaveAttribute('aria-pressed', 'true');
-      await activate(btn('兵丙向右移动'));
+      await activate(shell);
+      await expect(shell).toHaveAttribute('aria-pressed', 'true');
+      await activate(btn('贝壳丙向右移动'));
       await steps(2);
-      await pawn.press('ArrowLeft');
+      await shell.press('ArrowLeft');
       await steps(3);
-      await expect(pawn).toBeFocused();
-      await expect(pawn).toHaveCSS('outline-width', '3px');
+      await expect(shell).toBeFocused();
+      await expect(shell).toHaveCSS('outline-width', '3px');
       await activate(btn('撤销'));
       await steps(2);
       await activate(btn('重开'));
@@ -189,36 +189,36 @@ for (const skin of builtinSkins)
       await expect(game(page).locator('[data-loading-indicator]')).toBeVisible();
       await activate(btn('走这步'));
       await steps(1);
-      await activate(level('突围奇兵'));
+      await activate(level('珊瑚礁'));
       await steps(0);
-      await activate(level('横刀立马'));
+      await activate(level('深海迷宫'));
       await steps(1);
-      await activate(level('初试身手'));
+      await activate(level('浅水湾'));
       await activate(launch);
-      await activate(piece('兵乙'));
+      await activate(piece('贝壳乙'));
       await steps(1);
       await page.keyboard.press('Escape');
-      await activate(btn('继续华容道'));
+      await activate(btn('继续摸鱼华容道'));
       await activate(btn('关闭游戏窗口'));
       await steps(1);
       await page.reload();
       await steps(1);
-      await expect(level('初试身手')).toBeChecked();
+      await expect(level('浅水湾')).toBeChecked();
       const path = [
-        ['兵丙', 'Right'],
-        ['兵乙', 'Right'],
-        ['曹操', 'Down'],
-        ['兵甲', 'Left'],
-        ['兵甲', 'Left'],
-        ['兵丁', 'Left'],
-        ['兵丁', 'Left'],
-        ['关羽', 'Up'],
-        ['兵乙', 'Up'],
-        ['兵乙', 'Right'],
-        ['曹操', 'Right'],
+        ['贝壳丙', 'Right'],
+        ['贝壳乙', 'Right'],
+        ['小鱼', 'Down'],
+        ['贝壳甲', 'Left'],
+        ['贝壳甲', 'Left'],
+        ['贝壳丁', 'Left'],
+        ['贝壳丁', 'Left'],
+        ['蓝鲸', 'Up'],
+        ['贝壳乙', 'Up'],
+        ['贝壳乙', 'Right'],
+        ['小鱼', 'Right'],
       ] as const;
       for (const [name, direction] of path) await piece(name).press('Arrow' + direction);
-      await expect(game(page).getByText(/成功突围/)).toBeVisible();
+      await expect(game(page).getByText(/游回大海/)).toBeVisible();
       await expect(btn('提示')).toBeDisabled();
       await expect(game(page).getByText('最佳 12 步')).toBeVisible();
       await fit(page);
@@ -228,7 +228,7 @@ for (const skin of builtinSkins)
       await steps(0);
       await expect(game(page).getByText('最佳 12 步')).toBeVisible();
       if (!mobile && skin.id === 'moyu-island' && mode === 'light') {
-        await activate(piece('兵乙'));
+        await activate(piece('贝壳乙'));
         await activate(btn('切换主题'));
         const picker = page.getByRole('dialog', { name: '主题模式' });
         await picker.getByRole('button', { name: 'WPS 表格' }).click();
@@ -238,7 +238,7 @@ for (const skin of builtinSkins)
         await fit(page);
       }
       await activate(page.getByRole('link', { name: '返回游戏' }));
-      await activate(page.getByRole('button', { name: /华容道.*再玩一次/ }));
-      await expect(level('初试身手')).toBeChecked();
+      await activate(page.getByRole('button', { name: /摸鱼华容道.*再玩一次/ }));
+      await expect(level('浅水湾')).toBeChecked();
     });
   }

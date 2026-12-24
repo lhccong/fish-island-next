@@ -10,7 +10,7 @@ function solution(board: Board) {
 }
 
 describe('华容道', () => {
-  it('横刀立马只有四个小兵各有一种走法，不能越界、穿越或跳格', () => {
+  it('深海迷宫开局只有四枚贝壳各有一种走法，不能越界、穿越或跳格', () => {
     const round = startRound('classic');
     expect(legalMoves(round.board)).toEqual([
       { piece: 6, direction: 4 },

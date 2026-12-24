@@ -32,25 +32,25 @@ export function Huarong({ session }: { session: HuarongSession }) {
     session.move(step);
   }
   const message = done
-    ? '曹操成功突围！共用 ' + moves.length + ' 步。'
+    ? '小鱼游回大海啦！共用 ' + moves.length + ' 步。'
     : tip
-      ? (tip.piece >= 6 ? '选中的兵' : pieces[tip.piece]!.name) +
+      ? (tip.piece >= 6 ? '选中的贝壳' : pieces[tip.piece]!.name) +
         '向' +
         directionNames[tip.direction] +
         '移动一格'
       : hint?.status === 'failed'
         ? '未找到出路，请撤销后再试。'
         : selected === null
-          ? '将曹操移到底部中央的出口'
+          ? '把小鱼移到下方的出海口'
           : legalMoves(board).some((m) => m.piece === selected)
             ? '点箭头选择移动方向'
-            : '这枚棋子被挡住了，换一枚试试。';
+            : '这里游不动，换一块试试。';
 
   return (
-    <section aria-label="华容道" className={styles.game}>
+    <section aria-label="摸鱼华容道" className={styles.game}>
       <div className={styles.layout}>
         <header className={styles.header}>
-          <h2>华容道</h2>
+          <h2>摸鱼华容道</h2>
           <div className={styles.stats}>
             <strong>{moves.length} 步</strong>
             <span>
@@ -77,7 +77,7 @@ export function Huarong({ session }: { session: HuarongSession }) {
         </div>
         <div className={styles.feedback} role="status" data-highlight={done || !!tip}>
           {hint?.status === 'pending' ? (
-            <LoadingIndicator compact>正在寻找出路…</LoadingIndicator>
+            <LoadingIndicator compact>正在寻找水道…</LoadingIndicator>
           ) : (
             message
           )}
@@ -131,7 +131,7 @@ export function Huarong({ session }: { session: HuarongSession }) {
           </Button>
         </div>
         <p className={styles.help}>
-          拖动或点选棋子，每次移动一格。<span>用 Tab 选中棋子，按方向键移动。</span>
+          拖动或点选滑块，每次移动一格。<span>用 Tab 选中滑块，按方向键移动。</span>
         </p>
         {error && (
           <div role="alert" className={styles.warning}>

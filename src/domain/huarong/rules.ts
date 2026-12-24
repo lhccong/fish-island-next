@@ -1,8 +1,8 @@
 export const pieces = [
-  { name: '曹操', width: 2, height: 2 },
-  { name: '关羽', width: 2, height: 1 },
-  ...['张飞', '赵云', '马超', '黄忠'].map((name) => ({ name, width: 1, height: 2 })),
-  ...['甲', '乙', '丙', '丁'].map((id) => ({ name: '兵' + id, width: 1, height: 1 })),
+  { name: '小鱼', width: 2, height: 2 },
+  { name: '蓝鲸', width: 2, height: 1 },
+  ...['章鱼', '水母', '海龟', '螃蟹'].map((name) => ({ name, width: 1, height: 2 })),
+  ...['甲', '乙', '丙', '丁'].map((id) => ({ name: '贝壳' + id, width: 1, height: 1 })),
 ];
 
 export type Board = readonly number[];

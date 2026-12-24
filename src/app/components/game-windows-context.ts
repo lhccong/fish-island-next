@@ -39,7 +39,7 @@ export type GameId =
   | '2048';
 export const gameTitles: Record<GameId, string> = {
   town: '摸鱼小镇',
-  huarong: '华容道',
+  huarong: '摸鱼华容道',
   fishSweep: '扫鱼',
   solitaire: '摸鱼纸牌',
   fortune: '每日摸鱼运势',
