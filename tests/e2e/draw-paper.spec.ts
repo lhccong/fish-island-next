@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { drawFixture, assertDrawLayout } from './draw-fixture';
+import { drawFixture, assertDrawLayout, expectSavedImage } from './draw-fixture';
 import { closeUndercoverFixture } from './undercover-fixture';
 
 test.afterEach(async ({ page }) => {
@@ -23,7 +23,7 @@ test('宽屏画纸铺满、笔尖定位、缩放保留与减少动态效果', as
   await expect(size).toHaveValue('20');
   await canvas.scrollIntoViewIfNeeded();
   const box = (await canvas.boundingBox())!;
-  expect(box.width).toBeGreaterThan(720);
+  expect(box.width).toBeGreaterThan(1000);
   await expect(page.getByRole('button', { name: '保存', exact: true })).toBeInViewport({
     ratio: 1,
   });
@@ -41,32 +41,48 @@ test('宽屏画纸铺满、笔尖定位、缩放保留与减少动态效果', as
     await page.getByRole('button', { name, exact: true }).click();
     await canvas.scrollIntoViewIfNeeded();
     const bounds = (await canvas.boundingBox())!;
-    const x = bounds.x + bounds.width * (0.1 + index * 0.2);
+    const fraction = 0.01 + index * 0.245;
+    const x = bounds.x + bounds.width * fraction;
     const y = bounds.y + bounds.height * 0.5;
     await page.mouse.click(x, y);
     expect(
       await canvas.evaluate(
-        (e: HTMLCanvasElement, i) =>
+        (e: HTMLCanvasElement, ratio) =>
           e
             .getContext('2d')!
-            .getImageData(90 + i * 180 - 50, 250, 100, 100)
+            .getImageData(Math.floor(e.width * ratio) - 6, Math.floor(e.height / 2) - 6, 12, 12)
             .data.some((c, j) => j % 4 === 3 && c > 0),
-        index,
+        fraction,
       ),
     ).toBe(true);
   }
   const dots = await snapshot();
   expect(dots !== blank).toBe(true);
+  const ratio = await canvas.evaluate((e: HTMLCanvasElement) => e.width / e.height);
+  expect(ratio).toBeCloseTo(box.width / box.height, 2);
+  await page.screenshot({ path: info.outputPath('edges.png') });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await assertDrawLayout(page, 1366);
   await page.setViewportSize({ width: 375, height: 800 });
   await assertDrawLayout(page, 375);
   expect((await snapshot()) === dots).toBe(true);
-  await page.setViewportSize({ width: 1879, height: 919 });
+  await canvas.click({ position: { x: 7, y: 7 } });
+  expect((await snapshot()) === dots).toBe(false);
+  await page.getByRole('button', { name: '撤销' }).click();
+  expect((await snapshot()) === dots).toBe(true);
+  await page.setViewportSize({ width: 1810, height: 909 });
+  await assertDrawLayout(page, 1810);
   await page.getByRole('button', { name: '保存', exact: true }).click();
   await expect(page.getByText('画作已保存', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '下一轮', exact: true }).click();
   await expect(page.getByText('画家正在创作，保存后就能看到画作')).toBeVisible();
   await page.getByRole('heading', { name: '合成画家的画室' }).scrollIntoViewIfNeeded();
-  await assertDrawLayout(page, 1879);
+  await assertDrawLayout(page, 1810);
+  fixture.state.room.drawData = dots;
+  fixture.refresh();
+  await expectSavedImage(page, dots);
   await page.screenshot({ path: info.outputPath('wide.png') });
-  expect((await canvas.boundingBox())!.width).toBeGreaterThan(box.width);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectSavedImage(page, dots);
+  await assertDrawLayout(page, 390);
 });

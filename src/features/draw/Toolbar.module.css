@@ -1,6 +1,6 @@
 .tools {
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) 194px minmax(116px, 0.4fr);
+  grid-template-columns: minmax(300px, 1fr) 214px minmax(116px, 0.4fr);
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-2) var(--space-3);
@@ -98,7 +98,7 @@
 @container draw-board (max-width:795px) {
   .tools {
     grid-column: 1/-1;
-    grid-template-columns: minmax(174px, 1fr) minmax(100px, 1fr);
+    grid-template-columns: minmax(176px, 1fr) minmax(100px, 1fr);
     gap: var(--space-2);
     padding-inline: var(--space-2);
   }
@@ -116,7 +116,7 @@
     gap: 0;
   }
   .tools {
-    grid-template-columns: minmax(166px, 1fr) minmax(0, 1fr);
+    grid-template-columns: 176px minmax(0, 1fr);
   }
 }
 @container draw-board (max-width:300px) {

@@ -1,3 +1,4 @@
+import { checkPalette } from './draw-color';
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import {
@@ -81,7 +82,12 @@ for (const skin of builtinSkins)
           const snapshot = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
           await expect(save).toBeDisabled();
           await checkBrushes(page, width < 760);
-          await selectValue(page, '画笔颜色', '海蓝');
+          const paints = page.getByRole('group', { name: '画笔颜色' });
+          await expect(paints.getByRole('combobox')).toHaveCount(0);
+          const blue = paints.getByRole('button', { name: '海蓝' });
+          if (width < 760) await blue.tap();
+          else await blue.press('Space');
+          await expect(blue).toHaveAttribute('aria-pressed', 'true');
           fixture.state.saveFail = true;
           await drawStroke(page, width < 760);
           await expect(save).toBeEnabled();
@@ -123,32 +129,7 @@ for (const skin of builtinSkins)
           expect(fixture.state.messagesSent).toEqual(['画家发出合成消息']);
           await expect(chatDraft).toHaveValue('');
           await chatDraft.fill('保留的合成草稿');
-          await selectValue(page, '画笔颜色', '亮青');
-          const colorTrigger = page.getByRole('button', { name: '自定义颜色', exact: true });
-          await colorTrigger.click();
-          if (width > 760) {
-            await page.keyboard.press('Escape');
-            await expect(colorTrigger).toBeFocused();
-            await colorTrigger.click();
-          }
-          const color = page.getByRole('textbox', { name: '十六进制颜色' });
-          await page.getByRole('button', { name: '桃红', exact: true }).click();
-          await expect(color).toHaveValue('#e91e63');
-          await color.fill('oops');
-          const applyColor = page.getByRole('button', { name: '应用颜色' });
-          await applyColor.click();
-          await expect(color).toHaveAttribute('aria-invalid', 'true');
-          await color.fill('#4f8ac9');
-          await applyColor.click();
-          await expect(color).toBeHidden();
-          const paint = page.getByRole('combobox', { name: '画笔颜色' });
-          await expect(paint).toHaveText('#4F8AC9');
-          expect(
-            await paint
-              .locator('span')
-              .first()
-              .evaluate((e) => e.scrollWidth <= e.clientWidth),
-          ).toBe(true);
+          await checkPalette(page, width, info, skin.id === 'moyu-island');
           await drawStroke(page, width < 760);
           const bitmap = await snapshot();
           expect(bitmap).not.toBe(firstStroke);

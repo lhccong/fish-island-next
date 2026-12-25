@@ -6,7 +6,8 @@ import { Button } from '@/shared/ui/Button';
 import { defaultDrawPaint } from './DrawPaintPicker';
 import { DrawToolbar } from './DrawToolbar';
 
-import { diameter, type Brush } from './brushes';
+import type { Brush } from './brushes';
+import { loadPaper } from './paper';
 import { useDrawing } from './useDrawing';
 import { PaperPlaceholder } from './PaperPlaceholder';
 import styles from './Draw.module.css';
@@ -64,7 +65,7 @@ export function DrawCanvas({
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     if (!image) {
-      context.clearRect(0, 0, 900, 600);
+      context.clearRect(0, 0, context.canvas.width, context.canvas.height);
       return;
     }
 
@@ -72,8 +73,7 @@ export function DrawCanvas({
     const bitmap = new Image();
     bitmap.onload = () => {
       if (!cancelled && !(editable && revision.current)) {
-        context.clearRect(0, 0, 900, 600);
-        context.drawImage(bitmap, 0, 0, 900, 600);
+        loadPaper(context, bitmap);
         setDecoded({ source: image, failed: false });
       }
     };
@@ -168,7 +168,6 @@ export function DrawCanvas({
               aria-hidden="true"
               className={styles.tip}
               style={{
-                width: `${diameter(brush, size) / 9}%`,
                 color: brush === 'eraser' || brush === 'rainbow' ? 'var(--color-draw-ink)' : paint,
               }}
             />

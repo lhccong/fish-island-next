@@ -237,6 +237,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 3/2;
+  object-fit: contain;
 }
 .paperOverlay {
   position: absolute;
@@ -266,62 +267,99 @@
     0 0 0 3px color-mix(in srgb, var(--color-draw-ink) 35%, transparent);
   min-width: 4px;
 }
-.colorControls,
-.paintInput {
+.colorControls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1);
+  grid-template-columns: repeat(5, minmax(0, 1fr)) 44px;
   align-items: center;
 }
-.colorControls button[role='combobox'] {
-  padding-inline: var(--space-2);
-  gap: var(--space-1);
-}
-.colorControls .palette,
+.colorControls button,
 .paintGrid button {
-  width: 44px;
+  min-width: 0;
   min-height: 44px;
   padding: 0;
   border-color: transparent;
+  background: transparent;
+  touch-action: manipulation;
+}
+.paintSwatch {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+}
+button[aria-pressed='true'] > .paintSwatch {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-accent-text);
+}
+.wheel {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+  display: grid;
+  place-items: center;
+}
+.wheel .paintSwatch {
+  border: 2px solid var(--color-surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .colorControls button > span,
+  .paintGrid button > span {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .colorControls button:hover > span,
+  .paintGrid button:hover > span {
+    transform: translateY(-2px);
+  }
+}
+.customPaint {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  max-height: calc(var(--radix-popover-content-available-height) - 48px);
+  font-size: 0.8125rem;
+}
+.colorFields {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0 var(--space-2) var(--space-4);
 }
 .paintGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
-  row-gap: var(--space-1);
-}
-.paintGrid button[aria-pressed='true'] {
-  border-color: var(--color-accent-text);
-  background: var(--color-accent-soft);
 }
 .paintGrid .paintSwatch {
   width: 26px;
   height: 26px;
 }
 .paintInput {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-.paintSwatch {
-  display: block;
-  width: 16px;
-  height: 16px;
-  flex: none;
-  margin-inline-end: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-}
-.customPaint {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) 0 var(--space-3) var(--space-3);
-  font-size: 0.8125rem;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
-.customPaint > button {
-  justify-self: end;
+.paintInput input {
+  text-transform: uppercase;
 }
 .customPaint p {
   margin: 0;
+  grid-column: 1/-1;
   color: var(--color-danger);
-  overflow-wrap: anywhere;
+}
+@container draw-board (max-width: 795px) {
+  .colorControls {
+    grid-template-columns: repeat(4, 44px);
+  }
+  .colorControls button:nth-child(3),
+  .colorControls button:nth-child(4) {
+    display: none;
+  }
 }
 .canvasFeedback {
   display: grid;
@@ -695,27 +733,22 @@
   }
   .paperSpace {
     grid-row: 3;
-    display: grid;
-    place-items: center;
-    container-type: size;
+    min-height: 0;
     margin: 0;
-    background: var(--color-draw-paper);
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
   }
   .painting[data-editable='true'] .paperSpace {
     margin-block: var(--space-1) var(--space-2);
     border-radius: 0;
-    background-image: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--color-draw-cobalt) 18%, transparent) 1px,
-      transparent 1.2px
-    );
-    background-size: 16px 16px;
   }
   .paper {
-    width: min(100cqw, 150cqh);
-    border-radius: 0;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .paper canvas {
+    height: 100%;
+    aspect-ratio: auto;
   }
   .side {
     grid-template-rows: auto minmax(0, 1fr);

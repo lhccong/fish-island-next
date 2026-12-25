@@ -181,8 +181,10 @@ export async function expectSavedImage(page: Page, source: string) {
     reference.height = image.naturalHeight;
     const ctx = reference.getContext('2d')!;
     ctx.drawImage(image, 0, 0);
-    const expected = ctx.getImageData(0, 0, 900, 600).data;
-    const pixels = canvas.getContext('2d')!.getImageData(0, 0, 900, 600).data;
+    const { width, height } = canvas;
+    if (width !== reference.width || height !== reference.height) return false;
+    const expected = ctx.getImageData(0, 0, width, height).data;
+    const pixels = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
     return expected.some((v) => v > 0) && pixels.every((value, index) => value === expected[index]);
   }, source);
   expect(matches).toBe(true);
@@ -267,15 +269,17 @@ export async function assertDrawLayout(page: Page, width: number) {
       expect(await frame.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
       const space = await board.locator('canvas[aria-label]').evaluate((e) => {
         const box = e.parentElement!.parentElement!.getBoundingClientRect();
-        return Math.min(box.width, box.height * 1.5);
+        return { width: box.width, height: box.height };
       });
-      expect(Math.abs(layout.canvas.width - space)).toBeLessThan(1);
+      expect(Math.abs(layout.canvas.width - space.width)).toBeLessThan(1);
+      expect(Math.abs(layout.canvas.height - space.height)).toBeLessThan(1);
+      expect(layout.canvas.width).toBeGreaterThanOrEqual(layout.board.width - 3);
       expect(layout.board.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
       expect(layout.activity.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
     } else {
       expect(layout.canvas.width).toBeGreaterThanOrEqual(layout.board.width - 30);
+      expect(layout.canvas.width / layout.canvas.height).toBeCloseTo(1.5, 2);
     }
-    expect(layout.canvas.width / layout.canvas.height).toBeCloseTo(1.5, 2);
     if (layout.tools) {
       expect(layout.tools.bottom).toBeLessThanOrEqual(layout.canvas.top);
       expect(layout.round.bottom).toBeLessThanOrEqual(layout.tools.top + 1);

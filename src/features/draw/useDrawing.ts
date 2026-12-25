@@ -1,11 +1,13 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { startStroke, type Brush, type Point } from './brushes';
+import { diameter, startStroke, type Brush, type Point } from './brushes';
+import { fitPaper, paperSize } from './paper';
 
 type Input = PointerEvent<HTMLCanvasElement>;
-function coordinates(e: globalThis.PointerEvent, rect: DOMRect): Point {
+function coordinates(e: globalThis.PointerEvent, rect: DOMRect, canvas: HTMLCanvasElement): Point {
+  const { width, height } = canvas;
   return {
-    x: Math.max(0, Math.min(900, ((e.clientX - rect.left) * 900) / rect.width)),
-    y: Math.max(0, Math.min(600, ((e.clientY - rect.top) * 600) / rect.height)),
+    x: Math.max(0, Math.min(width, ((e.clientX - rect.left) * width) / rect.width)),
+    y: Math.max(0, Math.min(height, ((e.clientY - rect.top) * height) / rect.height)),
     time: e.timeStamp,
     pressure: e.pointerType === 'pen' ? e.pressure : undefined,
   };
@@ -21,19 +23,27 @@ export function useDrawing(
   const canvas = useRef<HTMLCanvasElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
   const active = useRef<{ id: number; draw: (point: Point) => void } | null>(null);
-  const history = useRef<ImageData[]>([]);
+  const history = useRef<HTMLCanvasElement[]>([]);
   const [canUndo, setCanUndo] = useState(false);
 
   function remember(context: CanvasRenderingContext2D) {
-    history.current = [...history.current.slice(-9), context.getImageData(0, 0, 900, 600)];
+    // 直接备份画纸，避免半透明笔触经 ImageData 往返产生取整误差。
+    const previous = document.createElement('canvas');
+    previous.width = context.canvas.width;
+    previous.height = context.canvas.height;
+    previous.getContext('2d')!.drawImage(context.canvas, 0, 0);
+    history.current = [...history.current.slice(-9), previous];
     setCanUndo(true);
     onEdit();
+    return previous;
   }
   function undo() {
     if (active.current) return;
     const previous = history.current.pop();
-    if (!previous) return;
-    canvas.current?.getContext('2d')?.putImageData(previous, 0, 0);
+    if (!previous || !canvas.current) return;
+    canvas.current.width = previous.width;
+    canvas.current.height = previous.height;
+    canvas.current.getContext('2d')?.drawImage(previous, 0, 0);
     setCanUndo(history.current.length > 0);
     onEdit();
   }
@@ -41,11 +51,12 @@ export function useDrawing(
     const context = canvas.current?.getContext('2d');
     if (!context || active.current) return;
     remember(context);
-    context.clearRect(0, 0, 900, 600);
+    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
   }
 
   function positionTip(e: Input, rect: DOMRect) {
     if (!tip.current) return;
+    tip.current.style.width = `${(diameter(brush, size) * 100) / paperSize(rect).width}%`;
     tip.current.style.transform = `translate(${e.clientX - rect.left}px,${e.clientY - rect.top}px) translate(-50%, -50%)`;
     tip.current.hidden = false;
   }
@@ -55,7 +66,8 @@ export function useDrawing(
     if (!context) return;
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.setPointerCapture(e.pointerId);
-    remember(context);
+    const previous = remember(context);
+    fitPaper(context, rect, previous);
     positionTip(e, rect);
     if (tip.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tip.current.animate(
@@ -71,7 +83,13 @@ export function useDrawing(
     }
     active.current = {
       id: e.pointerId,
-      draw: startStroke(context, brush, paint, size, coordinates(e.nativeEvent, rect)),
+      draw: startStroke(
+        context,
+        brush,
+        paint,
+        size,
+        coordinates(e.nativeEvent, rect, e.currentTarget),
+      ),
     };
   }
   function move(e: Input) {
@@ -81,7 +99,7 @@ export function useDrawing(
     if (!active.current) return;
     const samples = e.nativeEvent.getCoalescedEvents?.();
     for (const sample of samples?.length ? samples : [e.nativeEvent]) {
-      active.current.draw(coordinates(sample, rect));
+      active.current.draw(coordinates(sample, rect, e.currentTarget));
     }
   }
   function hideTip() {
