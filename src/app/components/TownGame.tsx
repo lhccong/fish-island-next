@@ -65,7 +65,7 @@ export function TownGame() {
       () => void authController.restore(true),
     );
     return {
-      load: client.load,
+      ...client,
       async submit(version, command) {
         const town = await client.submit(version, command);
         if (command.type === 'sellFish') {

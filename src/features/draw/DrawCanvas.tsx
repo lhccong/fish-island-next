@@ -1,16 +1,21 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { CheckCheck, Save } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { DrawPort } from '@/domain/draw';
 import { Button } from '@/shared/ui/Button';
 import { defaultDrawPaint } from './DrawPaintPicker';
 import { DrawToolbar } from './DrawToolbar';
 
+import { diameter, type Brush } from './brushes';
+import { useDrawing } from './useDrawing';
+import { PaperPlaceholder } from './PaperPlaceholder';
 import styles from './Draw.module.css';
 export function DrawCanvas({
   service,
   roomId,
   image,
   editable,
+  placeholder,
   onSaved,
   onPending,
 }: {
@@ -18,21 +23,33 @@ export function DrawCanvas({
   roomId: string;
   image: string;
   editable: boolean;
+  placeholder: string;
   onSaved: () => void;
   onPending: (pending: boolean) => void;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [paint, setPaint] = useState(defaultDrawPaint);
-  const [eraser, setEraser] = useState(false);
+  const [brush, setBrush] = useState<Brush>('round');
+  const [ink, setInk] = useState<Brush>('round');
+  const [decoded, setDecoded] = useState({ source: '', failed: false });
+  const [retry, setRetry] = useState(0);
   const [size, setSize] = useState(5);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
-  const point = useRef<{ x: number; y: number } | null>(null);
-  const history = useRef<ImageData[]>([]);
   const revision = useRef(0);
   const saving = useRef(false);
-  const lastSaved = useRef('');
+  const [edited, setEdited] = useState(false);
+  const readImage = Boolean(image) && !(editable && edited);
+  const loading = readImage && decoded.source !== image;
+  const failed = readImage && decoded.source === image && decoded.failed;
+  const writable = editable && !loading && !failed;
+  const { canvas, tip, active, canUndo, undo, clear, handlers } = useDrawing(
+    writable,
+    brush,
+    paint,
+    size,
+    markEdited,
+  );
   const abort = useRef(new AbortController());
   useEffect(() => {
     const controller = new AbortController();
@@ -43,33 +60,41 @@ export function DrawCanvas({
     };
   }, [onPending]);
   useEffect(() => {
-    if (editable && revision.current) return;
+    if (editable && edited) return;
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     if (!image) {
       context.clearRect(0, 0, 900, 600);
       return;
     }
-    if (image === lastSaved.current) return;
+
     let cancelled = false;
     const bitmap = new Image();
     bitmap.onload = () => {
       if (!cancelled && !(editable && revision.current)) {
         context.clearRect(0, 0, 900, 600);
         context.drawImage(bitmap, 0, 0, 900, 600);
+        setDecoded({ source: image, failed: false });
       }
     };
     bitmap.onerror = () => {
-      if (!cancelled) setError('画作读取失败，请刷新房间');
+      if (!cancelled) setDecoded({ source: image, failed: true });
     };
     bitmap.src = image;
     return () => {
       cancelled = true;
     };
-  }, [image, editable]);
+  }, [image, editable, edited, retry, canvas]);
   async function save() {
     const { signal } = abort.current;
-    if (!editable || !dirty || point.current || !canvas.current || saving.current || signal.aborted)
+    if (
+      !editable ||
+      !dirty ||
+      active.current ||
+      !canvas.current ||
+      saving.current ||
+      signal.aborted
+    )
       return;
 
     const savedRevision = revision.current;
@@ -80,7 +105,7 @@ export function DrawCanvas({
     try {
       await service.save(roomId, snapshot, signal);
       if (signal.aborted) return;
-      lastSaved.current = snapshot;
+
       if (revision.current === savedRevision) {
         setDirty(false);
         setSaveStatus('saved');
@@ -99,89 +124,78 @@ export function DrawCanvas({
   }
   function markEdited() {
     revision.current++;
+    setEdited(true);
     setDirty(true);
     setSaveStatus((status) => (status === 'saved' ? 'idle' : status));
     onPending(true);
   }
-  function coordinates(e: PointerEvent<HTMLCanvasElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    return {
-      x: Math.max(0, Math.min(900, ((e.clientX - r.left) * 900) / r.width)),
-      y: Math.max(0, Math.min(600, ((e.clientY - r.top) * 600) / r.height)),
-    };
-  }
-  function stroke(next: { x: number; y: number }) {
-    const context = canvas.current?.getContext('2d');
-    if (!context || !point.current) return;
-    context.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
-    context.strokeStyle = paint;
-    context.lineWidth = eraser ? size * 4 : size;
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
-    context.beginPath();
-    context.moveTo(point.current.x, point.current.y);
-    context.lineTo(next.x + 0.01, next.y + 0.01);
-    context.stroke();
-    context.globalCompositeOperation = 'source-over';
-    point.current = next;
-  }
-  function start(e: PointerEvent<HTMLCanvasElement>) {
-    if (!editable || !e.isPrimary || e.button !== 0) return;
-    const context = canvas.current?.getContext('2d');
-    if (!context) return;
-    history.current = [...history.current.slice(-9), context.getImageData(0, 0, 900, 600)];
-    e.currentTarget.setPointerCapture(e.pointerId);
-    point.current = coordinates(e);
-    markEdited();
-    stroke(point.current);
-  }
-  function finish() {
-    point.current = null;
-  }
   return (
     <>
-      {editable && (
+      {writable && (
         <DrawToolbar
           paint={paint}
-          eraser={eraser}
+          brush={brush}
           size={size}
-          onPaint={setPaint}
-          onEraser={setEraser}
+          canUndo={canUndo}
+          onPaint={(value) => {
+            setPaint(value);
+            if (brush === 'eraser' || brush === 'rainbow') setBrush(ink);
+          }}
+          onBrush={(value) => {
+            setBrush(value);
+            if (value !== 'eraser' && value !== 'rainbow') setInk(value);
+          }}
           onSize={setSize}
-          onUndo={() => {
-            const previous = history.current.pop();
-            if (previous) {
-              canvas.current?.getContext('2d')?.putImageData(previous, 0, 0);
-              markEdited();
-            }
-          }}
-          onClear={() => {
-            const c = canvas.current?.getContext('2d');
-            if (c) {
-              history.current = [...history.current.slice(-9), c.getImageData(0, 0, 900, 600)];
-              c.clearRect(0, 0, 900, 600);
-              markEdited();
-            }
-          }}
+          onUndo={undo}
+          onClear={clear}
         />
       )}
-      <div className={styles.paper}>
-        <canvas
-          ref={canvas}
-          width={900}
-          height={600}
-          aria-label={editable ? '绘画画布，使用触屏或鼠标绘制' : '当前画作'}
-          className={editable ? styles.editable : ''}
-          onPointerDown={start}
-          onPointerMove={(e) => {
-            if (editable && point.current) stroke(coordinates(e));
-          }}
-          onPointerUp={finish}
-          onPointerCancel={finish}
-          onLostPointerCapture={finish}
-        />
+      <div className={styles.paperSpace}>
+        <div className={styles.paper}>
+          <canvas
+            ref={canvas}
+            width={900}
+            height={600}
+            aria-label={editable ? '绘画画布，使用触屏或鼠标绘制' : '当前画作'}
+            data-revealed={!editable && readImage && !loading && !failed}
+            className={writable ? styles.editable : ''}
+            {...handlers}
+          />
+          {writable && (
+            <span
+              ref={tip}
+              hidden
+              aria-hidden="true"
+              className={styles.tip}
+              style={{
+                width: `${diameter(brush, size) / 9}%`,
+                color: brush === 'eraser' || brush === 'rainbow' ? 'var(--color-draw-ink)' : paint,
+              }}
+            />
+          )}
+          {loading ? (
+            <div className={styles.paperOverlay}>
+              <LoadingIndicator>正在读取画作…</LoadingIndicator>
+            </div>
+          ) : failed ? (
+            <div className={styles.paperOverlay} role="alert">
+              画作读取失败
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setDecoded({ source: '', failed: false });
+                  setRetry((n) => n + 1);
+                }}
+              >
+                重试
+              </Button>
+            </div>
+          ) : !editable && !image ? (
+            <PaperPlaceholder label={placeholder} />
+          ) : null}
+        </div>
       </div>
-      {editable && (
+      {writable && (
         <div className={styles.canvasFeedback}>
           <div className={styles.canvasStatus}>
             {saveStatus === 'saving' ? (
@@ -189,12 +203,18 @@ export function DrawCanvas({
             ) : error ? (
               <span role="alert">{error}</span>
             ) : (
-              <span role="status">
-                {dirty ? '有未保存的修改' : saveStatus === 'saved' ? '画作已保存' : ''}
+              <span role="status" key={saveStatus}>
+                {saveStatus === 'saved' && <CheckCheck size={16} aria-hidden="true" />}
+                {dirty
+                  ? '有未保存的修改'
+                  : saveStatus === 'saved'
+                    ? '画作已保存'
+                    : '保存后其他玩家可见'}
               </span>
             )}
           </div>
           <Button disabled={!dirty || saveStatus === 'saving'} onClick={() => void save()}>
+            <Save size={15} aria-hidden="true" />
             保存
           </Button>
         </div>

@@ -140,7 +140,17 @@ export type Command =
   | { type: 'move'; plot: number; to: Point | number; facing?: Facing }
   | { type: 'upgrade'; plot: number; branch: 'solo' | 'cluster' }
   | { type: 'remove'; plot: number };
+export type TownFriend = { id: string; name: string; avatar: string; townName: string };
+export type VisitedTown = Pick<Town, 'scenery' | 'roads' | 'fences'> & {
+  townName: string;
+  sites: (OrientedPoint & { kind: Kind })[];
+};
+export interface TownVisits {
+  friends(page: number, signal: AbortSignal): Promise<{ items: TownFriend[]; hasMore: boolean }>;
+  visit(id: string, signal: AbortSignal): Promise<VisitedTown>;
+}
 export interface TownService {
+  visits?: TownVisits;
   load(signal?: AbortSignal): Promise<Town>;
   submit(version: number, command: Command): Promise<Town>;
 }

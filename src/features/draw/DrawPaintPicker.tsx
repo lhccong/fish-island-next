@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { Palette } from 'lucide-react';
+import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { Button } from '@/shared/ui/Button';
 import { Popover } from '@/shared/ui/Popover';
 import { Select } from '@/shared/ui/Select';
@@ -46,8 +48,21 @@ export function DrawPaintPicker({
 
   return (
     <div className={styles.colorControls}>
-      <span className={styles.paintSwatch} style={{ backgroundColor: paint }} aria-hidden="true" />
-      <Select label="画笔颜色" value={paint} onValueChange={onPaint} options={options} />
+      <Select
+        label="画笔颜色"
+        value={paint}
+        onValueChange={onPaint}
+        options={options.map((option) => ({
+          ...option,
+          icon: (
+            <span
+              aria-hidden="true"
+              className={styles.paintSwatch}
+              style={{ backgroundColor: option.value }}
+            />
+          ),
+        }))}
+      />
       <Popover
         label="自定义颜色"
         open={open}
@@ -58,43 +73,76 @@ export function DrawPaintPicker({
           }
           setOpen(next);
         }}
-        trigger={<Button variant="secondary">自定义颜色</Button>}
+        side="bottom"
+        trigger={
+          <Button
+            className={styles.palette}
+            variant="secondary"
+            aria-label="自定义颜色"
+            title="自定义颜色"
+          >
+            <Palette size={19} aria-hidden="true" />
+          </Button>
+        }
       >
-        <form
-          className={styles.customPaint}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!preview) {
-              setInvalid(true);
-              return;
-            }
-            onPaint(preview);
-            setOpen(false);
-          }}
-        >
-          <label htmlFor={inputId}>十六进制颜色</label>
-          <div className={styles.paintInput}>
-            <span
-              className={styles.paintSwatch}
-              style={{ backgroundColor: preview ?? paint }}
-              aria-hidden="true"
-            />
-            <input
-              id={inputId}
-              value={draft}
-              spellCheck={false}
-              autoComplete="off"
-              autoCapitalize="off"
-              aria-invalid={invalid}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setInvalid(false);
-              }}
-            />
-          </div>
-          {invalid && <p role="alert">请输入 6 位十六进制颜色，例如 #4F8AC9。</p>}
-          <Button type="submit">应用颜色</Button>
-        </form>
+        <ScrollArea label="调色板" gutter="reserved">
+          <form
+            className={styles.customPaint}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!preview) {
+                setInvalid(true);
+                return;
+              }
+              onPaint(preview);
+              setOpen(false);
+            }}
+          >
+            <div role="group" aria-label="常用颜色" className={styles.paintGrid}>
+              {paints.map(({ value, label }) => (
+                <Button
+                  key={value}
+                  variant="secondary"
+                  aria-label={label}
+                  title={label}
+                  aria-pressed={draft === value}
+                  onClick={() => {
+                    setDraft(value);
+                    setInvalid(false);
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={styles.paintSwatch}
+                    style={{ backgroundColor: value }}
+                  />
+                </Button>
+              ))}
+            </div>
+            <label htmlFor={inputId}>十六进制颜色</label>
+            <div className={styles.paintInput}>
+              <span
+                className={styles.paintSwatch}
+                style={{ backgroundColor: preview ?? paint }}
+                aria-hidden="true"
+              />
+              <input
+                id={inputId}
+                value={draft}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="off"
+                aria-invalid={invalid}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setInvalid(false);
+                }}
+              />
+            </div>
+            {invalid && <p role="alert">请输入 6 位十六进制颜色，例如 #4F8AC9。</p>}
+            <Button type="submit">应用颜色</Button>
+          </form>
+        </ScrollArea>
       </Popover>
     </div>
   );

@@ -65,7 +65,7 @@ export function TownGameView({ service, ...entry }: TownEntry & { service: TownS
           </Button>
         </div>
       ) : town ? (
-        <TownScene {...entry} town={town} submit={submit} busy={busy} />
+        <TownScene visits={service.visits} {...entry} town={town} submit={submit} busy={busy} />
       ) : (
         <LoadingIndicator>正在打开小镇…</LoadingIndicator>
       )}

@@ -191,6 +191,7 @@ export function GameWindowsProvider({
                         <Suspense fallback={<LoadingIndicator>正在打开游戏…</LoadingIndicator>}>
                           <GameWindowContent
                             game={id}
+                            active={active === id && location.pathname !== '/user/login'}
                             onEscape={() => {
                               if (id === active) hide();
                             }}

@@ -82,3 +82,57 @@ it('损坏响应、版本冲突和网络错误不降级到浏览器存档', asyn
   for (let i = 0; i < 3; i++) await expect(game.submit(0, { type: 'collect' })).rejects.toThrow();
   expect(api).toHaveBeenCalledTimes(5);
 });
+
+it('好友只读查询沿用当前会话，保留大编号，拒绝异常布局和账号切换', async () => {
+  const id = '9007199254740993';
+  const friend = { id, name: '岛民', townName: '海风小镇' };
+  const layout = {
+    schemaVersion: 1,
+    buildings: [{ kind: 'farm', x: 720, y: 480 }],
+    roads: [],
+    scenery: [],
+    fences: [],
+  };
+  const reply = (data: unknown) => Response.json({ code: 0, data });
+  const api = vi
+    .fn()
+    .mockResolvedValueOnce(result(town))
+    .mockResolvedValueOnce(
+      reply({ items: [{ ...friend, avatar: 'javascript:void(0)' }], hasMore: false }),
+    )
+    .mockResolvedValueOnce(reply({ townName: friend.townName, layout }))
+    .mockResolvedValueOnce(
+      reply({ townName: friend.townName, layout: { ...layout, buildings: [null] } }),
+    )
+    .mockResolvedValueOnce(
+      reply({ townName: friend.townName, layout: { ...layout, schemaVersion: 2 } }),
+    )
+    .mockResolvedValueOnce(reply({ items: [{ ...friend, id: Number(id) }], hasMore: false }))
+    .mockResolvedValueOnce(reply({ items: [], hasMore: false }));
+  vi.stubGlobal('fetch', api);
+  let token = header;
+  const game = createTownClient('', () => token, vi.fn());
+  const { friends, visit } = game.visits!;
+  const controller = new AbortController();
+  const { signal } = controller;
+  await game.load();
+  expect(await friends(2, signal)).toEqual({ items: [{ ...friend, avatar: '' }], hasMore: false });
+  expect(api.mock.calls[1]?.[0]).toBe('/api/game/town/friends?page=2');
+  expect((await visit(id, signal)).sites).toEqual([{ ...layout.buildings[0], facing: 0 }]);
+  expect(api.mock.calls[2]?.[0]).toBe('/api/game/town/visit?friendId=' + id);
+  expect(api.mock.calls[2]?.[1]).toMatchObject({
+    method: 'GET',
+    body: null,
+    cache: 'no-store',
+    headers: { [header.name]: header.value },
+  });
+  await expect(visit(id, signal)).rejects.toThrow();
+  await expect(visit(id, signal)).rejects.toThrow();
+  await expect(friends(1, signal)).rejects.toThrow();
+  const pending = friends(1, signal);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  token = { ...token, value: 'other' };
+  await expect(visit(id, new AbortController().signal)).rejects.toThrow();
+  expect(api).toHaveBeenCalledTimes(7);
+});

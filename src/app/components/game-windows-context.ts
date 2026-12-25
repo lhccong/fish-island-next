@@ -5,6 +5,8 @@ import {
   Diamond,
   Fish,
   House,
+  Bubbles,
+  Sparkles,
   PanelsTopLeft,
   FishSymbol,
   Grid3X3,
@@ -17,11 +19,15 @@ import {
   Sprout,
   Ticket,
   UsersRound,
+  Worm,
 } from 'lucide-react';
 
 export type GameId =
   | 'town'
+  | 'bubbles'
+  | 'matchThree'
   | 'huarong'
+  | 'snake'
   | 'fishSweep'
   | 'solitaire'
   | 'fortune'
@@ -39,7 +45,10 @@ export type GameId =
   | '2048';
 export const gameTitles: Record<GameId, string> = {
   town: '摸鱼小镇',
+  bubbles: '海底泡泡龙',
+  matchThree: '海岛消消乐',
   huarong: '摸鱼华容道',
+  snake: '贪吃蛇',
   fishSweep: '扫鱼',
   solitaire: '摸鱼纸牌',
   fortune: '每日摸鱼运势',
@@ -58,7 +67,10 @@ export const gameTitles: Record<GameId, string> = {
 };
 export const gameIcons = {
   town: House,
+  bubbles: Bubbles,
+  matchThree: Sparkles,
   huarong: PanelsTopLeft,
+  snake: Worm,
   fishSweep: FishSymbol,
   solitaire: Diamond,
   fortune: Fish,

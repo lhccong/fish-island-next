@@ -1,3 +1,4 @@
+import { createVisits } from './visits';
 import type { SessionToken } from '@/domain/auth';
 import {
   changeTown,
@@ -240,15 +241,13 @@ export function createTownClient(
     onExpired();
     throw new Error('登录状态已变化');
   }
-  async function request(
-    action: { version: number; command: Parameters<TownService['submit']>[1] } | null,
-    signal?: AbortSignal,
-  ) {
+  type Action = { version: number; command: Parameters<TownService['submit']>[1] };
+  async function request(path: string, signal?: AbortSignal, action?: Action) {
     const token = credential();
-    if (!token || (action && (loadedWith?.name !== token.name || loadedWith.value !== token.value)))
+    if (!token || (path && (loadedWith?.name !== token.name || loadedWith.value !== token.value)))
       return expired();
     const timeout = AbortSignal.timeout(15000);
-    const response = await fetch(url + (action ? '/command' : ''), {
+    const response = await fetch(url + path, {
       method: action ? 'POST' : 'GET',
       cache: 'no-store',
       credentials: 'include',
@@ -262,16 +261,20 @@ export function createTownClient(
     signal?.throwIfAborted();
     if (response.status === 401) return expired();
     if (!response.ok) throw new Error('小镇服务暂不可用');
-    const result = (await response.json()) as {
-      code: number;
-      data?: { serverTime: number; town: Town };
-    };
+    const result = (await response.json()) as { code?: unknown; data?: unknown };
     signal?.throwIfAborted();
     if (result.code === 40100) return expired();
-    const data = result.data;
+    if (result.code !== 0) throw new Error('小镇存档未同步');
+    return { token, data: result.data };
+  }
+  async function snapshot(action?: Action, signal?: AbortSignal) {
+    const response = await request(action ? '/command' : '', signal, action);
+    const data = response.data as {
+      serverTime: number;
+      town: Town;
+    };
     const received = Date.now();
     if (
-      result.code !== 0 ||
       !data ||
       !Number.isSafeInteger(data.serverTime) ||
       !valid(data.town) ||
@@ -280,7 +283,7 @@ export function createTownClient(
       (action && data.town.version !== action.version + 1)
     )
       throw new Error('小镇存档未同步');
-    loadedWith = token;
+    loadedWith = response.token;
     // Anchor the projected yield to the response clock. Never send client time or a balance.
     return {
       ...data.town,
@@ -289,7 +292,8 @@ export function createTownClient(
     };
   }
   return {
-    load: (signal) => request(null, signal),
-    submit: (version, command) => request({ version, command }),
+    load: (signal) => snapshot(undefined, signal),
+    submit: (version, command) => snapshot({ version, command }),
+    visits: createVisits(request),
   };
 }

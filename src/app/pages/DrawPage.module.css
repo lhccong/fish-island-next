@@ -1,0 +1,13 @@
+.frame {
+  container: draw-page / size;
+}
+.room {
+  display: flex;
+  flex-direction: column;
+  min-height: 100cqh;
+}
+@container draw-page (min-width: 850px) {
+  .room {
+    height: 100cqh;
+  }
+}

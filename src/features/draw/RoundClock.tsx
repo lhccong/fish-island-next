@@ -7,10 +7,11 @@ export function RoundClock({ endTime }: { endTime: number }) {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+  const seconds = Math.max(0, Math.ceil((endTime - now) / 1000));
   return (
-    <span className={styles.clock} aria-label="回合剩余时间">
-      <Timer size={16} aria-hidden="true" />
-      {endTime ? `${Math.max(0, Math.ceil((endTime - now) / 1000))} 秒` : '等待开始'}
+    <span className={styles.clock} data-urgent={seconds <= 10} aria-label="回合剩余时间">
+      <Timer size={18} aria-hidden="true" />
+      <span key={seconds}>{seconds} 秒</span>
     </span>
   );
 }

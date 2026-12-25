@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Coins, Pencil, TrendingUp } from 'lucide-react';
 import { Ledger } from './Ledger';
+import { TownFriends } from './TownFriends';
 import { TownNews } from './TownNews';
 import {
   capacity,
@@ -11,17 +12,20 @@ import {
   specialty,
   type Command,
   type Town,
+  type TownVisits,
 } from '@/domain/town';
 import { Button } from '@/shared/ui/Button';
 import styles from './Town.module.css';
 
 export function Treasury({
   town,
+  visits,
   guest,
   day,
   submit,
   busy,
 }: {
+  visits: TownVisits | undefined;
   town: Town;
   guest: boolean;
   day: number;
@@ -81,7 +85,12 @@ export function Treasury({
           </Button>
         </form>
       )}
-      {draft === null && <TownNews town={town} day={day} busy={busy} submit={submit} />}
+      {draft === null && (
+        <div className={styles.row}>
+          <TownNews town={town} day={day} busy={busy} submit={submit} />
+          {visits && <TownFriends visits={visits} />}
+        </div>
+      )}
       <div className={styles.balance}>
         <div>
           <b aria-label="小镇金币">

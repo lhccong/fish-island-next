@@ -147,7 +147,7 @@ export async function drawFixture(page: Page) {
   };
 }
 export async function drawStroke(page: Page, touch: boolean) {
-  const canvas = page.locator('canvas');
+  const canvas = page.locator('canvas[aria-label]');
   await canvas.scrollIntoViewIfNeeded();
   const box = (await canvas.boundingBox())!;
   const x = box.x + box.width / 3;
@@ -168,6 +168,57 @@ export async function drawStroke(page: Page, touch: boolean) {
     await page.mouse.up();
   }
 }
+export async function expectSavedImage(page: Page, source: string) {
+  const paper = page.locator('canvas[aria-label="当前画作"]');
+  await expect(paper).toHaveAttribute('data-revealed', 'true');
+  // 比较解码后的像素，避免将浏览器重新编码 PNG 时的字节差异误判为画面变化。
+  const matches = await paper.evaluate(async (canvas: HTMLCanvasElement, png) => {
+    const image = new Image();
+    image.src = png;
+    await image.decode();
+    const reference = document.createElement('canvas');
+    reference.width = image.naturalWidth;
+    reference.height = image.naturalHeight;
+    const ctx = reference.getContext('2d')!;
+    ctx.drawImage(image, 0, 0);
+    const expected = ctx.getImageData(0, 0, 900, 600).data;
+    const pixels = canvas.getContext('2d')!.getImageData(0, 0, 900, 600).data;
+    return expected.some((v) => v > 0) && pixels.every((value, index) => value === expected[index]);
+  }, source);
+  expect(matches).toBe(true);
+}
+
+export async function checkBrushes(page: Page, touch: boolean) {
+  const paper = page.locator('canvas[aria-label]');
+  const snapshot = () => paper.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await snapshot();
+  const results = new Set<string>();
+  const undo = page.getByRole('button', { name: '撤销', exact: true });
+  await expect(undo).toBeDisabled();
+  for (const name of ['圆笔', '毛笔', '马克笔', '喷枪', '彩虹笔']) {
+    const brush = page.getByRole('button', { name, exact: true });
+    if (touch) await brush.tap();
+    else {
+      await brush.hover();
+      await brush.focus();
+      await expect(brush).toBeFocused();
+      await brush.press('Space');
+    }
+    await expect(brush).toHaveAttribute('aria-pressed', 'true');
+    if (touch) await paper.tap();
+    else await drawStroke(page, false);
+    const after = await snapshot();
+    expect(after !== before).toBe(true);
+    results.add(after);
+    if (touch) await undo.tap();
+    else await undo.click();
+    await expect(undo).toBeDisabled();
+    expect((await snapshot()) === before).toBe(true);
+  }
+  expect(results.size).toBe(5);
+  await page.getByRole('button', { name: '圆笔', exact: true }).click();
+}
+
 export async function assertDrawLayout(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const overflow = await page
@@ -196,7 +247,7 @@ export async function assertDrawLayout(page: Page, width: number) {
       return {
         game: game.getBoundingClientRect().toJSON() as DOMRect,
         board: element.getBoundingClientRect().toJSON() as DOMRect,
-        canvas: bounds(element, 'canvas')!,
+        canvas: bounds(element, 'canvas[aria-label]')!,
         tools: bounds(element, '[aria-label="画布工具"]'),
         round: bounds(element, '[aria-label="本轮信息与操作"]')!,
         players: bounds(game, '[aria-label="玩家与分数"]')!,
@@ -206,14 +257,28 @@ export async function assertDrawLayout(page: Page, width: number) {
     });
     expect(layout.round.bottom).toBeLessThanOrEqual(layout.canvas.top);
     expect(layout.guesses.bottom).toBeLessThanOrEqual(layout.activity.bottom);
+    const frame = page.getByRole('region', { name: '主内容滚动区', exact: true });
+    const inRoom = new URL(page.url()).pathname.startsWith('/game/draw/');
+    if (inRoom) await expect(frame.locator('..')).toHaveAttribute('data-scrollbar-hidden', 'true');
+    if (inRoom && layout.game.width > 800) {
+      await expect(
+        frame.locator('..').locator(':scope > [data-orientation="vertical"]'),
+      ).toBeHidden();
+      expect(await frame.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+      const space = await board.locator('canvas[aria-label]').evaluate((e) => {
+        const box = e.parentElement!.parentElement!.getBoundingClientRect();
+        return Math.min(box.width, box.height * 1.5);
+      });
+      expect(Math.abs(layout.canvas.width - space)).toBeLessThan(1);
+      expect(layout.board.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
+      expect(layout.activity.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
+    } else {
+      expect(layout.canvas.width).toBeGreaterThanOrEqual(layout.board.width - 30);
+    }
+    expect(layout.canvas.width / layout.canvas.height).toBeCloseTo(1.5, 2);
     if (layout.tools) {
       expect(layout.tools.bottom).toBeLessThanOrEqual(layout.canvas.top);
-      if (layout.board.width >= 620) {
-        expect(layout.tools.right).toBeLessThanOrEqual(layout.round.left + 1);
-        expect(Math.abs(layout.tools.top - layout.round.top)).toBeLessThanOrEqual(1);
-      } else {
-        expect(layout.round.bottom).toBeLessThanOrEqual(layout.tools.top + 1);
-      }
+      expect(layout.round.bottom).toBeLessThanOrEqual(layout.tools.top + 1);
     }
     if (layout.game.width > 800) {
       expect(layout.players.left).toBeGreaterThanOrEqual(layout.board.right);

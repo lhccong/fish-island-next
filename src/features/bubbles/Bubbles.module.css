@@ -1,0 +1,227 @@
+.game {
+  container: bubbles / inline-size;
+  width: 100%;
+  max-width: 790px;
+  margin-inline: auto;
+  padding: clamp(6px, 1.5vw, 20px);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 266px;
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+  grid-template-areas: 'stage heading' 'stage score' 'stage pressure' 'stage controls' 'stage warning' 'stage help';
+  align-items: start;
+  gap: 14px 32px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+}
+.stage {
+  grid-area: stage;
+  position: relative;
+  align-self: center;
+}
+.board {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: var(--color-bubble-light);
+  background: linear-gradient(
+    var(--color-bubble-shallows),
+    var(--color-bubble-ocean) 54%,
+    var(--color-bubble-deep)
+  );
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.board[aria-disabled='true'] {
+  cursor: default;
+}
+.pop {
+  animation: pop 0.24s ease-out both;
+}
+.drop {
+  animation: drop 0.44s ease-in both;
+}
+@keyframes pop {
+  35% {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+}
+@keyframes drop {
+  20% {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(225px);
+    opacity: 0;
+  }
+}
+.board:focus-visible {
+  outline: 3px var(--focus-outline-style, solid) var(--color-accent-text);
+  outline-offset: 2px;
+}
+.board svg {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  fill: currentColor;
+}
+.heading,
+.score,
+.score span,
+.pressure,
+.meter,
+.controls,
+.next,
+.warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.heading,
+.score,
+.pressure {
+  justify-content: space-between;
+}
+.heading {
+  grid-area: heading;
+  align-self: end;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+.heading span,
+.score svg {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.score {
+  grid-area: score;
+}
+.score strong {
+  font-size: 2rem;
+}
+.score span {
+  gap: 5px;
+}
+.pressure {
+  grid-area: pressure;
+  border-block: 1px solid var(--color-border);
+  padding-block: 14px;
+}
+.meter {
+  gap: 4px;
+}
+.meter i {
+  width: 14px;
+  height: 7px;
+  border-radius: var(--radius-control);
+  background: var(--color-border);
+}
+.meter [data-filled='true'] {
+  background: var(--color-accent-text);
+}
+.controls {
+  grid-area: controls;
+  justify-content: flex-end;
+}
+.next {
+  margin-inline-end: auto;
+  font-size: 0.8125rem;
+  gap: 4px;
+}
+.next i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset -1px -3px 2px color-mix(in srgb, var(--color-bubble-reef) 27%, transparent);
+}
+.help {
+  grid-area: help;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.help p {
+  margin: 0 0 8px;
+}
+.warning {
+  grid-area: warning;
+  color: var(--color-danger);
+  justify-content: space-between;
+}
+.outcome {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  border-radius: var(--radius-panel);
+  color: var(--color-bubble-light);
+  background: color-mix(in srgb, var(--color-bubble-reef) 83%, transparent);
+}
+.outcome strong {
+  font-size: 1.5rem;
+}
+@container bubbles (max-width:650px) {
+  .layout {
+    max-width: 415px;
+    margin-inline: auto;
+    padding: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: 'heading' 'score' 'stage' 'pressure' 'controls' 'warning' 'help';
+    gap: 8px;
+  }
+  .heading h2 {
+    font-size: 1.125rem;
+  }
+  .score strong {
+    font-size: 1.25rem;
+  }
+  .pressure {
+    padding: 0;
+    border: 0;
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .game {
+    padding-block: 8px;
+  }
+  .layout {
+    padding-block: 12px;
+  }
+  .stage {
+    width: min(100%, max(310px, 54vh));
+    justify-self: center;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .help p + p {
+    display: none;
+  }
+  .game {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

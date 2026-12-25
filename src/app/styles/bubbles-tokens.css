@@ -1,0 +1,21 @@
+:root {
+  --color-bubble-shallows: #23acc8;
+  --color-bubble-ocean: #1269a2;
+  --color-bubble-deep: #10396e;
+  --color-bubble-reef: #0c2f58;
+  --color-bubble-light: #f5ffff;
+  --color-bubble-line: #ffce83;
+  --color-bubble-rose: #ff496b;
+  --color-bubble-blue: #368aff;
+  --color-bubble-gold: #ffbd20;
+  --color-bubble-mint: #0cde97;
+  --color-bubble-violet: #be68ff;
+}
+:root[data-color-mode='dark'] {
+  --color-bubble-shallows: #126a8a;
+  --color-bubble-ocean: #124478;
+  --color-bubble-deep: #0b2249;
+  --color-bubble-reef: #061a36;
+  --color-bubble-light: #e6fffe;
+  --color-bubble-line: #ffc384;
+}

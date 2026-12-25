@@ -6,6 +6,7 @@ import type {
   DrawPort,
   DrawRealtimePort,
 } from '@/domain/draw';
+import { MessageCircle, History } from 'lucide-react';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { RoomComposer } from './RoomComposer';
 import styles from './Draw.module.css';
@@ -55,8 +56,11 @@ export function RoomActivity({
     follow.current = false;
   }, [messages]);
   return (
-    <section className={styles.panel} aria-label="聊天与猜词记录">
-      <h3>聊天室</h3>
+    <section className={`${styles.panel} ${styles.activity}`} aria-label="聊天与猜词记录">
+      <h3>
+        <MessageCircle size={17} aria-hidden="true" />
+        聊天室
+      </h3>
       <div className={`${styles.records} ${styles.chatRecords}`}>
         <ScrollArea label="聊天室消息" gutter="reserved" viewportRef={viewport}>
           <div className={styles.recordContent}>
@@ -88,13 +92,16 @@ export function RoomActivity({
         }}
       />
       <div className={styles.guessRecords}>
-        <h3>猜词记录</h3>
+        <h3>
+          <History size={17} aria-hidden="true" />
+          猜词记录
+        </h3>
         <div className={styles.records}>
           <ScrollArea label="猜词记录" gutter="reserved">
             <div className={styles.recordContent}>
               {guesses.length ? (
                 guesses.map((guess) => (
-                  <p key={guess.id}>
+                  <p key={guess.id} data-correct={guess.correct}>
                     <span>{guess.name}</span> {guess.correct ? '猜对了！' : guess.word}
                   </p>
                 ))

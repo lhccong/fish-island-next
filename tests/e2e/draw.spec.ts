@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { drawFixture, drawStroke, assertDrawLayout } from './draw-fixture';
+import {
+  drawFixture,
+  drawStroke,
+  assertDrawLayout,
+  checkBrushes,
+  expectSavedImage,
+} from './draw-fixture';
 import {
   selectValue,
   changeAppearance,
@@ -71,9 +77,10 @@ for (const skin of builtinSkins)
             .toBeLessThan(seconds);
           const save = page.getByRole('button', { name: '保存', exact: true });
           const nextRound = page.getByRole('button', { name: '下一轮', exact: true });
-          const canvas = page.locator('canvas');
+          const canvas = page.locator('canvas[aria-label]');
           const snapshot = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
           await expect(save).toBeDisabled();
+          await checkBrushes(page, width < 760);
           await selectValue(page, '画笔颜色', '海蓝');
           fixture.state.saveFail = true;
           await drawStroke(page, width < 760);
@@ -125,6 +132,8 @@ for (const skin of builtinSkins)
             await colorTrigger.click();
           }
           const color = page.getByRole('textbox', { name: '十六进制颜色' });
+          await page.getByRole('button', { name: '桃红', exact: true }).click();
+          await expect(color).toHaveValue('#e91e63');
           await color.fill('oops');
           const applyColor = page.getByRole('button', { name: '应用颜色' });
           await applyColor.click();
@@ -201,7 +210,7 @@ for (const skin of builtinSkins)
             ).toBeVisible();
             await expect(save).toBeDisabled();
             await expect(nextRound).toBeDisabled();
-            await page.getByRole('button', { name: '画笔', exact: true }).click();
+            await page.getByRole('button', { name: '圆笔', exact: true }).click();
             await drawStroke(page, width < 760);
           } finally {
             releaseSave();
@@ -219,21 +228,25 @@ for (const skin of builtinSkins)
           expect(fixture.state.saveRequests).toBe(4);
           expect(fixture.state.maxSaves).toBe(1);
           await assertDrawLayout(page, width);
-          if (skin.id === 'wechat')
-            await page.screenshot({
-              path: info.outputPath(`draw-${mode}-${width}.png`),
-              fullPage: true,
-            });
           await nextRound.click();
           await expect(page.getByText('提示：水果', { exact: true })).toBeVisible();
-          await expect(page.getByRole('button', { name: '画笔', exact: true })).toHaveCount(0);
+          await expect(page.getByRole('button', { name: '圆笔', exact: true })).toHaveCount(0);
           await expect(save).toHaveCount(0);
           await expect(chatDraft).toHaveValue('保留的合成草稿');
+          await expect(page.getByText('画家正在创作，保存后就能看到画作')).toBeVisible();
+          if (skin.id === 'moyu-island')
+            await canvas
+              .locator('..')
+              .screenshot({ path: info.outputPath('waiting.png'), animations: 'disabled' });
+          fixture.state.room.drawData = 'data:image/png;base64,AAAA';
+          fixture.refresh();
+          await expect(page.getByRole('alert')).toContainText('画作读取失败');
           fixture.state.room.drawData = updated;
           fixture.refresh();
           const draft = page.getByRole('textbox', { name: '猜一猜画的是什么' });
           const guess = page.getByRole('button', { name: '猜词', exact: true });
           await expect(draft).toBeVisible();
+          await expectSavedImage(page, updated);
           fixture.state.actionFail = true;
           await draft.fill('香蕉');
           await guess.click();

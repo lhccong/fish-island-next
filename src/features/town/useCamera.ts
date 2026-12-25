@@ -46,7 +46,7 @@ function local(node: HTMLElement, p: { clientX: number; clientY: number }) {
 }
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-export function useCamera() {
+export function useCamera(focus: Point = center) {
   const root = useRef<HTMLDivElement>(null);
   const [viewport, resize] = useState<Size>({ width: 0, height: 0 });
   const [normal, setNormal] = useState<View | null>(null);
@@ -56,7 +56,8 @@ export function useCamera() {
   const state = overview ? preview : normal;
   const set = overview ? setPreview : setNormal;
   const { base, min, max } = scales(size);
-  const view = camera(state ?? { ...center, scale: base }, size);
+  const initial = useMemo(() => ({ ...focus, scale: base }), [focus, base]);
+  const view = camera(state ?? initial, size);
   const fingers = useRef(new Map<number, Point>());
   const dragged = useRef(false);
   useEffect(() => {
@@ -74,18 +75,11 @@ export function useCamera() {
       if (e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       const pos = local(node, e);
-      set((old) =>
-        change(
-          camera(old ?? { ...center, scale: base }, size),
-          size,
-          e.deltaY < 0 ? 1.17 : 1 / 1.17,
-          pos,
-        ),
-      );
+      set((old) => change(camera(old ?? initial, size), size, e.deltaY < 0 ? 1.17 : 1 / 1.17, pos));
     }
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
-  }, [size, base, set]);
+  }, [size, initial, set]);
   function down(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
     const active = fingers.current;
@@ -105,7 +99,7 @@ export function useCamera() {
     const from = other ? midpoint(old, other) : old;
     const to = other ? midpoint(next, other) : next;
     const ratio = other ? distance(other, next) / Math.max(1, distance(other, old)) : 1;
-    set((prev) => change(camera(prev ?? { ...center, scale: base }, size), size, ratio, from, to));
+    set((prev) => change(camera(prev ?? initial, size), size, ratio, from, to));
   }
   function end(e: PointerEvent) {
     fingers.current.delete(e.pointerId);
@@ -165,6 +159,9 @@ export function useCamera() {
     reveal,
     min,
     max,
+    pan(dx: number, dy: number) {
+      set(change(view, size, 1, origin, { x: -dx, y: -dy }));
+    },
     zoom: (ratio: number) => set(ratio ? change(view, size, ratio, origin) : null),
     events: {
       onPointerDown: down,

@@ -109,7 +109,7 @@ export function removeFence(fences: readonly Fence[], p: Point) {
   }
   return fences.filter((f) => f !== closest);
 }
-type Board = Pick<Town, 'scenery' | 'sites' | 'fences' | 'roads'>;
+type Board = Pick<Town, 'scenery' | 'fences' | 'roads'> & { sites: Lots };
 function known(item: Decor) {
   return !!item && typeof item.kind === 'string' && Object.hasOwn(landscapes, item.kind);
 }

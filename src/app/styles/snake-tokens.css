@@ -1,0 +1,22 @@
+:root {
+  --color-snake-grass: #e1f2c6;
+  --color-snake-patch: #d4ebb6;
+  --color-snake-rim: #93bd75;
+  --color-snake-body: #078568;
+  --color-snake-shadow: #075845;
+  --color-snake-spots: #91e392;
+  --color-snake-apple: #f5444e;
+  --color-snake-peel: #ab2735;
+  --color-snake-eye: #fffdf2;
+  --color-snake-ink: #0b3730;
+}
+:root[data-color-mode='dark'] {
+  --color-snake-grass: #193532;
+  --color-snake-patch: #203f3a;
+  --color-snake-rim: #437366;
+  --color-snake-body: #5ddbb0;
+  --color-snake-shadow: #24987a;
+  --color-snake-spots: #bcf799;
+  --color-snake-apple: #ff666a;
+  --color-snake-peel: #f9a28b;
+}

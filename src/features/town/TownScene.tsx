@@ -8,6 +8,7 @@ import {
   freeIndex,
   type Point,
   type Town,
+  type TownVisits,
   turn,
   type Facing,
   type Command,
@@ -31,11 +32,12 @@ import styles from './Town.module.css';
 
 export type TownEntry = { guest: boolean; fishingRequest: string | null };
 interface SceneProps extends TownEntry {
+  visits: TownVisits | undefined;
   town: Town;
   submit: (cmd: Command) => Promise<boolean>;
   busy: boolean;
 }
-export function TownScene({ town, guest, submit, busy, fishingRequest }: SceneProps) {
+export function TownScene({ town, visits, guest, submit, busy, fishingRequest }: SceneProps) {
   const day = useTownDay(town.clockOffset);
   const [selected, select] = useState(-1);
   const [at, place] = useState<Point | null>(null);
@@ -133,7 +135,7 @@ export function TownScene({ town, guest, submit, busy, fishingRequest }: ScenePr
   const ghost = moving ? (town.sites[selected]?.kind ?? null) : plan;
   return (
     <div className={styles.layout}>
-      <Treasury day={day} town={town} guest={guest} submit={submit} busy={busy} />
+      <Treasury visits={visits} day={day} town={town} guest={guest} submit={submit} busy={busy} />
       {pier.dialog}
       <div className={styles.workspace}>
         <div

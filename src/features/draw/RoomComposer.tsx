@@ -1,4 +1,5 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
+import { PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 import type { DrawPort, DrawIdentity } from '@/domain/draw';
 import { Button } from '@/shared/ui/Button';
@@ -66,7 +67,22 @@ export function RoomComposer({
           {busy ? <LoadingIndicator compact>发送中…</LoadingIndicator> : canGuess ? '猜词' : '发送'}
         </Button>
       </div>
-      {feedback && <p role="status">{feedback}</p>}
+      {feedback && (
+        <p role="status">
+          {feedback === '猜对了！' && (
+            <span className={styles.celebration} aria-hidden="true">
+              <PartyPopper size={19} />
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <i
+                  key={n}
+                  style={{ rotate: `${n * 30 - 120}deg`, animationDelay: `${(n % 3) * 45}ms` }}
+                />
+              ))}
+            </span>
+          )}
+          {feedback}
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
     </form>
   );

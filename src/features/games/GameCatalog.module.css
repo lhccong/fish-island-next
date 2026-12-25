@@ -429,6 +429,30 @@
   background: var(--color-game-sky) url('/assets/town/cover.png') center/cover;
   image-rendering: pixelated;
 }
+.snakeArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-meadow) url('/assets/snake.svg') center / cover;
+}
+.bubblesArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-sky) url('/assets/bubbles.svg') center / cover;
+}
+.matchThreeArt {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 260px;
+  background: var(--color-canvas);
+  color: var(--color-accent-text);
+}
+.matchThreeArt img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
 .huarongArt {
   width: 100%;
   height: 260px;
@@ -452,7 +476,10 @@
 }
 @media (max-width: 760px) {
   .townArt,
+  .matchThreeArt,
   .huarongArt,
+  .bubblesArt,
+  .snakeArt,
   .fishSweepArt,
   .fortuneArt {
     height: 240px;

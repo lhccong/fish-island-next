@@ -37,7 +37,17 @@ export {
   maxVault,
   ledgerLimit,
 } from './catalog';
-export type { Town, Site, Command, TownService, Kind, PetJob } from './catalog';
+export type {
+  Town,
+  Site,
+  Command,
+  TownService,
+  TownFriend,
+  TownVisits,
+  VisitedTown,
+  Kind,
+  PetJob,
+} from './catalog';
 export { newChronicle, validChronicle, todayEvent, townDay, floodedRoad } from './events';
 export { projects, stories, type Choice } from './stories';
 export { startTown, changeTown, buildingGain, specialty, siteName, validName } from './town';

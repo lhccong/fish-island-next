@@ -33,7 +33,12 @@ const DarkRoomGame = lazy(() =>
 );
 const ScratchGame = lazy(() => import('./ScratchGame').then((m) => ({ default: m.ScratchGame })));
 const TownGame = lazy(() => import('./TownGame').then((m) => ({ default: m.TownGame })));
+const BubblesGame = lazy(() => import('./BubblesGame').then((m) => ({ default: m.BubblesGame })));
+const MatchThreeGame = lazy(() =>
+  import('./MatchThreeGame').then((m) => ({ default: m.MatchThreeGame })),
+);
 const HuarongGame = lazy(() => import('./HuarongGame').then((m) => ({ default: m.HuarongGame })));
+const SnakeGame = lazy(() => import('./SnakeGame').then((m) => ({ default: m.SnakeGame })));
 const FishSweepGame = lazy(() =>
   import('./FishSweepGame').then((m) => ({ default: m.FishSweepGame })),
 );
@@ -45,7 +50,15 @@ const Merge2048Game = lazy(() =>
   import('./Merge2048Game').then((m) => ({ default: m.Merge2048Game })),
 );
 
-export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: () => void }) {
+export function GameWindowContent({
+  game,
+  active,
+  onEscape,
+}: {
+  game: GameId;
+  active: boolean;
+  onEscape: () => void;
+}) {
   const { session, restore, refreshUser } = useAuth();
   const open = useGameWindows();
   const navigate = useNavigate();
@@ -53,7 +66,10 @@ export function GameWindowContent({ game, onEscape }: { game: GameId; onEscape: 
   const [detailCode, setDetailCode] = useState<string | null>(null);
   if (game === 'life') return <LifeGame />;
   if (game === 'town') return <TownGame />;
+  if (game === 'bubbles') return <BubblesGame />;
+  if (game === 'matchThree') return <MatchThreeGame />;
   if (game === 'huarong') return <HuarongGame />;
+  if (game === 'snake') return <SnakeGame active={active} />;
   if (game === 'fishSweep') return <FishSweepGame />;
   if (game === 'solitaire') return <SolitaireGame />;
   if (game === 'fortune') return <FortuneGame />;

@@ -1,6 +1,9 @@
 export const catalogGames = [
   'town',
+  'bubbles',
+  'matchThree',
   'huarong',
+  'snake',
   'fishSweep',
   'solitaire',
   'fortune',

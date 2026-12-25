@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { WindowLauncher } from '@/shared/ui/WindowLauncher';
-import { Sparkles, Sprout, Sun, ChartCandlestick, Grid3X3, Flame } from 'lucide-react';
+import { Sparkles, Sprout, Sun, ChartCandlestick, Flame } from 'lucide-react';
+import { GomokuEntry } from './GomokuEntry';
+import { SnakeEntry } from './SnakeEntry';
 import styles from './GameCatalog.module.css';
 import { readRecentGames, type CatalogGame } from './recent';
 import { RecentGames } from './RecentGames';
@@ -9,6 +11,8 @@ import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
 import { ScratchEntry } from './ScratchEntry';
 import { TownEntry } from './TownEntry';
+import { BubblesEntry } from './BubblesEntry';
+import { MatchThreeEntry } from './MatchThreeEntry';
 import { HuarongEntry } from './HuarongEntry';
 import { FishSweepEntry } from './FishSweepEntry';
 import { SolitaireEntry } from './SolitaireEntry';
@@ -18,7 +22,10 @@ import { XiangqiEntry } from './XiangqiEntry';
 export function GameCatalog({
   onPlay,
   onTown,
+  onBubbles,
+  onMatchThree,
   onHuarong,
+  onSnake,
   onFishSweep,
   onSolitaire,
   onFortune,
@@ -36,7 +43,10 @@ export function GameCatalog({
 }: {
   onPlay: () => void;
   onTown: () => void;
+  onBubbles: () => void;
+  onMatchThree: () => void;
   onHuarong: () => void;
+  onSnake: () => void;
   onFishSweep: () => void;
   onSolitaire: () => void;
   onFortune: () => void;
@@ -65,7 +75,10 @@ export function GameCatalog({
     remember(game);
     ({
       town: onTown,
+      bubbles: onBubbles,
+      matchThree: onMatchThree,
       huarong: onHuarong,
+      snake: onSnake,
       fishSweep: onFishSweep,
       solitaire: onSolitaire,
       fortune: onFortune,
@@ -99,7 +112,13 @@ export function GameCatalog({
         </div>
         <div className={styles.cards}>
           <TownEntry onPlay={() => playGame('town')} onWindow={() => openWindow('town')} />
+          <BubblesEntry onPlay={() => playGame('bubbles')} onWindow={() => openWindow('bubbles')} />
+          <MatchThreeEntry
+            onPlay={() => playGame('matchThree')}
+            onWindow={() => openWindow('matchThree')}
+          />
           <HuarongEntry onPlay={() => playGame('huarong')} onWindow={() => openWindow('huarong')} />
+          <SnakeEntry onPlay={() => playGame('snake')} onWindow={() => openWindow('snake')} />
           <FishSweepEntry
             onPlay={() => playGame('fishSweep')}
             onWindow={() => openWindow('fishSweep')}
@@ -152,37 +171,7 @@ export function GameCatalog({
             onPlay={() => playGame('undercover')}
             onWindow={() => openWindow('undercover')}
           />
-          <div className={styles.entry}>
-            <button
-              type="button"
-              className={styles.stockCard}
-              onClick={() => playGame('gomoku')}
-              aria-label="打开五子棋"
-            >
-              <div className={styles.stockArt} aria-hidden="true">
-                <span>FISH ISLAND GOMOKU</span>
-                <h3>
-                  一人一手，
-                  <br />
-                  闲暇有对手。
-                </h3>
-                <Grid3X3 size={100} strokeWidth={1} />
-                <p>联机对局 · 单机练习</p>
-              </div>
-              <div className={styles.stockCaption}>
-                <div>
-                  <span>好友房间 · 公共聊天邀请</span>
-                  <h3>五子棋</h3>
-                  <p>执黑先行，和岛友来一场五连对决</p>
-                </div>
-              </div>
-            </button>
-            <WindowLauncher
-              className={styles.windowLauncher ?? ''}
-              label="独立窗口打开五子棋"
-              onClick={() => openWindow('gomoku')}
-            />
-          </div>
+          <GomokuEntry onPlay={() => playGame('gomoku')} onWindow={() => openWindow('gomoku')} />
           <div className={styles.entry}>
             <button
               type="button"

@@ -1,0 +1,66 @@
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  background: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--color-draw-cobalt) 12%, transparent) 1px,
+      transparent 1.2px
+    )
+    center/22px 22px;
+  color: var(--color-draw-ink);
+  font-size: clamp(0.8125rem, 2cqi, 1rem);
+  pointer-events: none;
+}
+.placeholder svg {
+  width: clamp(96px, 26%, 196px);
+}
+.line {
+  stroke-dasharray: 1;
+}
+.pen {
+  offset-distance: 100%;
+  offset-anchor: 0 0;
+  offset-rotate: 0deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: sketch 1.35s ease-in-out both;
+  }
+  .pen {
+    animation: trace 1.35s ease-in-out both;
+  }
+  .sparks {
+    transform-origin: center;
+    animation: sparkle 1.6s ease-in-out 3 alternate;
+  }
+}
+@keyframes sketch {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes trace {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes sparkle {
+  from {
+    opacity: 0.4;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}

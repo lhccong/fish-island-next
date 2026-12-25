@@ -1,7 +1,8 @@
 import { MapBuildings } from './MapBuildings';
 import { BuildingArt } from './BuildingArt';
 import { useMemo, useState, type ReactNode } from 'react';
-import { LocateFixed, Minus, Plus } from 'lucide-react';
+import { CameraControls } from './CameraControls';
+import { Plus } from 'lucide-react';
 import {
   roadSnap,
   floodedRoad,
@@ -71,7 +72,7 @@ export function TownMap({
   onPlace,
   onChoose,
 }: Props) {
-  const { root, size: viewport, events, view, screen, target, zoom, min, max, reveal } = camera;
+  const { root, size: viewport, events, view, screen, target, reveal } = camera;
   const roads = road?.roads ?? town.roads;
   const flood = floodedRoad(town.story, day);
   const closed = flood && roads.find((p) => p.x === flood.x && p.y === flood.y);
@@ -266,27 +267,7 @@ export function TownMap({
         )}
       </div>
       <div className={styles.tools}>
-        <div className={styles.camera}>
-          <button
-            type="button"
-            aria-label="缩小地图"
-            disabled={view.scale <= min}
-            onClick={() => zoom(1 / 1.25)}
-          >
-            <Minus size={18} />
-          </button>
-          <button type="button" aria-label="回到镇中心" title="回到镇中心" onClick={() => zoom(0)}>
-            <LocateFixed size={18} />
-          </button>
-          <button
-            type="button"
-            aria-label="放大地图"
-            disabled={view.scale >= max}
-            onClick={() => zoom(1.25)}
-          >
-            <Plus size={18} />
-          </button>
-        </div>
+        <CameraControls camera={camera} />
         {pier.locate}
       </div>
     </>

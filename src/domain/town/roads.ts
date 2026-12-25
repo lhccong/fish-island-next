@@ -31,7 +31,7 @@ export function roadHitsBuilding(p: Point, s: Point) {
 export function roadHitsDecor(p: Point, item: Decor) {
   return overlaps(p, roadStep - 2, roadStep - 2, item);
 }
-type Board = Pick<Town, 'sites' | 'scenery'>;
+type Board = Pick<Town, 'scenery'> & { sites: readonly (Point | null)[] };
 export function roadBlock(board: Board, p: Point) {
   if (
     !p ||

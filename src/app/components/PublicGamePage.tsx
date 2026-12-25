@@ -22,7 +22,12 @@ const XiangqiPage = lazy(() =>
 );
 
 const publicGames = {
+  matchThree: lazy(() =>
+    import('@/app/pages/MatchThreePage').then((m) => ({ default: m.MatchThreePage })),
+  ),
+  bubbles: lazy(() => import('@/app/pages/BubblesPage').then((m) => ({ default: m.BubblesPage }))),
   huarong: lazy(() => import('@/app/pages/HuarongPage').then((m) => ({ default: m.HuarongPage }))),
+  snake: lazy(() => import('@/app/pages/SnakePage').then((m) => ({ default: m.SnakePage }))),
   solitaire: lazy(() =>
     import('@/app/pages/SolitairePage').then((m) => ({ default: m.SolitairePage })),
   ),
@@ -49,7 +54,10 @@ export function PublicGamePage({ game }: { game: keyof typeof publicGames }) {
       game === 'xiangqi' ||
       game === 'fortune' ||
       game === 'town' ||
+      game === 'bubbles' ||
+      game === 'matchThree' ||
       game === 'huarong' ||
+      game === 'snake' ||
       game === 'fishSweep' ||
       game === 'solitaire' ? (
         <Suspense

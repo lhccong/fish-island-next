@@ -27,6 +27,12 @@ for (const skin of builtinSkins)
           await page.getByRole('button', { name: '打开你画我猜', exact: true }).click();
           await expect(page).toHaveURL('/game/draw');
           await expect(page.getByRole('heading', { name: '还没有房间' })).toBeVisible();
+          const launcher = page.getByRole('button', { name: '独立窗口打开你画我猜', exact: true });
+          await launcher.focus();
+          await launcher.press('Enter');
+          const pageWindow = page.getByRole('dialog', { name: '你画我猜', exact: true });
+          await pageWindow.getByRole('button', { name: '关闭游戏窗口', exact: true }).click();
+          await expect(pageWindow).toHaveCount(0);
           fixture.state.empty = false;
           fixture.state.room.participants[0]!.userId = '789';
           await page.getByRole('button', { name: '刷新房间', exact: true }).click();
@@ -46,9 +52,11 @@ for (const skin of builtinSkins)
           await win.getByRole('button', { name: '查看房间', exact: true }).click();
           await win.getByRole('button', { name: '开始游戏', exact: true }).click();
           await expect(win.getByText('你的题目：苹果', { exact: true })).toBeVisible();
+          const pen = win.getByRole('button', { name: '彩虹笔', exact: true });
+          await pen.click();
           await drawStroke(page, width < 760);
           const snapshot = () =>
-            win.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+            win.locator('canvas[aria-label]').evaluate((c: HTMLCanvasElement) => c.toDataURL());
           const bitmap = await snapshot();
           const draft = win.getByRole('textbox', { name: '房间聊天' });
           await draft.fill('画家在保存前发言');
@@ -62,6 +70,7 @@ for (const skin of builtinSkins)
           await expect(win).toBeHidden();
           await page.getByRole('button', { name: '继续你画我猜', exact: true }).click();
           await expect(draft).toHaveValue('浮窗保留草稿');
+          await expect(pen).toHaveAttribute('aria-pressed', 'true');
           expect(await snapshot()).toBe(bitmap);
           expect(fixture.state.saveRequests).toBe(0);
           const save = win.getByRole('button', { name: '保存', exact: true });

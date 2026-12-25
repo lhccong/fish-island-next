@@ -17,7 +17,7 @@
   box-sizing: border-box;
   padding-inline-end: var(--scroll-area-reserved-gutter, var(--space-6));
 }
-.root[data-scrollbar-hidden] .scrollbar {
+.root[data-scrollbar-hidden] > .scrollbar {
   visibility: hidden;
   pointer-events: none;
 }

@@ -1,0 +1,14 @@
+:root {
+  --color-match-sea: #166494;
+  --color-match-shallow: #228db1;
+  --color-match-rim: #68d6de;
+  --color-match-foam: #f0ffff;
+  --color-match-hint: #ffe968;
+}
+:root[data-color-mode='dark'] {
+  --color-match-sea: #102e51;
+  --color-match-shallow: #185374;
+  --color-match-rim: #307d99;
+  --color-match-foam: #d7ffff;
+  --color-match-hint: #ffde62;
+}

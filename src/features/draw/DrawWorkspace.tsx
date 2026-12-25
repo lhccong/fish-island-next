@@ -1,9 +1,18 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { UserAvatar } from '@/shared/ui/UserAvatar';
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, LayoutGrid } from 'lucide-react';
+import {
+  RefreshCw,
+  LayoutGrid,
+  UsersRound,
+  Palette,
+  PencilLine,
+  Lightbulb,
+  Trophy,
+} from 'lucide-react';
 import type { DrawPort, DrawRealtimePort, DrawIdentity, DrawSettings } from '@/domain/draw';
 import { Button } from '@/shared/ui/Button';
+import { ScrollArea } from '@/shared/ui/ScrollArea';
 
 import { RoomDirectory } from './RoomDirectory';
 import { CreateRoom } from './CreateRoom';
@@ -90,6 +99,7 @@ export function DrawWorkspace({
     <div className={styles.workspace} data-view={roomId ? 'room' : 'lobby'}>
       <div className={styles.top}>
         <div className={styles.roomHeading}>
+          <Palette className={styles.brand} size={28} aria-hidden="true" />
           <h2>{room ? `${room.creatorName}的画室` : '一起画点有趣的'}</h2>
           <p title={room ? `房间 ${room.id} · ${statusLabels[room.status]}` : undefined}>
             {room
@@ -146,13 +156,20 @@ export function DrawWorkspace({
           <div className={styles.board}>
             <section className={styles.painting} aria-label="绘画区" data-editable={drawing}>
               <div className={styles.round} role="group" aria-label="本轮信息与操作">
-                <div className={styles.roundInfo}>
+                <div key={`${room.round}:${room.status}`} className={styles.roundInfo}>
                   <span>
                     {room.status === 'ENDED'
                       ? '本局结束'
                       : `第 ${room.round || 0} / ${room.rounds} 轮`}
                   </span>
                   <strong>
+                    {room.status === 'ENDED' ? (
+                      <Trophy size={19} aria-hidden="true" />
+                    ) : drawing || room.status === 'WAITING' ? (
+                      <PencilLine size={19} aria-hidden="true" />
+                    ) : (
+                      <Lightbulb size={19} aria-hidden="true" />
+                    )}
                     {room.status === 'WAITING'
                       ? '等待玩家就位'
                       : drawing
@@ -170,7 +187,9 @@ export function DrawWorkspace({
                   </span>
                 </div>
                 <div className={styles.roundControls}>
-                  <RoundClock endTime={room.status === 'PLAYING' ? room.endTime : 0} />
+                  {room.status === 'PLAYING' && room.endTime > 0 && (
+                    <RoundClock key={room.endTime} endTime={room.endTime} />
+                  )}
                   <RoomActions
                     room={room}
                     userId={user.id}
@@ -187,6 +206,13 @@ export function DrawWorkspace({
                 service={service}
                 roomId={room.id}
                 image={room.image}
+                placeholder={
+                  room.status === 'WAITING'
+                    ? '游戏开始后，画作将在这里展示'
+                    : room.status === 'ENDED'
+                      ? '本轮没有保存画作'
+                      : '画家正在创作，保存后就能看到画作'
+                }
                 editable={Boolean(drawing)}
                 onSaved={data.refresh}
                 onPending={setSaving}
@@ -196,30 +222,35 @@ export function DrawWorkspace({
           <aside className={styles.side}>
             <section className={`${styles.panel} ${styles.playerPanel}`} aria-label="玩家与分数">
               <h3>
-                玩家 · {room.count}/{room.maxPlayers}
+                <UsersRound size={17} aria-hidden="true" /> 玩家 · {room.count}/{room.maxPlayers}
               </h3>
-              <ul className={styles.players}>
-                {room.players.map((p) => (
-                  <li key={p.id} data-drawing={p.id === room.drawerId && room.status === 'PLAYING'}>
-                    <span className={styles.playerIdentity}>
-                      <UserAvatar name={p.name} src={p.avatar} />
-                      <span>
-                        {p.name}
-                        <small>
-                          {p.id === room.drawerId && room.status === 'PLAYING'
-                            ? '绘画中'
-                            : p.correct
-                              ? '已猜中'
-                              : p.id === room.creatorId
-                                ? '房主'
-                                : '猜词中'}
-                        </small>
+              <ScrollArea label="玩家列表" className={styles.playerList ?? ''}>
+                <ul className={styles.players}>
+                  {room.players.map((p) => (
+                    <li
+                      key={p.id}
+                      data-drawing={p.id === room.drawerId && room.status === 'PLAYING'}
+                    >
+                      <span className={styles.playerIdentity}>
+                        <UserAvatar name={p.name} src={p.avatar} />
+                        <span>
+                          {p.name}
+                          <small>
+                            {p.id === room.drawerId && room.status === 'PLAYING'
+                              ? '绘画中'
+                              : p.correct
+                                ? '已猜中'
+                                : p.id === room.creatorId
+                                  ? '房主'
+                                  : '猜词中'}
+                          </small>
+                        </span>
                       </span>
-                    </span>
-                    <strong>{p.score} 分</strong>
-                  </li>
-                ))}
-              </ul>
+                      <strong key={p.score}>{p.score} 分</strong>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollArea>
             </section>
             <RoomActivity
               key={room.id}

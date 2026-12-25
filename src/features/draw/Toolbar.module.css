@@ -1,0 +1,134 @@
+.tools {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) 194px minmax(116px, 0.4fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+}
+.brushes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.brushes button,
+.edits button {
+  touch-action: manipulation;
+  min-height: 44px;
+  padding: var(--space-1) 0;
+  min-width: 44px;
+  border-color: transparent;
+  background: transparent;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    border-color 0.18s;
+}
+.brushes button {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  position: relative;
+}
+.brushes button[aria-pressed='true'] {
+  color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+  border-color: color-mix(in srgb, var(--color-accent-text) 42%, transparent);
+  font-weight: 600;
+}
+.brushes button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  width: 36%;
+  height: 3px;
+  border-radius: var(--radius-control);
+  background: currentColor;
+}
+.brushes canvas {
+  pointer-events: none;
+  width: min(100%, 55px);
+  height: 22px;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.5);
+}
+.brushes svg {
+  height: 22px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .brushes button:hover canvas {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+}
+.edits {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-2);
+}
+.edits button:last-child:hover {
+  color: var(--color-danger);
+}
+.width {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brushes button[aria-pressed='true'] canvas {
+    animation: write 0.42s ease-out;
+  }
+  .brushes button[aria-pressed='true']::after {
+    animation: select 0.32s cubic-bezier(0.2, 0.85, 0.32, 1.5);
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes select {
+  from {
+    transform: scaleX(0.2);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@container draw-board (max-width:795px) {
+  .tools {
+    grid-column: 1/-1;
+    grid-template-columns: minmax(174px, 1fr) minmax(100px, 1fr);
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+  .brushes {
+    grid-column: 1/-1;
+  }
+  .edits {
+    grid-column: 1;
+    grid-row: 4;
+    padding: 0 0 var(--space-2) var(--space-2);
+  }
+}
+@container draw-board (max-width:350px) {
+  .brushes {
+    gap: 0;
+  }
+  .tools {
+    grid-template-columns: minmax(166px, 1fr) minmax(0, 1fr);
+  }
+}
+@container draw-board (max-width:300px) {
+  .brushes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .brushes button {
+    font-size: 0.875rem;
+  }
+}

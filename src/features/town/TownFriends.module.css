@@ -1,0 +1,133 @@
+.dialog.dialog,
+.visit.visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  width: min(480px, calc(100% - 24px));
+  height: min(540px, calc(100dvh - 48px));
+  padding: 0 0 12px 18px;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+.visit.visit {
+  width: min(920px, calc(100% - 24px));
+  height: min(720px, calc(100dvh - 48px));
+  padding-right: 18px;
+  gap: 0 8px;
+}
+.dialog > h2,
+.visit > h2 {
+  grid-column: 1 / -1;
+  margin: 0 52px 0 4px;
+  padding-block: 18px;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list,
+.visit > [data-loading-indicator],
+.visit > .message,
+.visit > .map {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 0;
+  height: 100%;
+}
+.list:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.message {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 24px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-muted);
+}
+.rows {
+  margin: 0;
+  padding: 4px 0 4px 4px;
+  list-style: none;
+}
+.rows li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.rows li > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.rows strong {
+  font-weight: 600;
+}
+.rows div > span,
+.controls span {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.visit > .map {
+  cursor: grab;
+}
+.visit > .map:active {
+  cursor: grabbing;
+}
+.visit > .map:focus-visible {
+  outline-offset: -4px;
+}
+.piece {
+  display: grid;
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+}
+.piece > * {
+  width: 100%;
+  height: 100%;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  grid-row: 3;
+  grid-column: 1;
+  padding-top: 8px;
+}
+.back {
+  grid-row: 3;
+  grid-column: 2;
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .dialog.dialog,
+  .visit.visit {
+    padding-left: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    height: min(780px, calc(100dvh - 48px));
+  }
+  .visit.visit {
+    padding-right: 12px;
+  }
+  .rows li > div {
+    flex-direction: column;
+  }
+  .rows li {
+    gap: 10px;
+  }
+}

@@ -53,13 +53,6 @@ export const Village = memo(function Village({
   roads: Town['roads'];
 }) {
   const companion = useContext(TownPetContext);
-  const base = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    const ctx = base.current?.getContext('2d');
-    if (ctx) meadow(ctx);
-  }, []);
-  const ref = useRef<HTMLCanvasElement>(null);
-
   const walking = paths.filter((p) => p.points.length > 1);
   const route =
     walking.find((p) =>
@@ -74,17 +67,9 @@ export const Village = memo(function Village({
   const visitors = paths
     .filter((p) => p.worker === null && p.points.length >= 6 && p !== route)
     .slice(0, 4);
-  useLayoutEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext('2d');
-    if (!ctx) return;
-    drawVillage(ctx, roads, fences, [...sites, preview]);
-  }, [roads, fences, sites, preview]);
   return (
     <>
-      <canvas aria-hidden ref={base} width={world.width / 2} height={world.height / 2} />
-      {grid && <BuildGrid mode={grid} />}
-      <canvas aria-hidden ref={ref} width={world.width / 2} height={world.height / 2} />
+      <Terrain sites={sites} preview={preview} grid={grid} roads={roads} fences={fences} />
       {additions && additions.length > 0 && (
         <svg
           className={styles.proposed}
@@ -134,6 +119,41 @@ export const Village = memo(function Village({
           </span>
         )
       ) : null}
+    </>
+  );
+});
+
+export const Terrain = memo(function Terrain({
+  sites,
+  preview = null,
+  grid,
+  roads,
+  fences,
+}: {
+  sites: readonly (OrientedPoint | null)[];
+  preview?: OrientedPoint | null;
+  grid?: GridMode | null;
+  roads: Point[];
+  fences: Town['fences'];
+}) {
+  const base = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = base.current?.getContext('2d');
+    if (ctx) meadow(ctx);
+  }, []);
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useLayoutEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext('2d');
+    if (!ctx) return;
+    drawVillage(ctx, roads, fences, [...sites, preview]);
+  }, [roads, fences, sites, preview]);
+  return (
+    <>
+      <canvas aria-hidden ref={base} width={world.width / 2} height={world.height / 2} />
+      {grid && <BuildGrid mode={grid} />}
+      <canvas aria-hidden ref={ref} width={world.width / 2} height={world.height / 2} />
     </>
   );
 });
