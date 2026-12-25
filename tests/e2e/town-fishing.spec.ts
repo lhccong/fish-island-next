@@ -37,12 +37,12 @@ for (const skin of builtinSkins)
         r.fulfill({ path: 'tests/fixtures/pet/luobo.webp' }),
       );
       const midnight = Date.UTC(2026, 11, 24, 16);
-      let now = midnight - 40 * 60000;
+      let now = midnight - 60000;
       const skew = 5 * 3600000;
       await page.clock.setFixedTime(now + skew);
       let state = startTown(now);
       state.fishing.casts = 8;
-      state.fishing.lastCastAt = now - 1800000;
+      state.fishing.lastCastAt = now;
       const gate = Promise.withResolvers<void>();
       let reject = true;
       await page.route('**/api/game/town**', async (route) => {
@@ -138,12 +138,11 @@ for (const skin of builtinSkins)
       await page.keyboard.up('Space');
       expect(state.fishing.basket).toHaveLength(0);
       await expect(area.getByText('今日剩余 1 / 10 次')).toBeVisible();
-      await expect(area.getByText('30:00 后可抛竿')).toBeVisible();
-      await expect(cast).toBeDisabled();
-      await fits();
-      now += 1800000;
-      await page.clock.setFixedTime(now + skew);
+      await expect(area.getByText('北京时间零点重置次数', { exact: true })).toBeVisible();
       await expect(cast).toBeEnabled();
+      await fits();
+      if (skin.id === 'moyu-island')
+        await dialog.screenshot({ path: info.outputPath('recast.png') });
       await act('抛竿');
       await expect(hold).toBeFocused();
       const cdp = await page.context().newCDPSession(page);
@@ -200,13 +199,17 @@ for (const skin of builtinSkins)
       await expect(cast).toBeDisabled();
       now = midnight;
       await page.clock.setFixedTime(now + skew);
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await expect(area.getByText('今日剩余 10 / 10 次')).toBeVisible();
-      await expect(area.getByText('20:00 后可抛竿')).toBeVisible();
-      await expect(cast).toBeDisabled();
+      await expect(cast).toBeEnabled();
       await act('图鉴');
       await expect(area.getByText('已收集 1 / 10')).toBeVisible();
       await expect(area.getByText('最重 60 克')).toBeVisible();
       await fits();
+      await act('钓鱼');
+      await tap(cast);
+      await expect(hold).toBeFocused();
+      expect(state.fishing.casts).toBe(1);
       await act('关闭钓鱼台');
       await act('收起游戏窗口');
       await act('继续摸鱼小镇');

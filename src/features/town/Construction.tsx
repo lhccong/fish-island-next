@@ -1,3 +1,5 @@
+import { BuildingArt } from './BuildingArt';
+import { TurnButton } from './TurnButton';
 import { useState, useRef } from 'react';
 import { ArrowLeftRight, Trash2 } from 'lucide-react';
 import {
@@ -60,7 +62,7 @@ export function Construction({
   return (
     <div className={styles.detail}>
       <div className={styles.profile}>
-        <img alt="" src={'/assets/town/' + site.kind + '.png'} />
+        <BuildingArt kind={site.kind} facing={site.facing} />
         <div>
           <h3>
             {siteName(site)} <small>Lv.{site.level}</small>
@@ -74,6 +76,11 @@ export function Construction({
               : people[site.worker]!.name + ' · Lv.' + town.levels[site.worker]}
           </p>
         </div>
+        <TurnButton
+          facing={site.facing ?? 0}
+          busy={busy}
+          onTurn={() => void submit({ type: 'rotate', plot })}
+        />
       </div>
       <div className={styles.upgrades}>
         <p>
@@ -141,7 +148,7 @@ export function Construction({
           <Trash2 size={14} aria-hidden />
           拆除
         </Button>
-        <Button variant="secondary" onClick={onMove}>
+        <Button variant="secondary" disabled={busy} onClick={onMove}>
           <ArrowLeftRight size={14} aria-hidden />
           搬迁
         </Button>

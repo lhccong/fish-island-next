@@ -1,15 +1,16 @@
 import { expect, it } from 'vitest';
 import {
   basketLimit,
-  castStatus,
   drawFish,
   firstPull,
   fishStats,
   maxTicks,
   pull,
+  remainingCasts,
   species,
   validFishing,
 } from './fishing';
+import { townDay } from './events';
 import { changeTown, startTown } from './town';
 
 const cast = { type: 'cast' } as const;
@@ -66,8 +67,7 @@ it('断钩、松线、拖延都不会发鱼，拒绝重抛和伪造输入', () =
     if (type === 'timeout') expect(state.inputs).toHaveLength(maxTicks);
     const done = changeTown(game, { type: 'reel', inputs: state.inputs }, 20000);
     expect(done.fishing).toEqual({ ...startTown(0).fishing, casts: 1, lastCastAt: 1 });
-    expect(() => changeTown(done, cast, 1800000)).toThrow();
-    expect(changeTown(done, cast, 1800001).fishing.casts).toBe(2);
+    expect(changeTown(done, cast, 20000).fishing.casts).toBe(2);
     expect(done.coins).toBe(game.coins);
   }
 });
@@ -96,23 +96,22 @@ it('出售指定鱼只入账一次，保留图鉴，鱼篓有上限', () => {
   expect(sold.salePoints).toBeUndefined();
 });
 
-it('每天最多十竿，北京时间跨天重置余量但保留半小时冷却', () => {
+it('收线后可立即再抛，每天最多十竿，北京时间零点恢复全部次数', () => {
   const midnight = Date.UTC(2026, 11, 24, 16);
-  let game = startTown(midnight - 36000000);
+  const start = midnight - 40001;
+  let game = startTown(start);
   for (let i = 0; i < 10; i++) {
-    const now = midnight - 36000000 + i * 1800000;
+    const now = start + i * 4000;
     game = changeTown(
       changeTown(game, cast, now, () => 0),
       win,
       now + 4000,
     );
   }
-  expect(castStatus(game.fishing, midnight - 1)).toEqual({ remaining: 0, wait: 1 });
+  expect(remainingCasts(game.fishing, townDay(midnight - 1))).toBe(0);
   expect(() => changeTown(game, cast, midnight - 1)).toThrow();
+  expect(remainingCasts(game.fishing, townDay(midnight))).toBe(10);
   expect(changeTown(game, cast, midnight).fishing.casts).toBe(1);
-  const late = { ...game.fishing, lastCastAt: midnight - 60000 };
-  expect(castStatus(late, midnight)).toEqual({ remaining: 10, wait: 1740000 });
-  expect(() => changeTown({ ...game, fishing: late }, cast, midnight)).toThrow();
 });
 
 it('积分按相对重量四档封顶 20', () => {

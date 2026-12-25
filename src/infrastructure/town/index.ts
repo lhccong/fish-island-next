@@ -26,6 +26,7 @@ import {
   legacyLocations,
   obstruction,
   startTown,
+  validFacing,
   validName,
   type Town,
   type TownService,
@@ -83,6 +84,7 @@ function valid(town: Town) {
     if (site === null) return true;
     if (
       !site ||
+      (site.facing !== undefined && !validFacing(site.facing)) ||
       !Number.isInteger(site.level) ||
       site.level < 1 ||
       site.level > maxBuildingLevel ||

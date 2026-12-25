@@ -110,11 +110,11 @@ for (const width of [1280, 375, 390]) {
                           const done = town.fishing.casts === 10;
                           return {
                             id,
-                            state: done ? 'done' : 'waiting',
+                            state: done ? 'done' : 'ready',
                             goal: 10,
                             progress: town.fishing.casts,
                             earned: '5',
-                            detail: done ? null : '12:30 可再抛竿',
+                            detail: null,
                           };
                         }
                         const quota =
@@ -173,7 +173,8 @@ for (const width of [1280, 375, 390]) {
           const fishing = scroll.getByRole('listitem').filter({ hasText: '每日钓鱼' });
           await expect(lottery).toContainText('0/1');
           await expect(fishing).toContainText('3/10');
-          await expect(fishing).toContainText('12:30 可再抛竿');
+          await expect(fishing).toHaveAttribute('data-state', 'ready');
+          await expect(fishing).toContainText('在小镇钓鱼，卖鱼得积分');
           await expect(fishing).toContainText('今日 +5 积分');
           await expect(scroll.getByText('今日任务积分', { exact: true })).toBeVisible();
           await expect(
@@ -218,7 +219,7 @@ for (const width of [1280, 375, 390]) {
           await expect(page).toHaveURL('/game/town?panel=fishing');
           const dock = page.getByRole('dialog', { name: '阿海的钓鱼台' });
           await expect(dock).toContainText('今日剩余 7 / 10 次', { timeout: 12000 });
-          await expect(dock.getByRole('button', { name: '抛竿' })).toBeDisabled();
+          await expect(dock.getByRole('button', { name: '抛竿' })).toBeEnabled();
           await activate(dock.getByRole('button', { name: '关闭钓鱼台' }));
           await expect(page.getByRole('button', { name: '渔夫阿海，开始钓鱼' })).toBeFocused();
           town.fishing.casts = 10;

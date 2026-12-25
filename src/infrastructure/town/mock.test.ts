@@ -180,3 +180,21 @@ it('旧版自由布局保留余额和待收，补齐建筑等级，经济字段�
     await expect(mock.load()).rejects.toThrow();
   }
 });
+
+it('旧存档从朝南开始旋转，非法朝向无法读取', async () => {
+  const town = originalTown(1);
+  let raw = JSON.stringify(town);
+  const mock = createTownMock(() => ({
+    getItem: () => raw,
+    setItem: (_, value) => {
+      raw = value;
+    },
+  }));
+  const rotated = await mock.submit(0, { type: 'rotate', plot: 0 });
+  expect(rotated.sites[0]?.facing).toBe(1);
+  expect(await mock.load()).toEqual(rotated);
+  for (const facing of [-1, 4, 1.5, '1', null]) {
+    raw = JSON.stringify({ ...town, sites: [{ ...town.sites[0], facing }] });
+    await expect(mock.load()).rejects.toThrow();
+  }
+});

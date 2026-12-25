@@ -1,5 +1,8 @@
 import {
   distance,
+  doorway,
+  orient,
+  type OrientedPoint,
   roadKey,
   roadStep,
   world,
@@ -91,7 +94,7 @@ export function streets(
   const graph = network(roads, closed);
   const doors = sites.flatMap((s, id) => {
     if (!s) return [];
-    const door = { x: s.x, y: s.y + 31 };
+    const door = doorway(s);
     let nearest = roadStep * 1.65;
     let start: Point | undefined;
     for (const p of graph.keys()) {
@@ -130,12 +133,20 @@ const roadLayers = [
 
 // The 60-unit sprites end 6 units above their boxes. Only bridge the grass
 // directly in front of the door, never add tiles to the walkable network.
-export function doorstep(site: Point, roads: readonly Point[]) {
+export function doorstep(building: OrientedPoint, roads: readonly Point[]) {
+  // Work in the south-facing frame for all four entrances.
+  const inverse = ([0, 3, 2, 1] as const)[building.facing ?? 0];
+  const site = orient(building, inverse);
   const sill = site.y + 24;
   const edge = roadRadius * 2;
   let street: Point | undefined;
-  for (const p of roads) {
-    if (Math.abs(p.x - site.x) > roadStep / 2 || p.y < sill || p.y - edge > sill + roadStep)
+  for (const road of roads) {
+    const p = inverse ? orient(road, inverse) : road;
+    if (
+      Math.abs(p.x - site.x) > roadStep / 2 ||
+      p.y < sill ||
+      p.y - edge > sill + roadStep + (inverse ? 4 : 0)
+    )
       continue;
     if (!street || p.y < street.y) street = p;
   }
@@ -152,19 +163,23 @@ export function drawVillage(
   ctx: CanvasRenderingContext2D,
   roads: readonly Point[],
   fences: readonly Fence[],
-  sites: readonly (Point | null)[],
+  sites: readonly (OrientedPoint | null)[],
 ) {
   ctx.clearRect(0, 0, world.width / 2, world.height / 2);
   ctx.imageSmoothingEnabled = false;
   drawFences(ctx, fences);
   const graph = network(roads);
-  const entrances = sites.map((s) => s && doorstep(s, roads));
+  const entrances = sites.map((s) => s && { join: doorstep(s, roads), facing: s.facing ?? 0 });
   // Draw across each join before filling the next colour so intersections have no seams.
   for (const [color, r] of roadLayers) {
     ctx.fillStyle = color;
     for (const entry of entrances) {
-      if (!entry) continue;
-      const { x, top, bottom, end } = entry;
+      if (!entry?.join) continue;
+      const { x, top, bottom, end } = entry.join;
+      if (entry.facing) {
+        ctx.save();
+        ctx.rotate((entry.facing * Math.PI) / 2);
+      }
       const half = r - 1;
       ctx.fillRect(x - half, top, 2 * half + 1, bottom - top);
       ctx.fillRect(
@@ -173,6 +188,7 @@ export function drawVillage(
         Math.abs(x - end) + 2 * half + 1,
         2 * half + 1,
       );
+      if (entry.facing) ctx.restore();
     }
     for (const [p, neighbors] of graph) {
       const x = p.x / 2,

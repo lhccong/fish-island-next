@@ -42,10 +42,30 @@ for (const skin of builtinSkins)
           await page.mouse.up();
         }
       };
+      const grid = map.locator('[data-build-grid]');
+      await expect(grid).toHaveCount(0);
       await drag('风车农场', -90, -92);
+      await expect(grid).toBeVisible();
+      const turn = button(page, '转向 · 朝南');
+      await expect(turn).toHaveCSS('height', mobile ? '44px' : '32px');
+      if (!mobile) await turn.hover();
+      await turn.focus();
+      await page.keyboard.press('Enter');
+      await expect(map.locator('[data-facing="1"]')).toBeVisible();
+      await fit(page);
       await act('建造 100');
       const farm = '1 号 · 风车农场 · 麦麦';
       await expect(button(page, farm)).toBeVisible();
+      await expect(grid).toHaveCount(0);
+      await act('搬迁');
+      await expect(grid).toBeVisible();
+      await act('转向 · 朝西');
+      await act('取消');
+      await expect(grid).toHaveCount(0);
+      await expect(button(page, farm).locator('[data-facing="1"]')).toBeVisible();
+      for (const name of ['西', '北', '东', '南']) await act('转向 · 朝' + name);
+      await expect(button(page, '转向 · 朝西')).toBeEnabled();
+      await fit(page);
       await drag(farm, -100, 85);
       await act('景观');
       await drag('湖泊', -80, -80);
@@ -65,11 +85,12 @@ for (const skin of builtinSkins)
       const saved = await page.evaluate(
         () =>
           JSON.parse(localStorage.getItem('fish-island:town:v2:guest')!) as {
-            sites: { y: number }[];
+            sites: { y: number; facing: number }[];
             scenery: { y: number }[];
             coins: number;
           },
       );
+      expect(saved.sites[0]!.facing).toBe(1);
       expect(saved.coins).toBe(220);
       expect(Math.abs(saved.sites[0]!.y - 565)).toBeLessThan(3);
       [430, 445, 595, 610].forEach((y, i) =>

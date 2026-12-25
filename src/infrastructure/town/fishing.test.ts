@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { startTown, changeTown, firstPull, pull } from '@/domain/town';
+import { startTown, firstPull, pull } from '@/domain/town';
 import { createTownMock } from './index';
 
 it('旧游客档的在钓鱼沿用上次保存时间计一竿', async () => {
@@ -36,9 +36,9 @@ it('旧游客档补空鱼篓，重开可继续同一竿，售后保留图鉴且�
   await expect(api.submit(1, sell)).rejects.toThrow();
   await api.submit(2, sell);
   expect((await resume.load()).fishing.records[fish.kind]).toEqual({ count: 1, best: fish.grams });
-  await expect(resume.submit(3, { type: 'cast' })).rejects.toThrow();
-  const bad = changeTown(caught, { type: 'cast' }, caught.updated + 1800000);
-  bad.fishing.basket[0]!.grams = -1;
-  raw = JSON.stringify(bad);
+  const next = await resume.submit(3, { type: 'cast' });
+  expect(next.fishing.hooked).not.toBeNull();
+  caught.fishing.basket[0]!.grams = -1;
+  raw = JSON.stringify(caught);
   await expect(api.load()).rejects.toThrow();
 });

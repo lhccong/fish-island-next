@@ -1,8 +1,11 @@
+import { BuildingArt } from './BuildingArt';
+import { TurnButton } from './TurnButton';
 import {
   buildCost,
   expansionFee,
   buildingGain,
   plans,
+  type Facing,
   type Point,
   type Kind,
   type Town,
@@ -11,6 +14,8 @@ import { Button } from '@/shared/ui/Button';
 import styles from './Town.module.css';
 
 interface Props {
+  facing: Facing;
+  onTurn: () => void;
   town: Town;
   kind: Kind;
   at: Point | null;
@@ -20,7 +25,18 @@ interface Props {
   onAccept: () => void;
   onCancel: () => void;
 }
-export function Placement({ town, kind, at, reason, moving, busy, onAccept, onCancel }: Props) {
+export function Placement({
+  facing,
+  onTurn,
+  town,
+  kind,
+  at,
+  reason,
+  moving,
+  busy,
+  onAccept,
+  onCancel,
+}: Props) {
   const spec = plans[kind];
   const cost = buildCost(town, kind);
   const fee = expansionFee(town);
@@ -28,7 +44,7 @@ export function Placement({ town, kind, at, reason, moving, busy, onAccept, onCa
   return (
     <div className={styles.placement}>
       <div className={styles.row}>
-        <img alt="" src={'/assets/town/' + kind + '.png'} />
+        <BuildingArt kind={kind} facing={facing} />
         <div role="status">
           <b>
             {spec.name}
@@ -50,6 +66,7 @@ export function Placement({ town, kind, at, reason, moving, busy, onAccept, onCa
         </div>
       </div>
       <div className={styles.actions}>
+        <TurnButton facing={facing} busy={busy} onTurn={onTurn} />
         <Button variant="secondary" onClick={onCancel}>
           取消
         </Button>

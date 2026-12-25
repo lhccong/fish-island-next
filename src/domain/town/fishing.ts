@@ -25,7 +25,6 @@ export type FishingCommand =
   { type: 'cast' } | { type: 'reel'; inputs: string } | { type: 'sellFish'; id: number };
 export const basketLimit = 30;
 export const castLimit = 10;
-export const castInterval = 30 * 60000;
 export const fishRewards = [2, 5, 10, 20] as const;
 export const emptyFishing = (): Fishing => ({
   lastCastAt: 0,
@@ -35,12 +34,8 @@ export const emptyFishing = (): Fishing => ({
   records: {},
 });
 
-export function castStatus({ lastCastAt, casts }: Fishing, now: number) {
-  const day = townDay(now);
-  const used = townDay(lastCastAt) === day ? casts : 0;
-  const midnight = (day + 1) * 86400000 - 28800000;
-  const ready = Math.max(casts ? lastCastAt + castInterval : 0, used >= castLimit ? midnight : 0);
-  return { remaining: castLimit - used, wait: Math.max(0, ready - now) };
+export function remainingCasts({ lastCastAt, casts }: Fishing, day: number) {
+  return townDay(lastCastAt) === day ? castLimit - casts : castLimit;
 }
 
 export function drawFish(random: () => number): Fish {
@@ -146,8 +141,8 @@ export function fishCommand(
 ): Fishing {
   const { hooked, basket, records } = state;
   if (cmd.type === 'cast') {
-    const { remaining, wait } = castStatus(state, now);
-    if (hooked || basket.length >= basketLimit || !remaining || wait) throw new Error('无法抛竿');
+    const remaining = remainingCasts(state, townDay(now));
+    if (hooked || basket.length >= basketLimit || !remaining) throw new Error('无法抛竿');
     return {
       ...state,
       hooked: drawFish(random),

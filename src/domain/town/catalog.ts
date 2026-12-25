@@ -1,3 +1,4 @@
+import type { Facing, OrientedPoint } from './facing';
 import type { Chronicle } from './events';
 import type { Fishing, FishingCommand } from './fishing';
 import type { Fence } from './fences';
@@ -93,7 +94,7 @@ export const maxVault = 9;
 export const ledgerLimit = 10;
 export const petJobs = { roam: '自由散步', greet: '招揽客人', help: '陪伴员工' } as const;
 export type PetJob = keyof typeof petJobs;
-export type Site = Point & {
+export type Site = OrientedPoint & {
   level: number;
   kind: Kind;
   branch: 'solo' | 'cluster' | null;
@@ -130,13 +131,13 @@ export type Command =
   | { type: 'fences'; fences: Fence[] }
   | { type: 'landscape'; index: number | null; item: Decor | null }
   | { type: 'collect' | 'harbor' | 'vault' | 'trainPet' }
-  | { type: 'improve'; plot: number }
+  | { type: 'improve' | 'rotate'; plot: number }
   | { type: 'rename'; name: string }
   | { type: 'pet'; job: PetJob }
   | { type: 'train' | 'hire'; worker: number }
   | { type: 'assign'; worker: number; plot: number | null }
-  | { type: 'build'; at: Point; kind: Kind }
-  | { type: 'move'; plot: number; to: Point | number }
+  | { type: 'build'; at: Point; kind: Kind; facing?: Facing }
+  | { type: 'move'; plot: number; to: Point | number; facing?: Facing }
   | { type: 'upgrade'; plot: number; branch: 'solo' | 'cluster' }
   | { type: 'remove'; plot: number };
 export interface TownService {

@@ -1,4 +1,5 @@
-import { landscapes, type Town } from '@/domain/town';
+import { BuildingArt } from './BuildingArt';
+import { landscapes, type Facing, type Town } from '@/domain/town';
 import type { Grab } from './useGrab';
 import type { useCamera } from './useCamera';
 import { Sprite } from './Scenery';
@@ -42,7 +43,15 @@ export function MapDecor({
     );
   });
 }
-export function DragPreview({ camera, ghost }: { camera: Camera; ghost: Grab['ghost'] }) {
+export function DragPreview({
+  facing,
+  camera,
+  ghost,
+}: {
+  facing: Facing;
+  camera: Camera;
+  ghost: Grab['ghost'];
+}) {
   if (!ghost) return null;
   const { at, piece, reason } = ghost;
   const spec = piece.type === 'building' ? { width: 60, height: 60 } : landscapes[piece.kind];
@@ -58,7 +67,7 @@ export function DragPreview({ camera, ghost }: { camera: Camera; ghost: Grab['gh
       }}
     >
       {piece.type === 'building' ? (
-        <img src={'/assets/town/' + piece.kind + '.png'} alt="" />
+        <BuildingArt kind={piece.kind} facing={facing} marker />
       ) : (
         <Sprite kind={piece.kind} />
       )}

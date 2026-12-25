@@ -21,9 +21,12 @@ export function roadLine(from: Point, to: Point) {
     roadSnap({ x: a.x + (dx * i) / n, y: a.y + (dy * i) / n }),
   );
 }
+export const roadClearance = [28, 37, 36, 37] as const;
 export function roadHitsBuilding(p: Point, s: Point) {
   const dy = p.y - s.y;
-  return Math.abs(p.x - s.x) < 37 && dy > -36 && dy < 28;
+  const [south, west, north, east] = roadClearance;
+  const dx = p.x - s.x;
+  return dx > -west && dx < east && dy > -north && dy < south;
 }
 export function roadHitsDecor(p: Point, item: Decor) {
   return overlaps(p, roadStep - 2, roadStep - 2, item);

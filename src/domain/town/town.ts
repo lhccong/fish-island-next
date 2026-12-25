@@ -1,3 +1,4 @@
+import { validFacing, turn } from './facing';
 import {
   plans,
   people,
@@ -180,7 +181,14 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
       ensure(Object.hasOwn(petJobs, cmd.job));
       town.pet = cmd.job;
       break;
+    case 'rotate': {
+      const site = town.sites[cmd.plot];
+      ensure(site);
+      site.facing = turn(site.facing);
+      break;
+    }
     case 'build':
+      ensure(cmd.facing === undefined || validFacing(cmd.facing));
       ensure(
         Object.hasOwn(plans, cmd.kind) &&
           canBuild(town, cmd.kind) &&
@@ -191,6 +199,7 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
         x: cmd.at.x,
         y: cmd.at.y,
         kind: cmd.kind,
+        ...(cmd.facing === undefined ? {} : { facing: cmd.facing }),
         level: 1,
         worker: available(town, cmd.kind),
         branch: null,
@@ -199,6 +208,10 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
     case 'move': {
       const site = town.sites[cmd.plot];
       ensure(site);
+      if (cmd.facing !== undefined) {
+        ensure(validFacing(cmd.facing));
+        site.facing = cmd.facing;
+      }
       if (typeof cmd.to === 'number') {
         const other = town.sites[cmd.to];
         ensure(Number.isInteger(cmd.to) && other && cmd.to !== cmd.plot);
