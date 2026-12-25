@@ -1,4 +1,13 @@
 export {
+  validFacing,
+  turn,
+  facingNames,
+  orient,
+  doorway,
+  type Facing,
+  type OrientedPoint,
+} from './facing';
+export {
   type Fish,
   type Fishing,
   type Fight,
@@ -6,7 +15,7 @@ export {
   validFishing,
   fishStats,
   castLimit,
-  castStatus,
+  remainingCasts,
   fishRewards,
   species,
   basketLimit,
@@ -76,6 +85,7 @@ export {
 } from './fences';
 export type { Fence } from './fences';
 export { roadKey, roadStep, roadSnap, roadLine, roadBlock, roadError } from './roads';
+export { planRoads } from './roadPlan';
 export { canBuild, nextSlot, allowance, validPermits, permitsFor } from './permits';
 export { originalTown } from './example';
 export type { Nature, Decor, Point } from './land';

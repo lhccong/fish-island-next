@@ -1,5 +1,7 @@
+import { MapBuildings } from './MapBuildings';
+import { BuildingArt } from './BuildingArt';
 import { useMemo, useState, type ReactNode } from 'react';
-import { LocateFixed, Minus, Plus, Star } from 'lucide-react';
+import { LocateFixed, Minus, Plus } from 'lucide-react';
 import {
   roadSnap,
   floodedRoad,
@@ -7,8 +9,7 @@ import {
   fenceStep,
   snap,
   linkDistance,
-  people,
-  siteName,
+  type Facing,
   world,
   type Town,
   type Point,
@@ -41,6 +42,8 @@ interface Props {
   town: Town;
   selected: number;
   plan: Kind | null;
+  facing: Facing;
+  grid: boolean;
   at: Point | null;
   invalid: boolean;
   road: RoadEditorState | null;
@@ -61,6 +64,8 @@ export function TownMap({
   road,
   selected,
   plan,
+  grid,
+  facing,
   at,
   invalid,
   onPlace,
@@ -77,9 +82,18 @@ export function TownMap({
   const size = 60 * view.scale;
   const radius = linkDistance * view.scale;
   const cursor = at ?? town.sites[selected];
-  const preview = grab.ghost
-    ? grab.ghost.piece.type === 'building' && !grab.ghost.reason && grab.ghost.at
-    : plan && !invalid && at;
+  const drag = grab.ghost;
+  const dragFacing =
+    drag?.piece.type === 'building' && drag.piece.id !== null
+      ? (town.sites[drag.piece.id]?.facing ?? 0)
+      : 0;
+  const preview = useMemo(() => {
+    if (drag)
+      return drag.piece.type === 'building' && !drag.reason
+        ? { ...drag.at, facing: dragFacing }
+        : null;
+    return plan && !invalid && at ? { ...at, facing } : null;
+  }, [at, drag, dragFacing, facing, invalid, plan]);
   return (
     <>
       <div
@@ -88,6 +102,7 @@ export function TownMap({
         role="group"
         aria-label="小镇地图"
         data-zoom={view.scale.toFixed(3)}
+        data-road-preview={road?.plan ? 'true' : undefined}
         data-camera={Math.round(view.x) + ',' + Math.round(view.y)}
         {...events}
       >
@@ -101,12 +116,14 @@ export function TownMap({
           }}
         >
           <Village
+            additions={road?.plan?.added}
             projects={town.story.projects}
             roads={roads}
             paths={paths}
             fences={fence?.fences ?? town.fences}
             sites={town.sites}
-            preview={preview || null}
+            preview={preview}
+            grid={fence ? 'fences' : grid || (road && road.tool !== 'pan') ? 'tiles' : null}
             pet={town.pet}
           />
           {closed && (
@@ -186,7 +203,7 @@ export function TownMap({
           }}
         />
         {pin && <span className={styles.pin} style={screen(pin)} aria-hidden />}
-        {(fence || landMode || road) && aim && (
+        {(fence || landMode || (road && !road.plan)) && aim && (
           <span className={styles.aim} style={screen(aim)} aria-hidden />
         )}
         {cursor && (
@@ -205,38 +222,18 @@ export function TownMap({
           active={decoration}
           select={onDecor}
         />
-        {town.sites.map((site, i) => {
-          if (!site) return null;
-          const label =
-            i +
-            1 +
-            ' 号 · ' +
-            siteName(site) +
-            (site.worker === null ? '' : ' · ' + people[site.worker]!.name);
-          return (
-            <button
-              type="button"
-              key={i}
-              className={styles.building}
-              style={{ ...screen(site), width: size, height: size }}
-              disabled={!!fence || !!road}
-              {...(!plan ? grab.bind({ type: 'building', kind: site.kind, id: i }) : {})}
-              aria-label={label}
-              aria-pressed={selected === i}
-              title={label}
-              onFocus={(e) => {
-                if (e.currentTarget.matches(':focus-visible')) reveal(site);
-              }}
-              onClick={() => {
-                reveal(site);
-                onChoose(i);
-              }}
-            >
-              <img alt="" src={'/assets/town/' + site.kind + '.png'} />
-              {site.branch && <Star size={14} fill="currentColor" aria-hidden />}
-            </button>
-          );
-        })}
+        <MapBuildings
+          town={town}
+          selected={selected}
+          disabled={!!fence || !!road}
+          placing={!!plan}
+          relocating={
+            drag?.piece.type === 'building' ? drag.piece.id : plan && at ? selected : null
+          }
+          grab={grab}
+          camera={camera}
+          onChoose={onChoose}
+        />
         {pier.marker}
         <StreetScene
           day={day}
@@ -246,7 +243,7 @@ export function TownMap({
           screen={screen}
           scale={view.scale}
         />
-        <DragPreview camera={camera} ghost={grab.ghost} />
+        <DragPreview facing={dragFacing} camera={camera} ghost={grab.ghost} />
         {road?.message && (
           <span className={styles.problem} aria-hidden>
             {road.message}
@@ -264,7 +261,7 @@ export function TownMap({
             data-invalid={invalid}
             style={{ ...screen(at), width: size, height: size }}
           >
-            {plan ? <img alt="" src={'/assets/town/' + plan + '.png'} /> : <Plus size={20} />}
+            {plan ? <BuildingArt kind={plan} facing={facing} marker /> : <Plus size={20} />}
           </span>
         )}
       </div>

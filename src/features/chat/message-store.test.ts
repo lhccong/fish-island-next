@@ -66,6 +66,40 @@ describe('inbound idempotency', () => {
     model.apply([{ type: 'revoke', id: 'b' }]);
     expect(model.store.getState()).toBe(before);
     expect(before.messages.b).toMatchObject({ revoked: true, content: '' });
+    expect(before.revokeState).toEqual({});
+  });
+  it('retains only editable text on local confirmation until the stable row is evicted', () => {
+    const model = createMessageStore();
+    const text = '第一行\n[qqface:1]';
+    const local = { ...event('local', 1, text).message, clientMessageId: 'command' };
+    const confirmed = { ...local, id: 'server' };
+    model.apply([
+      { type: 'message', message: local },
+      { type: 'message', message: confirmed },
+    ]);
+    const pending = { status: 'pending', requestedBySender: true } as const;
+    model.store.setState({ revokeState: { server: pending } });
+    model.apply([
+      { type: 'revoke', id: 'server' },
+      { type: 'message', message: confirmed },
+      { type: 'revoke', id: 'server' },
+    ]);
+    expect(model.store.getState().messages.local).toMatchObject({ revoked: true, content: '' });
+    expect(model.store.getState().revokeState.server).toEqual({ status: 'revoked', text });
+    model.apply(Array.from({ length: 1000 }, (_, index) => event(String(index))));
+    expect(model.store.getState().revokeState).toEqual({});
+  });
+  it.each([
+    '[img]https://example.test/img.png[/img]',
+    '前[redpacket]1[/redpacket]',
+    '[luckybag]2[/luckybag]',
+    '[invite/chess]3[/invite]',
+  ])('does not prepare special messages for editing: %s', (content) => {
+    const model = createMessageStore();
+    model.apply([event('1', 1, content)]);
+    model.store.setState({ revokeState: { '1': { status: 'pending', requestedBySender: true } } });
+    model.apply([{ type: 'revoke', id: '1' }]);
+    expect(model.store.getState().revokeState).toEqual({});
   });
   it('keeps receipt order despite reversed clocks and bounds the window without recent replays', () => {
     const model = createMessageStore();

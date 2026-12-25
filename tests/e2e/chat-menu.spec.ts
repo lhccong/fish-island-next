@@ -199,10 +199,31 @@ for (const skin of builtinSkins)
       ).toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Escape');
       fixture.revoke('1');
-      await expect(own).toContainText('消息已撤回');
+      await expect(own).toContainText('你撤回了一条消息');
       await expect(own).not.toContainText('本人原文');
       await expect(own).toBeFocused();
       await expect(own).not.toHaveAttribute('aria-haspopup');
+      const reedit = own.getByRole('button', { name: '重新编辑', exact: true });
+      await expect(reedit).toBeVisible();
+      await expect(page.getByRole('button', { name: '重新编辑' })).toHaveCount(1);
+      await reedit.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: info.outputPath('reedit.png') });
+      if (mobile) {
+        expect(
+          await reedit.evaluate((el) => parseFloat(getComputedStyle(el, '::before').height)),
+        ).toBeGreaterThanOrEqual(44);
+        await reedit.tap();
+      } else {
+        await reedit.hover();
+        await expect(reedit).toHaveCSS('text-decoration-line', 'underline');
+        await own.press('Tab');
+        await expect(reedit).toBeFocused();
+        await reedit.press('Enter');
+      }
+      await expect(draft).toBeFocused();
+      await page.keyboard.insertText('补充');
+      expect(await draft.textContent()).toBe(prepared + '\n本人原文补充');
+      expect(sends).toHaveLength(2);
       fixture.push('3', '[img]https://menu.test/image.png[/img]');
       await select('3', '复制');
       await expect.poll(fixture.clipboardText).toBe('https://menu.test/image.png');
@@ -217,7 +238,7 @@ for (const skin of builtinSkins)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await expect(draft).toHaveText(prepared);
+      await expect(draft).toHaveText(prepared + '\n本人原文补充');
       expect(errors).toEqual([]);
     });
   }

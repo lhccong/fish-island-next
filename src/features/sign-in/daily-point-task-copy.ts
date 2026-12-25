@@ -33,7 +33,7 @@ export const dailyPointTaskCopy: Record<
   pet_treasure: { name: '营地挖宝', hint: '每次可得 1–10 积分', icon: Shovel },
   free_draw: { name: '每日免费抽奖', hint: '当天首抽免费，部分奖品可折算积分', icon: Gift },
   free_scratch: { name: '每日免费彩票', hint: '刮刮乐「小试牛刀」每天首张免费', icon: TicketCheck },
-  town_fishing: { name: '每日钓鱼', hint: '小镇每 30 分钟可抛一竿，卖鱼得积分', icon: FishingRod },
+  town_fishing: { name: '每日钓鱼', hint: '在小镇钓鱼，卖鱼得积分', icon: FishingRod },
   tower_climb: { name: '宠物爬塔', hint: '通关新楼层获得积分', icon: Castle },
   farm_harvest: { name: '农场收获', hint: '收获作物按结算获得积分', icon: Wheat },
   farm_steal: { name: '农场偷菜', hint: '好友有可偷作物时可获得积分', icon: Sprout },

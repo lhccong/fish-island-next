@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createChatDraft } from './chat-draft';
 
-it('prepares quote, mention and repetition without discarding existing input or retaining quoted bodies', () => {
+it('prepares quote, mention and re-edit without discarding existing input or retaining quoted bodies', () => {
   const draft = createChatDraft('synthetic-a');
   draft.setText('已有输入');
   draft.quote('123', '岛友');
@@ -9,7 +9,7 @@ it('prepares quote, mention and repetition without discarding existing input or 
   draft.mention(' 合成\n岛友 ');
   expect(draft.store.getState().text).toBe('已有输入 @合成 岛友 ');
   expect(draft.selection()).toEqual({ start: 12, end: 12 });
-  draft.repeat('合成原文');
+  draft.reedit('合成原文');
   expect(draft.store.getState().text).toBe('已有输入 @合成 岛友 \n合成原文');
   draft.clearQuote();
   expect(draft.store.getState().quote).toBeNull();

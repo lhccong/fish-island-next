@@ -149,11 +149,13 @@ export function createChatRealtimeController(
         pending.has(id)
       )
         return;
-      const update = (value: 'pending' | 'error') =>
+      const submitted = connection?.revoke(id);
+      const requestedBySender = !!submitted && message.senderId === userId;
+      const update = (status: 'pending' | 'error') =>
         model.store.setState((current) => ({
-          revokeState: { ...current.revokeState, [id]: value },
+          revokeState: { ...current.revokeState, [id]: { status, requestedBySender } },
         }));
-      if (!connection?.revoke(id)) return update('error');
+      if (!submitted) return update('error');
       update('pending');
       pending.set(
         id,

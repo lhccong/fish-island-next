@@ -15,19 +15,28 @@ export function FarmFriendList({
   onVisit: (friend: Friend) => void;
 }) {
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState('desc');
+  const [sort, setSort] = useState('available');
+  const query = search.trim().toLocaleLowerCase();
   const items = friends
-    .filter((f) => f.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
-    .sort((a, b) => (sort === 'desc' ? b.level - a.level : a.level - b.level));
+    .filter((friend) => friend.name.toLocaleLowerCase().includes(query))
+    .map((friend) => {
+      const wait = Math.max(0, Math.ceil(((friend.cooldown ?? now) - now) / 60000));
+      return { friend, wait, available: friend.canSteal && wait === 0 };
+    })
+    .sort((a, b) => {
+      if (sort === 'available' && a.available !== b.available) return a.available ? -1 : 1;
+      return sort === 'asc' ? a.friend.level - b.friend.level : b.friend.level - a.friend.level;
+    });
   return (
     <>
       <div className={styles.filters}>
         <Select
           appearance="pixel"
-          label="好友等级排序"
+          label="好友排序"
           value={sort}
           onValueChange={setSort}
           options={[
+            { value: 'available', label: '可偷优先' },
             { value: 'desc', label: '等级从高到低' },
             { value: 'asc', label: '等级从低到高' },
           ]}
@@ -49,8 +58,7 @@ export function FarmFriendList({
         </p>
       )}
       <ul className={styles.list}>
-        {items.map((f, index) => {
-          const wait = f.cooldown === null ? 0 : Math.max(0, Math.ceil((f.cooldown - now) / 60000));
+        {items.map(({ friend: f, wait, available }, index) => {
           return (
             <li className={styles.row} key={f.id}>
               <span className={styles.rank}>{index + 1}</span>
@@ -59,13 +67,13 @@ export function FarmFriendList({
                 <strong>{f.name || '农场好友'}</strong>
                 <div className={styles.meta}>
                   <span>Lv.{f.level}</span>
-                  <span data-available={f.canSteal && !wait}>
+                  <span data-available={available}>
                     {wait ? (
                       <>
                         <Clock size={12} aria-hidden="true" />
                         {wait >= 60 ? `${Math.ceil(wait / 60)}小时` : `${wait}分钟`}
                       </>
-                    ) : f.canSteal ? (
+                    ) : available ? (
                       <>
                         <Gift size={12} aria-hidden="true" />
                         可偷

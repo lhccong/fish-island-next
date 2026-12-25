@@ -45,7 +45,8 @@ export const MessageRow = memo(function MessageRow({
   );
   const message = useStore(controller.store, (state) => state.messages[id]);
   const group = useStore(controller.store, (state) => state.repetitions[id]);
-  const revoke = useStore(controller.store, (state) => state.revokeState[message?.id ?? id]);
+  const request = useStore(controller.store, (state) => state.revokeState[message?.id ?? id]);
+  const revoke = request?.status === 'revoked' ? undefined : request?.status;
   const connected = useStore(controller.store, (state) => state.connection === 'connected');
   const bubbleRef = useRef<HTMLDivElement>(null);
   useMessageLocationPulse(bubbleRef, navigation, id, locationRevision);
@@ -66,6 +67,7 @@ export const MessageRow = memo(function MessageRow({
   );
   if (!message) return null;
   const self = message.senderId === userId;
+  const reeditText = self && message.revoked && request?.status === 'revoked' ? request.text : null;
   const onRevoke = () =>
     confirmRevoke({ messageKey: id, messageId: message.id, returnFocusRef: bubbleRef });
   if (message.poke)
@@ -119,11 +121,13 @@ export const MessageRow = memo(function MessageRow({
     <div
       ref={bubbleRef}
       className={
-        fishInWorksheet
-          ? styles.bigFishLine
-          : bubbleId
-            ? `${styles.bubble} ${bubbleArtworkClass}`
-            : styles.bubble
+        reeditText
+          ? styles.reeditNotice
+          : fishInWorksheet
+            ? styles.bigFishLine
+            : bubbleId
+              ? `${styles.bubble} ${bubbleArtworkClass}`
+              : styles.bubble
       }
       data-bubble-style={bubbleId}
       {...bubbleArtworkProps(bubbleId ? message.bubbleArtwork : undefined)}
@@ -137,7 +141,21 @@ export const MessageRow = memo(function MessageRow({
       aria-label={`${message.senderName || '岛友'}的消息`}
       aria-haspopup={!message.revoked && !local ? 'menu' : undefined}
     >
-      {message.revoked ? (
+      {reeditText ? (
+        <>
+          你撤回了一条消息
+          <Button
+            variant="inline"
+            className={styles.reeditAction}
+            onClick={() => {
+              composerRef.current?.focus({ preventScroll: true });
+              draft.reedit(reeditText);
+            }}
+          >
+            重新编辑
+          </Button>
+        </>
+      ) : message.revoked ? (
         '消息已撤回'
       ) : message.bigFish ? (
         <>
@@ -166,7 +184,7 @@ export const MessageRow = memo(function MessageRow({
   );
   return (
     <article
-      className={styles.row}
+      className={reeditText ? styles.reeditRow : styles.row}
       data-self={self}
       data-located={locationRevision > 0}
       data-message-id={message.id}
@@ -180,42 +198,44 @@ export const MessageRow = memo(function MessageRow({
           {rowNumber}
         </span>
       )}
-      {!fishInWorksheet && avatar}
+      {!reeditText && !fishInWorksheet && avatar}
       <div className={styles.messageBody}>
-        <div className={styles.meta}>
-          <div className={styles.identity}>
-            {message.bigFish ? (
-              <Button
-                variant="inline"
-                className={styles.bigFishName}
-                aria-label="@大肥鱼"
-                onClick={mentionBigFish}
-              >
-                大肥鱼
-              </Button>
-            ) : (
-              <RemarkName
-                id={message.senderId}
-                name={message.senderName}
-                level={message.senderLevel}
-                titleId={message.senderTitleId}
-                titleIds={message.senderTitleIds}
-                region={message.senderRegion}
-              />
-            )}
-            {!message.bigFish && presentation !== 'worksheet' && (
-              <SenderTitle titleId={message.senderTitleId} level={message.senderLevel} />
-            )}
+        {!reeditText && (
+          <div className={styles.meta}>
+            <div className={styles.identity}>
+              {message.bigFish ? (
+                <Button
+                  variant="inline"
+                  className={styles.bigFishName}
+                  aria-label="@大肥鱼"
+                  onClick={mentionBigFish}
+                >
+                  大肥鱼
+                </Button>
+              ) : (
+                <RemarkName
+                  id={message.senderId}
+                  name={message.senderName}
+                  level={message.senderLevel}
+                  titleId={message.senderTitleId}
+                  titleIds={message.senderTitleIds}
+                  region={message.senderRegion}
+                />
+              )}
+              {!message.bigFish && presentation !== 'worksheet' && (
+                <SenderTitle titleId={message.senderTitleId} level={message.senderLevel} />
+              )}
+            </div>
+            <time dateTime={new Date(message.createdAt).toISOString()}>
+              {new Date(message.createdAt).toLocaleTimeString('zh-CN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+              })}
+            </time>
           </div>
-          <time dateTime={new Date(message.createdAt).toISOString()}>
-            {new Date(message.createdAt).toLocaleTimeString('zh-CN', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: false,
-            })}
-          </time>
-        </div>
+        )}
         <div className={styles.bubbleLine} data-repeat={!!group}>
           {self && message.delivery === 'failed' && (
             <Button

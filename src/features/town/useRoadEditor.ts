@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import {
   distance,
+  planRoads,
   roadBlock,
   roadError,
   roadKey,
@@ -26,9 +27,12 @@ export function useRoadEditor(
   const [tool, select] = useState<Tool>('draw');
   const [message, warn] = useState('');
   const [preview, show] = useState<Draft | null>(null);
+  const [plan, setPlan] = useState<(ReturnType<typeof planRoads> & { roads: Point[] }) | null>(
+    null,
+  );
   const stroke = useRef<Stroke | null>(null);
   const current = history.at(-1) ?? { roads: town.roads, anchor: null };
-  const { roads, anchor } = preview ?? current;
+  const { roads, anchor } = plan ? { roads: plan.roads, anchor: null } : (preview ?? current);
   const conflict = useMemo(
     () => (history.length ? roadError(town, current.roads) : null),
     [history, town, current.roads],
@@ -40,6 +44,19 @@ export function useRoadEditor(
   function cancel() {
     stroke.current = null;
     show(null);
+  }
+  function togglePlan(enabled: boolean) {
+    cancel();
+    warn('');
+    if (!enabled || conflict) {
+      setPlan(null);
+      camera.restoreFrame();
+      return;
+    }
+    const proposal = planRoads(town, current.roads);
+    const combined = [...current.roads, ...proposal.added];
+    setPlan({ ...proposal, roads: combined });
+    camera.frame(proposal.added.length ? proposal.added : current.roads);
   }
   function commit(next: Draft) {
     if (next === current) return;
@@ -68,7 +85,7 @@ export function useRoadEditor(
     return { roads: [...cells.values()], anchor: tool === 'draw' ? roadSnap(to) : null };
   }
   function pick(point: Point) {
-    if (busy || tool === 'pan') return;
+    if (busy || plan || tool === 'pan') return;
     const p = roadSnap(point);
     if (tool === 'draw' && anchor && roadKey(p) === roadKey(anchor)) {
       commit({ roads, anchor: null });
@@ -85,7 +102,7 @@ export function useRoadEditor(
       cancel();
       return;
     }
-    if (busy || tool === 'pan' || e.button !== 0) return;
+    if (busy || plan || tool === 'pan' || e.button !== 0) return;
     const start = camera.project(e);
     stroke.current = { id: e.pointerId, start, last: start, draft: current, dragged: false };
   }
@@ -118,7 +135,15 @@ export function useRoadEditor(
     warn('');
   }
   return {
-    tool,
+    tool: plan ? ('pan' as const) : tool,
+    plan,
+    togglePlan,
+    adopt() {
+      if (busy || !plan?.added.length || conflict) return;
+      commit({ roads: plan.roads, anchor: null });
+      setPlan(null);
+      camera.restoreFrame();
+    },
     roads,
     anchor,
     dirty,
@@ -126,7 +151,11 @@ export function useRoadEditor(
     message: conflict || message,
     conflict,
     pick,
-    cancel,
+    cancel() {
+      cancel();
+      setPlan(null);
+      camera.restoreFrame();
+    },
     handlers: {
       onPointerDown: begin,
       onPointerMove: trace,

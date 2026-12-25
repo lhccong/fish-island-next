@@ -21,7 +21,7 @@ test('像素好友菜单全部主题明暗手机触屏、排序面板与焦点',
               nickname: `合成触屏好友${i}`,
               level: 20 - i,
               avatar: '',
-              canSteal: false,
+              canSteal: i === 11,
             })),
           },
         }),
@@ -58,6 +58,14 @@ test('像素好友菜单全部主题明暗手机触屏、排序面板与焦点',
           }, mode);
           await search.fill('');
           const sort = dialog.getByRole('combobox');
+          const first = dialog.locator('li').first();
+          await expect(first).toContainText('合成触屏好友11');
+          await sort.tap();
+          await page.getByRole('option', { name: '等级从高到低' }).tap();
+          await expect(first).toContainText('合成触屏好友0');
+          await sort.tap();
+          await page.getByRole('option', { name: '可偷优先' }).tap();
+          await expect(first).toContainText('合成触屏好友11');
           const triggerColor = await sort.evaluate((e) => getComputedStyle(e).backgroundColor);
           await sort.tap();
           const popup = page.getByRole('listbox');
@@ -74,6 +82,13 @@ test('像素好友菜单全部主题明暗手机触屏、排序面板与焦点',
           const rect = (await region.boundingBox())!;
           const x = rect.x + rect.width / 2;
           const y = rect.y + rect.height - 30;
+          // Wait for touch momentum to settle before scrolling back and tapping close.
+          const scrollEnd = region.evaluate(
+            (element) =>
+              new Promise<void>((resolve) =>
+                element.addEventListener('scrollend', () => resolve(), { once: true }),
+              ),
+          );
           await cdp.send('Input.dispatchTouchEvent', {
             type: 'touchStart',
             touchPoints: [{ x, y }],
@@ -87,6 +102,7 @@ test('像素好友菜单全部主题明暗手机触屏、排序面板与焦点',
           }
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
           await expect.poll(() => region.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+          await scrollEnd;
           await region.locator('li').last().scrollIntoViewIfNeeded();
           await expect(region.locator('li').last()).toBeVisible();
           expect(await region.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);

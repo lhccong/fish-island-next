@@ -9,7 +9,8 @@ test('全部主题模式视口的旧版好友结构、头像、搜索排序及�
     friendId: String(456 + i),
     nickname: i === 0 ? '合成好友甲' : `合成好友${i}`,
     level: 50 - i,
-    canSteal: i % 2 === 0,
+    canSteal: [0, 2, 4].includes(i),
+    stealCooldown: i === 2 ? new Date(Date.now() + 7200000).toISOString() : null,
     avatar:
       i === 0 ? 'https://farm.test/avatar.svg' : i === 1 ? 'https://farm.test/broken.png' : '',
   }));
@@ -51,7 +52,18 @@ test('全部主题模式视口的旧版好友结构、头像、搜索排序及�
         await expect(dialog.getByRole('img', { name: '合成好友1的头像' })).toHaveText('合');
         if (skin.id === 'wechat')
           await page.screenshot({ path: testInfo.outputPath(`friends-full-${mode}-${width}.png`) });
-        const sort = dialog.getByRole('combobox', { name: '好友等级排序' });
+        const sort = dialog.getByRole('combobox', { name: '好友排序' });
+        await expect(sort).toHaveText('可偷优先');
+        await expect(rows.locator('strong')).toContainText([
+          '合成好友甲',
+          '合成好友4',
+          '合成好友1',
+          '合成好友2',
+        ]);
+        await expect(rows.nth(3)).toContainText('小时');
+        await sort.click();
+        await page.getByRole('option', { name: '等级从高到低' }).click();
+        await expect(rows.nth(1).locator('strong')).toHaveText('合成好友1');
         await sort.click();
         await page.getByRole('option', { name: '等级从低到高' }).click();
         await expect(rows.first()).toContainText('合成好友27');
@@ -89,7 +101,7 @@ test('全部主题模式视口的旧版好友结构、头像、搜索排序及�
         await dialog.getByRole('button', { name: '访客', exact: true }).click();
         await expect(dialog.getByText('收走 萝卜 · 2 积分')).toBeVisible();
         await dialog.getByRole('button', { name: '同玩好友' }).click();
-        await expect(dialog.getByRole('combobox')).toBeVisible();
+        await expect(sort).toHaveText('可偷优先');
         await dialog.getByRole('searchbox').fill('甲');
         await dialog.getByRole('button', { name: '拜访', exact: true }).click();
         await expect(page.getByRole('heading', { name: '合成好友甲的农场' })).toBeVisible();

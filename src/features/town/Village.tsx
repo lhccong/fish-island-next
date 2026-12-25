@@ -1,5 +1,6 @@
+import { BuildGrid, type GridMode } from './BuildGrid';
 import { memo, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { world, type Town, type Point } from '@/domain/town';
+import { world, type Town, type OrientedPoint, type Point } from '@/domain/town';
 import { TownPetContext } from './companion';
 import { meadow } from './grass';
 import { drawVillage, streets } from './paths';
@@ -31,6 +32,8 @@ function Walker({
   );
 }
 export const Village = memo(function Village({
+  grid,
+  additions,
   projects,
   sites,
   preview,
@@ -39,8 +42,10 @@ export const Village = memo(function Village({
   fences,
   roads,
 }: {
+  additions: Point[] | undefined;
   sites: Town['sites'];
-  preview: Point | null;
+  grid: GridMode | null;
+  preview: OrientedPoint | null;
   projects: Town['story']['projects'];
   pet: Town['pet'];
   paths: ReturnType<typeof streets>;
@@ -78,7 +83,18 @@ export const Village = memo(function Village({
   return (
     <>
       <canvas aria-hidden ref={base} width={world.width / 2} height={world.height / 2} />
+      {grid && <BuildGrid mode={grid} />}
       <canvas aria-hidden ref={ref} width={world.width / 2} height={world.height / 2} />
+      {additions && additions.length > 0 && (
+        <svg
+          className={styles.proposed}
+          viewBox={'0 0 ' + world.width + ' ' + world.height}
+          role="img"
+          aria-label={'预览新增道路 ' + additions.length + ' 格'}
+        >
+          <path d={additions.map((p) => 'M' + p.x + ' ' + p.y + 'h.1').join('')} />
+        </svg>
+      )}
       {visitors.map(({ id, points }) => (
         <Walker key={id} points={points} delay={id + 2} />
       ))}

@@ -199,6 +199,31 @@
   justify-content: space-between;
   flex-wrap: wrap;
 }
+.roadProposal {
+  display: grid;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@container town (max-width:760px) {
+  .body:has(.roadProposal) {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .roadProposal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .roadProposal .actions {
+    border: 0;
+    padding: 0;
+    flex: none;
+  }
+  .roadProposal .actions button:first-child {
+    display: none;
+  }
+}
 .member {
   display: grid;
   gap: 8px;
@@ -260,11 +285,22 @@
   max-width: 700px;
   margin: auto;
 }
-.placement img {
+.detail .profile {
+  gap: 8px;
+  width: 100%;
+}
+.detail .profile button {
+  margin-left: auto;
+  flex: none;
+}
+.detail .profile [data-facing],
+.placement [data-facing] {
+  flex: none;
   width: 48px;
+  height: 48px;
 }
 .placement .row {
-  flex-wrap: wrap;
+  width: 100%;
 }
 .placement .row > div {
   min-width: 0;

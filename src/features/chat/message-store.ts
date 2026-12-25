@@ -1,6 +1,28 @@
 import { projectRepetitions, type RepetitionView } from './repetition';
 import { createStore } from 'zustand/vanilla';
-import type { ChatConnectionState, ChatEvent, ReceivedMessage } from '@/domain/chat';
+import {
+  parseInvitationText,
+  parseMessageContent,
+  parseMusicMessage,
+  type ChatConnectionState,
+  type ChatEvent,
+  type ReceivedMessage,
+} from '@/domain/chat';
+
+type RevokeState =
+  { status: 'pending' | 'error'; requestedBySender: boolean } | { status: 'revoked'; text: string };
+
+function canReedit(message: ReceivedMessage) {
+  const { content } = message;
+  return (
+    !message.poke &&
+    !message.bigFish &&
+    !!content.trim() &&
+    !parseMusicMessage(content) &&
+    parseMessageContent(content).every((part) => part.kind === 'text') &&
+    parseInvitationText(content).every((part) => part.kind === 'text')
+  );
+}
 
 interface MessageState extends RepetitionView {
   blockedSenders: ReadonlySet<string>;
@@ -9,7 +31,7 @@ interface MessageState extends RepetitionView {
   ids: readonly string[];
   messages: Readonly<Record<string, ReceivedMessage>>;
   connection: ChatConnectionState;
-  revokeState: Readonly<Record<string, 'pending' | 'error'>>;
+  revokeState: Readonly<Record<string, RevokeState>>;
 }
 export function isMessageHidden(
   state: Pick<MessageState, 'blockedSenders' | 'showBigFish'>,
@@ -107,12 +129,17 @@ export function createMessageStore() {
           const key =
             Object.keys(messages).find((key) => messages[key]!.id === event.id) ?? event.id;
           const existing = messages[key];
+          const request = revokeState[event.id];
           if (existing && !existing.revoked) {
+            if (
+              request &&
+              request.status !== 'revoked' &&
+              request.requestedBySender &&
+              canReedit(existing)
+            )
+              revokeState[event.id] = { status: 'revoked', text: existing.content };
+            else delete revokeState[event.id];
             messages[key] = { ...existing, content: '', revoked: true };
-            changed = true;
-          }
-          if (revokeState[event.id]) {
-            delete revokeState[event.id];
             changed = true;
           }
         } else {
@@ -180,8 +207,8 @@ export function createMessageStore() {
         for (const key of evicted) {
           evictedIds.add(messages[key]!.id);
           if (evictedIds.size > 10000) evictedIds.delete(evictedIds.values().next().value!);
+          delete revokeState[messages[key]!.id];
           delete messages[key];
-          delete revokeState[key];
         }
         ids = ordered.filter((key) => !!messages[key]);
       }

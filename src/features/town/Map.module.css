@@ -32,6 +32,13 @@
   border-radius: 50%;
   font: bold 20px/1 sans-serif;
 }
+.proposed {
+  stroke: var(--color-action);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 0 var(--color-on-accent));
+}
+.proposed,
 .world canvas {
   position: absolute;
   inset: 0;
@@ -103,13 +110,13 @@
   min-width: 44px;
   min-height: 44px;
 }
-.building img,
-.preview img {
+.building [data-facing],
+.preview [data-facing] {
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.building svg {
+.building svg:not([data-facing]) {
   position: absolute;
   top: 0;
   right: 0;
@@ -146,7 +153,7 @@
 .preview {
   color: var(--color-accent-text);
 }
-.preview img {
+.preview [data-facing] {
   opacity: 0.85;
 }
 .range[data-invalid='true'] {
@@ -236,6 +243,10 @@
 .building:disabled {
   pointer-events: none;
 }
+.map[data-road-preview] :is(.building, .decor):disabled {
+  min-width: 0;
+  min-height: 0;
+}
 .pin,
 .aim {
   position: absolute;
@@ -320,4 +331,34 @@
   .tools {
     justify-content: center;
   }
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-game-ink);
+  opacity: 0.26;
+  pointer-events: none;
+}
+.direction {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.direction::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 5px);
+  border: 7px solid transparent;
+  border-top: 9px solid var(--color-accent-text);
+  filter: drop-shadow(0 1px 0 var(--color-surface));
+}
+
+.building[data-relocating] {
+  opacity: 0.23;
 }

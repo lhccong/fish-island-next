@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { center, world, distance, type Point } from '@/domain/town';
 
-type Size = { width: number; height: number };
+type Size = { width: number; height: number; overview?: boolean };
 type View = Point & { scale: number };
 const limit = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 function scales(size: Size) {
-  const min = Math.max(0.78, size.width / world.width, size.height / world.height);
+  const min = Math.max(
+    size.overview ? 0.3 : 0.78,
+    size.width / world.width,
+    size.height / world.height,
+  );
   return {
     min,
     base: Math.max(min, Math.min(1.25, 0.82 + size.width / 2900)),
@@ -44,8 +48,13 @@ const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) /
 
 export function useCamera() {
   const root = useRef<HTMLDivElement>(null);
-  const [size, resize] = useState<Size>({ width: 0, height: 0 });
-  const [state, set] = useState<View | null>(null);
+  const [viewport, resize] = useState<Size>({ width: 0, height: 0 });
+  const [normal, setNormal] = useState<View | null>(null);
+  const [preview, setPreview] = useState<View | null>(null);
+  const [overview, setOverview] = useState(false);
+  const size = useMemo(() => ({ ...viewport, overview }), [viewport, overview]);
+  const state = overview ? preview : normal;
+  const set = overview ? setPreview : setNormal;
   const { base, min, max } = scales(size);
   const view = camera(state ?? { ...center, scale: base }, size);
   const fingers = useRef(new Map<number, Point>());
@@ -76,7 +85,7 @@ export function useCamera() {
     }
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
-  }, [size, base]);
+  }, [size, base, set]);
   function down(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
     const active = fingers.current;
@@ -121,6 +130,31 @@ export function useCamera() {
   }
   return {
     root,
+    restoreFrame: () => setOverview(false),
+    frame(points: readonly Point[]) {
+      if (!points.length) return;
+      setOverview(true);
+      setPreview(view);
+      if (
+        points.every((p) => {
+          const { left, top } = screen(p);
+          return left >= 32 && top >= 62 && left <= size.width - 32 && top <= size.height - 32;
+        })
+      )
+        return;
+      const xs = points.map((p) => p.x),
+        ys = points.map((p) => p.y);
+      const left = Math.min(...xs),
+        right = Math.max(...xs);
+      const top = Math.min(...ys),
+        bottom = Math.max(...ys);
+      const scale = Math.min(
+        view.scale,
+        size.width / (right - left + 96),
+        size.height / (bottom - top + 144),
+      );
+      setPreview({ x: (left + right) / 2, y: (top + bottom) / 2 - 24, scale });
+    },
     project: (p: { clientX: number; clientY: number }) => unproject(local(root.current!, p)),
     resetDrag: () => {
       dragged.current = false;

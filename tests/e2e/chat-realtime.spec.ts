@@ -122,7 +122,8 @@ for (const skin of builtinSkins)
       if (page.viewportSize()!.width <= 760) await revokeItem.tap();
       else await revokeItem.click();
       await confirmRevoke(page);
-      await expect(own).toContainText('消息已撤回');
+      await expect(own).toContainText('你撤回了一条消息');
+      await expect(own.getByRole('button', { name: '重新编辑' })).toBeVisible();
       expect(revokes).toBe(2);
       socket!.send(message('5', '本人待撤回', '123'));
       await expect(own).not.toContainText('本人待撤回');

@@ -36,7 +36,7 @@ export function createChatDraft(ownerId: string) {
       const mention = `@${name.trim().replace(/\s+/g, ' ') || '岛友'} `;
       setText(text + (text && !/\s$/.test(text) ? ' ' : '') + mention);
     },
-    repeat(content: string) {
+    reedit(content: string) {
       const { text } = store.getState();
       setText(text + (text && !text.endsWith('\n') ? '\n' : '') + content);
     },

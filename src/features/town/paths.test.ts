@@ -1,6 +1,19 @@
 import { expect, it } from 'vitest';
-import { changeTown, originalTown, roadLine, roadKey } from '@/domain/town';
+import { changeTown, originalTown, roadLine, roadKey, planRoads, dock } from '@/domain/town';
 import { doorstep, streets } from './paths';
+
+it('自动方案按实际门口坐标接入员工步行路网', () => {
+  const town = originalTown(0);
+  const { added, unreachable } = planRoads(town, []);
+  expect(unreachable).toEqual([]);
+  for (const street of streets(town.sites, added)) {
+    expect(street.points).toContainEqual(dock);
+    const site = town.sites[street.id]!;
+    const start = street.points[0]!;
+    expect(Math.abs(start.x - site.x)).toBeLessThanOrEqual(12);
+    expect(start.y - site.y).toBeGreaterThanOrEqual(28);
+  }
+});
 
 it('店门口的短接道只连正前方一格内的路，偏离网格时也能接到路端', () => {
   const shop = { x: 697, y: 433 };
@@ -69,4 +82,28 @@ it('单店游客也会走遍相连的路段，包括闭环的最后一段，不�
     .slice(1)
     .map((p, i) => [roads.indexOf(points[i]!), roads.indexOf(p)].sort().join('-'));
   expect(new Set(edges)).toEqual(new Set(['0-1', '1-2', '2-3', '0-3', '0-4']));
+});
+
+it('四个方向的员工在门前停留，自动规划后从对应入口走到码头', () => {
+  const town = originalTown(0);
+  const center = { x: 780, y: 480 };
+  const entries = [
+    [780, 511, 780, 528],
+    [749, 480, 732, 480],
+    [780, 449, 780, 432],
+    [811, 480, 828, 480],
+  ] as const;
+  for (const facing of [0, 1, 2, 3] as const) {
+    const [x, y, roadX, roadY] = entries[facing];
+    const site = { ...town.sites[0]!, ...center, facing };
+    const sites = [site];
+    expect(streets(sites)[0]!.points).toEqual([{ x, y }]);
+    const { added, unreachable } = planRoads({ sites, scenery: [] }, []);
+    expect(unreachable).toEqual([]);
+    const lane = streets(sites, added)[0]!;
+    expect(lane.points[0]).toEqual({ x: roadX, y: roadY });
+    expect(lane.points).toContainEqual(dock);
+    expect(doorstep(site, added)).not.toBeNull();
+    expect(planRoads({ sites, scenery: [] }, added).added).toEqual([]);
+  }
 });

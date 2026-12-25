@@ -131,7 +131,8 @@
   color: var(--color-muted);
 }
 
-.bigFishLine:focus-visible {
+.bigFishLine:focus-visible,
+.reeditNotice:focus-visible {
   outline: 2px var(--focus-outline-style, solid) var(--color-accent-text);
   outline-offset: 0;
 }
@@ -318,6 +319,53 @@
   background: transparent;
   color: var(--color-muted);
   font-size: 0.75rem;
+}
+.reeditRow {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 12px;
+}
+.reeditRow[data-presentation='worksheet'] {
+  grid-template-columns: var(--chat-sheet-columns);
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.reeditRow .rowNumber {
+  place-self: stretch;
+  align-content: center;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+.reeditRow .messageBody {
+  grid-column: 1 / -1;
+  max-width: 100%;
+}
+.reeditRow .rowNumber + .messageBody {
+  grid-column-start: 2;
+}
+.reeditNotice {
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  color: color-mix(in srgb, var(--color-muted) 85%, var(--color-text));
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+}
+.reeditAction {
+  margin-inline-start: 8px;
+}
+@media (max-width: 760px) {
+  .reeditNotice {
+    padding-block: 12px;
+    font-size: 0.8125rem;
+    line-height: 22px;
+  }
 }
 .revoke {
   display: flex;
@@ -649,6 +697,9 @@
   box-shadow: inset 3px 0 var(--color-accent);
 }
 @container chat-conversation (max-width: 640px) {
+  .reeditRow[data-presentation='worksheet'] {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
   .row[data-presentation='worksheet'] .bigFishLine[data-revoked='false'] {
     --big-fish-sprite-width: 52px;
   }
@@ -749,6 +800,7 @@
     ),
     repeating-linear-gradient(to bottom, transparent 0 21px, var(--color-border) 21px 22px);
 }
+:global([data-floating-excel='true']) .reeditRow[data-presentation='worksheet'],
 :global([data-floating-excel='true']) .row[data-presentation='worksheet'] {
   grid-template-columns: var(--chat-sheet-columns);
   grid-template-rows: minmax(22px, auto) auto;
