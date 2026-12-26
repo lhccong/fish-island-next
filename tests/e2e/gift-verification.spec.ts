@@ -4,7 +4,7 @@ import { setupAdmin } from './admin-fixture';
 import { setupChatMenu, expectNoPageOverflow } from './chat-menu-fixture';
 import { routeGiftActionTickets } from './gift-action-ticket-fixture';
 
-import { slide, puzzleImages, checkPuzzleScroll } from './verification-fixture';
+import { slide, cancelSlide, puzzleImages, checkPuzzleScroll } from './verification-fixture';
 
 test.setTimeout(60000);
 
@@ -42,7 +42,7 @@ for (const skin of builtinSkins)
       await page.goto('/admin/user', { waitUntil: 'domcontentloaded' });
       const dialog = page.getByRole('dialog', { name: '滑块验证' });
       const slider = dialog.getByRole('slider');
-      const confirm = dialog.getByRole('button', { name: '验证并继续' });
+      await expect(dialog.getByRole('button', { name: '验证并继续' })).toHaveCount(0);
       await expect(slider).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
       await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
@@ -50,7 +50,6 @@ for (const skin of builtinSkins)
       expect(state.requests).toHaveLength(0);
       expect(reads).toBe(1);
       await slide(page, slider, isMobile);
-      await press(confirm);
       const target = page.getByRole('button', { name: '要求验证', exact: true });
       await expect(target).toBeVisible();
       expect(reads).toBe(2);
@@ -62,7 +61,6 @@ for (const skin of builtinSkins)
       expect(writes).toBe(1);
       await expectNoPageOverflow(page);
       await slide(page, slider, isMobile);
-      await press(confirm);
       await expect(page.getByText('已要求验证', { exact: true })).toBeVisible();
       expect(writes).toBe(2);
       expect(puzzles).toBe(2);
@@ -153,12 +151,17 @@ for (const skin of builtinSkins)
           json: { code: 0, data: puzzles === 1 ? null : { id, ...pictures } },
         });
       });
-      await page.route('**/api/gift/verification/check', (route) => {
+      let finishCheck!: () => void;
+      const checking = new Promise<void>((resolve) => {
+        finishCheck = resolve;
+      });
+      await page.route('**/api/gift/verification/check', async (route) => {
         const answer = route.request().postDataJSON();
         expect(answer.id).toBe(String(puzzles));
         attempts++;
         if (Math.abs(answer.x - 130) > 5)
           return route.fulfill({ json: { code: 50001, message: '拼图未对齐' } });
+        await checking;
         pending = false;
         return route.fulfill({ json: { code: 0, data: true } });
       });
@@ -184,22 +187,30 @@ for (const skin of builtinSkins)
       await press(grab);
       const dialog = page.getByRole('dialog', { name: '滑块验证' });
       const slider = dialog.getByRole('slider');
-      const confirm = dialog.getByRole('button', { name: '验证并继续' });
+      const refresh = dialog.getByRole('button', { name: '换一张' });
       const retry = dialog.getByRole('button', { name: '重试' });
       await expect(dialog.getByText('正在加载拼图…')).toBeVisible();
       release();
       await expect(dialog.getByRole('alert')).toContainText('未获取到拼图');
       await press(retry);
       await expect(slider).toBeVisible();
+      await cancelSlide(page, slider, isMobile);
+      await press(refresh);
+      await expect(slider).toHaveValue('0');
+      await expect.poll(() => puzzles).toBe(3);
       await page.keyboard.press('Escape');
       await expect(grab).toBeFocused();
       expect(writes).toBe(1);
       expect(attempts).toBe(0);
       await press(grab);
       await expect(slider).toBeVisible();
-      await expect(confirm).toBeDisabled();
+      await expect(dialog.getByRole('button', { name: '验证并继续' })).toHaveCount(0);
+      await slider.press('Enter');
       await slider.press('ArrowRight');
-      await press(confirm);
+      await slider.press('ArrowRight');
+      await expect(slider).toHaveValue('2');
+      expect(attempts).toBe(0);
+      await slider.press('Enter');
       await expect(dialog.getByRole('alert')).toContainText('拼图未对齐');
       expect(writes).toBe(2);
       await press(retry);
@@ -209,8 +220,15 @@ for (const skin of builtinSkins)
       await expect(region).toHaveCSS('padding-right', isMobile ? '20px' : '24px');
       await expectNoPageOverflow(page);
       if (skin.id === 'wechat') await dialog.screenshot({ path: info.outputPath('slider.png') });
-      await checkPuzzleScroll(page, region, slider, confirm, isMobile);
-      await slide(page, slider, isMobile);
+      await checkPuzzleScroll(page, region, slider, refresh, isMobile);
+      await slide(page, slider, isMobile, async () => {
+        await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(100);
+        expect(attempts).toBe(1);
+        await expect(slider).toBeEnabled();
+      });
+      await expect(dialog.getByText('正在验证…')).toBeVisible();
+      await expect(slider).toBeDisabled();
+      await expect.poll(() => attempts).toBe(2);
       const value = await slider.inputValue();
       const count = puzzles;
       for (const [id, color] of [
@@ -230,7 +248,8 @@ for (const skin of builtinSkins)
         await expect(slider).toHaveValue(value);
         expect(puzzles).toBe(count);
       }
-      await press(confirm);
+      expect(writes).toBe(2);
+      finishCheck();
       await expect(card).toContainText('抢到 7 积分');
       expect(writes).toBe(3);
       expect(attempts).toBe(2);
@@ -270,7 +289,6 @@ for (const skin of builtinSkins)
       await press(join);
       await expect(slider).toBeVisible();
       await slide(page, slider, isMobile);
-      await press(confirm);
       await expect(detail.getByRole('button', { name: '已参与' })).toBeDisabled();
       expect(writes).toBe(6);
       expect(attempts).toBe(3);

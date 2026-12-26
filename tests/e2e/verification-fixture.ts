@@ -1,6 +1,11 @@
 import { expect, type Page, type Locator } from '@playwright/test';
 
-export async function slide(page: Page, slider: Locator, mobile: boolean) {
+export async function slide(
+  page: Page,
+  slider: Locator,
+  mobile: boolean,
+  beforeRelease?: () => Promise<void>,
+) {
   await slider.scrollIntoViewIfNeeded();
   const box = (await slider.boundingBox())!;
   const y = box.y + box.height / 2;
@@ -9,11 +14,47 @@ export async function slide(page: Page, slider: Locator, mobile: boolean) {
     await page.mouse.move(box.x + 8, y);
     await page.mouse.down();
     await page.mouse.move(end, y, { steps: 8 });
+    await beforeRelease?.();
+    if (!beforeRelease) await page.mouse.move(end, box.y + box.height + 4);
     await page.mouse.up();
-  } else await dragTouch(page, box.x + 8, y, end - box.x - 8, 0);
+  } else await dragTouch(page, box.x + 8, y, end - box.x - 8, 0, beforeRelease);
 }
 
-async function dragTouch(page: Page, x: number, y: number, dx: number, dy: number) {
+export async function cancelSlide(page: Page, slider: Locator, mobile: boolean) {
+  const box = (await slider.boundingBox())!;
+  const y = box.y + box.height / 2;
+  const end = box.x + box.width / 2;
+  if (mobile) {
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box.x + 8, y }],
+    });
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: end, y }],
+    });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await touch.detach();
+  } else {
+    await page.mouse.move(box.x + 8, y);
+    await page.mouse.down();
+    await page.mouse.move(end, y);
+    await page.mouse.move(box.x, y);
+    await page.mouse.up();
+    await expect(slider).toHaveValue('0');
+  }
+  await expect(slider).toBeEnabled();
+}
+
+async function dragTouch(
+  page: Page,
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  beforeRelease?: () => Promise<void>,
+) {
   const touch = await page.context().newCDPSession(page);
   await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   for (let i = 1; i <= 6; i++) {
@@ -22,6 +63,7 @@ async function dragTouch(page: Page, x: number, y: number, dx: number, dy: numbe
       touchPoints: [{ x: x + (dx * i) / 6, y: y + (dy * i) / 6 }],
     });
   }
+  await beforeRelease?.();
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await touch.detach();
 }
@@ -49,7 +91,7 @@ export async function checkPuzzleScroll(
   page: Page,
   region: Locator,
   slider: Locator,
-  confirm: Locator,
+  refresh: Locator,
   isMobile: boolean,
 ) {
   const viewport = page.viewportSize()!;
@@ -74,7 +116,7 @@ export async function checkPuzzleScroll(
   const rail = region.locator('..').locator('[data-orientation="vertical"]');
   if (isMobile) await expect(rail).toBeHidden();
   else await expect(rail).toHaveCSS('opacity', '1');
-  await expect(confirm).toBeInViewport();
+  await expect(refresh).toBeInViewport();
   if (scroll) {
     await scroll.evaluate(({ end }) => end);
     await scroll.dispose();

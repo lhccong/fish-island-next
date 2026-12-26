@@ -63,12 +63,12 @@ export function VerificationDialog({ port, onClose, onVerified }: Props) {
     return () => request.abort();
   }, [port, round]);
 
-  async function verify() {
+  async function verify(x: number) {
     const signal = pending.current?.signal;
-    if (!signal || signal.aborted || state.phase !== 'ready' || !state.x) return;
-    setState({ ...state, phase: 'checking' });
+    if (!signal || signal.aborted || state.phase !== 'ready' || !x) return;
+    setState({ ...state, phase: 'checking', x });
     try {
-      await port.verify(state.puzzle.id, state.x, signal);
+      await port.verify(state.puzzle.id, x, signal);
       if (!signal.aborted) onVerified();
     } catch (error) {
       if (!signal.aborted) setState(failure(error));
@@ -79,7 +79,7 @@ export function VerificationDialog({ port, onClose, onVerified }: Props) {
     <Dialog
       open
       title="滑块验证"
-      description="拖动滑块，让拼图与缺口对齐"
+      description="松开滑块自动验证，也可用方向键调整后按 Enter 验证"
       hideDescription
       layer="nested"
       className={styles.dialog ?? ''}
@@ -107,13 +107,16 @@ export function VerificationDialog({ port, onClose, onVerified }: Props) {
                 />
               </div>
               <Slider
-                label="拖动滑块，让拼图与缺口对齐"
+                label="拖动滑块对齐缺口，松开验证"
                 min={0}
                 max={state.puzzle.max}
                 value={state.x}
                 valueText={`${Math.round((100 * state.x) / state.puzzle.max)}%`}
                 disabled={state.phase === 'checking'}
-                onValueChange={(x) => setState({ ...state, x })}
+                onValueChange={(x) =>
+                  setState((current) => (current.phase === 'ready' ? { ...current, x } : current))
+                }
+                onValueCommit={(x) => void verify(x)}
               />
             </>
           )}
@@ -128,13 +131,12 @@ export function VerificationDialog({ port, onClose, onVerified }: Props) {
             setRound((value) => value + 1);
           }}
         >
-          {state.phase === 'failed' ? '重试' : '换一张'}
-        </Button>
-        <Button disabled={state.phase !== 'ready' || !state.x} onClick={() => void verify()}>
           {state.phase === 'checking' ? (
             <LoadingIndicator compact>正在验证…</LoadingIndicator>
+          ) : state.phase === 'failed' ? (
+            '重试'
           ) : (
-            '验证并继续'
+            '换一张'
           )}
         </Button>
       </div>
