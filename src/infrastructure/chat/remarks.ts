@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import type { ChatRemarksPort, UserRemarks } from '@/domain/chat';
 
@@ -29,7 +30,7 @@ export function createChatRemarks(
   async function request(signal: AbortSignal, remarks?: UserRemarks) {
     const credential = token();
     if (!credential) throw new Error('请登录后使用备注');
-    const response = await fetch(
+    const response = await apiFetch(
       `${baseUrl.replace(/\/+$/, '')}/api/userRemark/${remarks ? 'save' : 'get'}`,
       {
         method: remarks ? 'POST' : 'GET',
@@ -37,7 +38,7 @@ export function createChatRemarks(
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json', [credential.name]: credential.value },
         ...(remarks ? { body: JSON.stringify({ content: JSON.stringify(remarks) }) } : {}),
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
       },
     );
     if (response.status === 401) {

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { AnnualReportPort } from '@/domain/annual-report';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import { decode, object } from './decode';
@@ -15,12 +16,13 @@ export function createAnnualReportClient(
   async function request(signal: AbortSignal, year?: number) {
     const token = credential();
     if (!token) return expired();
-    const response = await fetch(year ? endpoint + '?year=' + year : endpoint, {
+    const response = await apiFetch(year ? endpoint + '?year=' + year : endpoint, {
       method: year ? 'POST' : 'GET',
       credentials: 'include',
       cache: 'no-store',
       headers: { [token.name]: token.value },
-      signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+      signal,
+      timeoutMs: 45000,
     });
     signal.throwIfAborted();
     if (response.status === 401) return expired();

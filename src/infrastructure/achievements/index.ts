@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { AchievementPort, AchievementSummary } from '@/domain/achievements';
 import { AuthError, type SessionToken } from '@/domain/auth';
 
@@ -70,11 +71,11 @@ export function createAchievementClient(
     try {
       const token = credential();
       if (!token) throw new AuthError('unauthorized', '请先登录');
-      const response = await fetch(claim ? url + '/claim' : url, {
+      const response = await apiFetch(claim ? url + '/claim' : url, {
         method: claim ? 'POST' : 'GET',
         headers: new Headers({ [token.name]: token.value }),
         credentials: 'include',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');
       if (!response.ok) throw new Error('成就服务暂不可用，请重试');

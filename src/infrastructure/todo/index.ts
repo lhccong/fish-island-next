@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import type { TodoPort, TodoTask } from '@/domain/todo';
 import { decodeTodoSnapshot } from './snapshot';
@@ -20,11 +21,11 @@ export function createTodoClient(
       if (!token) throw new AuthError('unauthorized', '请先登录');
       const headers = new Headers({ [token.name]: token.value });
       if (records) headers.set('Content-Type', 'application/json');
-      const response = await fetch(`${url}/${path}`, {
+      const response = await apiFetch(`${url}/${path}`, {
         method: 'POST',
         headers,
         credentials: 'include',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(records ? { body: JSON.stringify({ todoData: records }) } : {}),
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');

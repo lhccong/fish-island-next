@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { createVisits } from './visits';
 import type { SessionToken } from '@/domain/auth';
 import {
@@ -246,8 +247,7 @@ export function createTownClient(
     const token = credential();
     if (!token || (path && (loadedWith?.name !== token.name || loadedWith.value !== token.value)))
       return expired();
-    const timeout = AbortSignal.timeout(15000);
-    const response = await fetch(url + path, {
+    const response = await apiFetch(url + path, {
       method: action ? 'POST' : 'GET',
       cache: 'no-store',
       credentials: 'include',
@@ -256,7 +256,7 @@ export function createTownClient(
         ...(action ? { 'Content-Type': 'application/json' } : {}),
       },
       body: action ? JSON.stringify(action) : null,
-      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
+      signal,
     });
     signal?.throwIfAborted();
     if (response.status === 401) return expired();

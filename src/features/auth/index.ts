@@ -1,3 +1,5 @@
+export { VerificationDialog } from './VerificationDialog';
+export { createVerificationController } from './model/verification-controller';
 export { createAuthController } from './model/auth-controller';
 export { AuthProvider } from './AuthProvider';
 export { useAuth } from './use-auth';

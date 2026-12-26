@@ -58,6 +58,9 @@ test('宽屏画纸铺满、笔尖定位、缩放保留与减少动态效果', as
   }
   const dots = await snapshot();
   expect(dots !== blank).toBe(true);
+  const original = await canvas.evaluateHandle((e: HTMLCanvasElement) =>
+    e.getContext('2d')!.getImageData(0, 0, e.width, e.height),
+  );
   const ratio = await canvas.evaluate((e: HTMLCanvasElement) => e.width / e.height);
   expect(ratio).toBeCloseTo(box.width / box.height, 2);
   await page.screenshot({ path: info.outputPath('edges.png') });
@@ -69,7 +72,15 @@ test('宽屏画纸铺满、笔尖定位、缩放保留与减少动态效果', as
   await canvas.click({ position: { x: 7, y: 7 } });
   expect((await snapshot()) === dots).toBe(false);
   await page.getByRole('button', { name: '撤销' }).click();
-  expect((await snapshot()) === dots).toBe(true);
+  // Edge 重新分配画纸后可能使用不同的 PNG 编码，逐像素检查撤销。
+  expect(
+    await canvas.evaluate((e: HTMLCanvasElement, before) => {
+      if (e.width !== before.width || e.height !== before.height) return false;
+      const restored = e.getContext('2d')!.getImageData(0, 0, e.width, e.height);
+      return restored.data.every((value, index) => value === before.data[index]);
+    }, original),
+  ).toBe(true);
+  await original.dispose();
   await page.setViewportSize({ width: 1810, height: 909 });
   await assertDrawLayout(page, 1810);
   await page.getByRole('button', { name: '保存', exact: true }).click();
@@ -78,11 +89,12 @@ test('宽屏画纸铺满、笔尖定位、缩放保留与减少动态效果', as
   await expect(page.getByText('画家正在创作，保存后就能看到画作')).toBeVisible();
   await page.getByRole('heading', { name: '合成画家的画室' }).scrollIntoViewIfNeeded();
   await assertDrawLayout(page, 1810);
-  fixture.state.room.drawData = dots;
+  const saved = fixture.state.saves[0]!;
+  fixture.state.room.drawData = saved;
   fixture.refresh();
-  await expectSavedImage(page, dots);
+  await expectSavedImage(page, saved);
   await page.screenshot({ path: info.outputPath('wide.png') });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expectSavedImage(page, dots);
+  await expectSavedImage(page, saved);
   await assertDrawLayout(page, 390);
 });

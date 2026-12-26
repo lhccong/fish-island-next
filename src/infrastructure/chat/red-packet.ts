@@ -1,8 +1,9 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { RedPacketDetail, RedPacketPort, RedPacketRecord } from '@/domain/chat';
 import { RedPacketCreateError } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
-import { giftVerificationRequired } from './gift-verification';
-import { giftActionTicketHeader, prepareGiftAction } from './gift-action-ticket';
+import { VerificationCancelled } from '@/domain/auth';
+import { prepareGiftAction } from './gift-action-ticket';
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -66,24 +67,30 @@ export function createRedPacketClient(
     {
       credential = token(),
       answer = '',
-      ticket,
-    }: { credential?: SessionToken | null; answer?: string; ticket?: string } = {},
+      headers,
+      renewHeaders,
+    }: {
+      credential?: SessionToken | null;
+      answer?: string;
+      headers?: HeadersInit;
+      renewHeaders?: () => Promise<HeadersInit>;
+    } = {},
   ) {
     if (!credential) throw new Error('请登录后操作红包');
     const query = new URLSearchParams({ redPacketId: id });
     if (answer) query.set('answer', answer);
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${baseUrl.replace(/\/+$/, '')}/api/redpacket/${action}?${query}`,
         {
           method: action === 'grab' || action === 'grab/ticket' ? 'POST' : 'GET',
           credentials: 'include',
           cache: 'no-store',
-          headers: {
+          ...(renewHeaders ? { renewHeaders } : {}),
+          headers: headers ?? {
             [credential.name]: credential.value,
-            ...(ticket ? { [giftActionTicketHeader]: ticket } : {}),
           },
-          signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+          signal,
         },
       );
       if (response.status === 401) {
@@ -96,8 +103,8 @@ export function createRedPacketClient(
         onExpired();
         throw new Error('登录已过期，请重新登录');
       }
-      if (action === 'grab' && payload.code === 40301)
-        throw giftVerificationRequired(baseUrl, credential, token, onExpired);
+      if ((action === 'grab' || action === 'grab/ticket') && payload.code === 40301)
+        throw new VerificationCancelled();
       if (payload.code !== 0)
         throw new Error(
           typeof payload.message === 'string'
@@ -123,7 +130,7 @@ export function createRedPacketClient(
       const credential = token();
       if (!credential) throw new RedPacketCreateError('rejected', '请登录后发送红包');
       try {
-        const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/redpacket/create`, {
+        const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/redpacket/create`, {
           method: 'POST',
           credentials: 'include',
           cache: 'no-store',
@@ -135,7 +142,7 @@ export function createRedPacketClient(
             name: input.name,
             ...(input.type === 3 ? { answer: input.answer } : {}),
           }),
-          signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+          signal,
         });
         if (response.status === 401) {
           onExpired();
@@ -149,7 +156,8 @@ export function createRedPacketClient(
         }
         if (
           typeof payload.code !== 'number' ||
-          (payload.code !== 0 && ![40000, 40101, 40300, 40400, 40600, 50001].includes(payload.code))
+          (payload.code !== 0 &&
+            ![40000, 40101, 40300, 40301, 40400, 40600, 50001].includes(payload.code))
         )
           throw new Error('Unknown creation outcome');
         if (payload.code !== 0)

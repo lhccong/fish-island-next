@@ -8,14 +8,17 @@ export async function prepareGiftAction(
   issueTicket: (credential: SessionToken | null) => Promise<unknown>,
 ) {
   const credential = getSession();
-  const ticket = await issueTicket(credential);
-  signal.throwIfAborted();
-  const current = getSession();
-  if (current?.name !== credential?.name || current?.value !== credential?.value) {
-    throw new Error('登录状态已变化，请重新操作');
+  async function issue() {
+    const ticket = await issueTicket(credential);
+    signal.throwIfAborted();
+    const current = getSession();
+    if (current?.name !== credential?.name || current?.value !== credential?.value) {
+      throw new Error('登录状态已变化，请重新操作');
+    }
+    if (!credential || typeof ticket !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) {
+      throw new Error('无法获取操作凭证，请重试');
+    }
+    return { [credential.name]: credential.value, [giftActionTicketHeader]: ticket };
   }
-  if (typeof ticket !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) {
-    throw new Error('无法获取操作凭证，请重试');
-  }
-  return { credential, ticket };
+  return { credential, headers: await issue(), renewHeaders: issue };
 }

@@ -185,7 +185,15 @@ export async function expectSavedImage(page: Page, source: string) {
     if (width !== reference.width || height !== reference.height) return false;
     const expected = ctx.getImageData(0, 0, width, height).data;
     const pixels = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
-    return expected.some((v) => v > 0) && pixels.every((value, index) => value === expected[index]);
+    // 切换 GPU/软件绘制时半透明像素的 RGB 可能有 1 级舍入差，轮廓与不透明颜色须完全一致。
+    return (
+      expected.some((v) => v > 0) &&
+      pixels.every((value, index) => {
+        const alpha = expected[index - (index % 4) + 3]!;
+        const tolerance = index % 4 !== 3 && alpha > 0 && alpha < 255 ? 1 : 0;
+        return Math.abs(value - expected[index]!) <= tolerance;
+      })
+    );
   }, source);
   expect(matches).toBe(true);
 }

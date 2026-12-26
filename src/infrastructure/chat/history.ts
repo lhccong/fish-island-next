@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { ChatHistoryPort, MessagePage } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
 import { decodeReceivedMessage } from './protocol';
@@ -30,7 +31,7 @@ export function createChatHistory(
       const credential = token();
       if (!credential) throw new Error('请登录后加载历史消息');
       try {
-        const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/message/page/vo`, {
+        const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/message/page/vo`, {
           method: 'POST',
           credentials: 'include',
           cache: 'no-store',
@@ -42,7 +43,7 @@ export function createChatHistory(
             sortOrder: 'desc',
             ...(cursor === null ? { current: 1 } : { messageId: cursor }),
           }),
-          signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(15000)]),
+          signal,
         });
         if (response.status === 401) {
           onExpired();

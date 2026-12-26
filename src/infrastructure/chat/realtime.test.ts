@@ -1,3 +1,4 @@
+import { bindApiVerification } from '@/infrastructure/http';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createChatRealtime } from './realtime';
 
@@ -271,4 +272,27 @@ it('resets only after 30 stable seconds and clears scheduled work while offline 
   expect(Socket.instances).toHaveLength(count + 2);
   expect(vi.getTimerCount()).toBe(0);
   jitter.mockRestore();
+});
+
+it('resumes a blocked socket login without replaying business frames', async () => {
+  const fixture = reconnectFixture();
+  const socket = Socket.instances[0]!;
+  const request = vi.fn(async () => true);
+  const unbind = bindApiVerification({
+    baseUrl: 'https://example.test',
+    session: () => ({ name: 'synthetic', value: 'synthetic-value' }),
+    request,
+  });
+  try {
+    socket.open();
+    for (const data of ['login', 'message']) {
+      socket.onmessage?.({ data: JSON.stringify({ type: 'verificationRequired', data }) });
+      await vi.advanceTimersByTimeAsync(1);
+    }
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(socket.send.mock.calls).toEqual([['{"type":1}'], ['{"type":1}']]);
+  } finally {
+    fixture.connection.close();
+    unbind();
+  }
 });

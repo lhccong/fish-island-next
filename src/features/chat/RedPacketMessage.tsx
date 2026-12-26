@@ -28,14 +28,10 @@ export function RedPacketMessage({ id }: { id: string }) {
     state.amount !== null
       ? `恭喜你抢到 ${state.amount} 积分！`
       : state.grabError || (state.loading ? '红包加载中…' : status);
-  const {
-    trigger,
-    run: claim,
-    verification,
-  } = useGiftAction(async () => {
-    const required = await entry.grab(answer);
+  const { trigger, run: claim } = useGiftAction(async () => {
+    const cancelled = await entry.grab(answer);
     if (entry.store.getState().amount !== null) setAnswer('');
-    return required;
+    return cancelled;
   });
   return (
     <span
@@ -144,7 +140,6 @@ export function RedPacketMessage({ id }: { id: string }) {
               '抢红包'
             )}
           </Button>
-          {verification}
           <RedPacketRecords id={id} port={packets.port} />
         </span>
       </span>

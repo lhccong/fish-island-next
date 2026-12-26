@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import type { DrawPort } from '@/domain/draw';
 import { record, text, id, room, list, guess } from './decode';
@@ -16,12 +17,12 @@ export function createDrawClient(
     if (!credential) throw new Error('请先登录后进入游戏');
     const headers = new Headers({ [credential.name]: credential.value });
     if (body) headers.set('Content-Type', 'application/json');
-    const response = await fetch(`${base.replace(/\/+$/, '')}/api/draw/${path}`, {
+    const response = await apiFetch(`${base.replace(/\/+$/, '')}/api/draw/${path}`, {
       method: post || body ? 'POST' : 'GET',
       headers,
       credentials: 'include',
       cache: 'no-store',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      signal,
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     if (response.status === 401) {

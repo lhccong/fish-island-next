@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { StockPort } from '@/domain/stock';
 import type { SessionToken } from '@/domain/auth';
 import { record, text, num, list, quote, position, trade, candle } from './decode';
@@ -12,12 +13,12 @@ export function createStockClient(
     const headers = new Headers({ [credential.name]: credential.value });
     if (body) headers.set('Content-Type', 'application/json');
     try {
-      const response = await fetch(`${base.replace(/\/+$/, '')}/api/${path}`, {
+      const response = await apiFetch(`${base.replace(/\/+$/, '')}/api/${path}`, {
         method: body ? 'POST' : 'GET',
         headers,
         credentials: 'include',
         cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       if (response.status === 401) {

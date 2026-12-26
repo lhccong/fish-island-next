@@ -1,4 +1,4 @@
-import { GiftVerificationRequired } from '@/domain/chat';
+import { VerificationCancelled } from '@/domain/auth';
 import { createStore } from 'zustand/vanilla';
 import type { LuckyBagDetail, LuckyBagPort } from '@/domain/chat';
 import { createActiveLuckyBags } from './lucky-bag-active';
@@ -81,7 +81,7 @@ function createEntry(
       )
         return;
       const request = new AbortController();
-      let verification: GiftVerificationRequired | undefined;
+      let cancelled = false;
       write = request;
       // A pre-join snapshot must never overwrite the confirmed participation.
       read?.abort();
@@ -106,7 +106,7 @@ function createEntry(
         }
       } catch (error) {
         if (request.signal.aborted) return;
-        if (error instanceof GiftVerificationRequired) verification = error;
+        if (error instanceof VerificationCancelled) cancelled = true;
         else
           store.setState({
             joinError: error instanceof Error ? error.message : '参与失败，请刷新详情后重试',
@@ -115,10 +115,10 @@ function createEntry(
         if (write === request) {
           write = null;
           store.setState({ joining: false });
-          if (!request.signal.aborted && !verification) await load();
+          if (!request.signal.aborted && !cancelled) await load();
         }
       }
-      return verification?.port;
+      return cancelled;
     },
     cancel() {
       read?.abort();

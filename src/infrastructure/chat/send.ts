@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { ChatMutedError, type ChatSendPort } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
 import { decodeReceivedMessage } from './protocol';
@@ -11,13 +12,13 @@ export function createChatSender(
     async send(input, signal) {
       const credential = token();
       if (!credential) throw new Error('请登录后发送消息');
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/message/send`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/message/send`, {
         method: 'POST',
         credentials: 'include',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json', [credential.name]: credential.value },
         body: JSON.stringify(input),
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
       });
       if (response.status === 401) {
         onExpired();

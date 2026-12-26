@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { LandlordsEvent, LandlordsPort, RankingPort } from '@/domain/landlords';
 import { decodeLandlords, id, record, text } from './decode';
 export function createLandlordsChannel() {
@@ -43,9 +44,9 @@ export function createLandlordsChannel() {
 export function createLandlordsRanking(base: string): RankingPort {
   return {
     async load(sort, signal) {
-      const response = await fetch(
+      const response = await apiFetch(
         `${base.replace(/\/+$/, '')}/api/ranking/list?gameType=1&topN=50&minGames=5&sortBy=${encodeURIComponent(sort)}`,
-        { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]), cache: 'no-store' },
+        { signal, includeSession: true, cache: 'no-store' },
       );
       if (!response.ok) throw new Error(`排行暂不可用（HTTP ${response.status}），请重试`);
       const payload = record(await response.json());

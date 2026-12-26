@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import type { PointsShopPort } from '@/domain/points-shop';
 import { decodeBubbles, decodeItem, decodePage, decodePointsRecord, record } from './decode';
@@ -13,11 +14,11 @@ export function createPointsShopClient(
     const headers = new Headers({ [token.name]: token.value });
     if (body) headers.set('Content-Type', 'application/json');
     try {
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
         method: body ? 'POST' : 'GET',
         headers,
         credentials: 'include',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');

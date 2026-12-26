@@ -13,6 +13,7 @@ import { PageFooterProvider } from '@/shared/ui/PageFooter';
 import { trackFocusInput } from '@/shared/ui/FocusOutline';
 import { WindowDock } from '@/shared/ui/FloatingWindow';
 import { SiteFooter } from '@/app/components/SiteFooter';
+import { AccountVerification } from '@/app/components/AccountVerification';
 import { BroadcastSession } from '@/app/components/BroadcastSession';
 import { MobileViewport } from '@/app/components/MobileViewport';
 import { PwaUpdateNotice } from '@/app/pwa';
@@ -26,6 +27,7 @@ export function App() {
       <AuthProvider controller={authController}>
         <ChatConnectionProvider>
           <SkinProvider>
+            <AccountVerification />
             <BroadcastSession />
             <PwaUpdateNotice />
             <NotificationSessionProvider>

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, invitationCodePattern, type AuthPort, type SessionToken } from '@/domain/auth';
 import { asRecord, decodeBirthday, decodeToken, decodeUser, safeImageUrl, unwrap } from './decode';
 import { avatarFrameMethods } from './avatar-frames';
@@ -16,13 +17,13 @@ export function createAuthClient(baseUrl: string): AuthPort {
     if (body && !form) headers.set('Content-Type', 'application/json');
     if (token) headers.set(token.name, token.value);
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${base}/api/${path.startsWith('/file/') || path.startsWith('/api/avatar/') ? path.slice(1) : `user${path}`}`,
         {
           method,
           credentials: 'include',
           headers,
-          signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+          signal,
           ...(body ? { body: form ? body : JSON.stringify(body) } : {}),
         },
       );

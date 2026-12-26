@@ -14,7 +14,7 @@ export function LuckyBagDetailView({ id }: { id: string }) {
   const { luckyBags } = useChatRealtime();
   const entry = useMemo(() => luckyBags.entry(id), [luckyBags, id]);
   const { detail, loading, error, joining, feedback, joinError } = useStore(entry.store);
-  const { trigger, run: join, verification } = useGiftAction(entry.join);
+  const { trigger, run: join } = useGiftAction(entry.join);
   const [records, setRecords] = useState(false);
   const due = useLuckyBagDue(detail);
   const status = !detail
@@ -73,7 +73,6 @@ export function LuckyBagDetailView({ id }: { id: string }) {
           {records && <LuckyBagRecords id={id} port={luckyBags.port} />}
         </div>
       </ScrollArea>
-      {verification}
       <div className={styles.feedback}>
         {feedback && <p role="status">{feedback}</p>}
         {joinError && <p role="alert">{joinError}</p>}

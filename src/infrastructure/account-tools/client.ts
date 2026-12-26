@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import type { AccountToolsPort, DeveloperApp } from '@/domain/account-tools';
 import type { UserCardPort } from '@/domain/account-tools';
@@ -31,12 +32,12 @@ export function createAccountToolsClient(
     const headers = new Headers({ [token.name]: token.value });
     if (body) headers.set('Content-Type', 'application/json');
     try {
-      const response = await fetch(`${base.replace(/\/+$/, '')}/api/${path}`, {
+      const response = await apiFetch(`${base.replace(/\/+$/, '')}/api/${path}`, {
         method,
         headers,
         credentials: 'include',
         cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');

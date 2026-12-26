@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import { getForumRegion, type ForumPort } from '@/domain/forum';
 import { record, text, id, safeUrl, post, comment, page, count, place } from './decode';
@@ -18,11 +19,11 @@ export function createForumClient(
     const headers = new Headers(token ? { [token.name]: token.value } : {});
     if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json');
     try {
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
         method: body ? 'POST' : 'GET',
         headers,
         credentials: 'include',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');

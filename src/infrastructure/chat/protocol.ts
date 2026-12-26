@@ -31,7 +31,9 @@ function locationPart(value: unknown, placeholder: string): string {
 }
 
 // Ignore unrelated game/system frames. Never fabricate identifiers or timestamps.
-export function decodeChatEvent(raw: unknown): ChatRealtimeEvent | null {
+export function decodeChatEvent(
+  raw: unknown,
+): ChatRealtimeEvent | { type: 'verification-required'; login: boolean } | null {
   if (typeof raw !== 'string' || raw.length > 262144) return null;
   let frame: Record<string, unknown> | null;
   try {
@@ -39,6 +41,11 @@ export function decodeChatEvent(raw: unknown): ChatRealtimeEvent | null {
   } catch {
     return null;
   }
+  if (
+    frame?.type === 'verificationRequired' &&
+    (frame.data === 'login' || frame.data === 'message')
+  )
+    return { type: 'verification-required', login: frame.data === 'login' };
   if (frame?.type === 'userOnline') {
     try {
       return { type: 'members-online', members: decodeOnlineMembers(frame.data) };

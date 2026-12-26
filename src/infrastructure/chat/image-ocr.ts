@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import type { ChatImageOcrPort } from '@/domain/chat';
 
@@ -10,18 +11,18 @@ export function createChatImageOcr(
     async recognize(url, signal) {
       const credential = token();
       if (!credential) throw new Error('请登录后提取图中文字');
-      const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(35_000)]);
       try {
-        const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/image/ocr`, {
+        const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/image/ocr`, {
           method: 'POST',
           credentials: 'include',
           cache: 'no-store',
           headers: { 'Content-Type': 'application/json', [credential.name]: credential.value },
           body: JSON.stringify({ url }),
-          signal: requestSignal,
+          signal,
+          timeoutMs: 35_000,
         });
         const payload: unknown = response.status === 401 ? null : await response.json();
-        requestSignal.throwIfAborted();
+        signal.throwIfAborted();
         if (response.status === 401 || (isEnvelope(payload) && payload.code === 40100)) {
           onExpired();
           throw new Error('登录已过期，请重新登录');
@@ -38,7 +39,8 @@ export function createChatImageOcr(
         return payload.data.trim();
       } catch (error) {
         signal.throwIfAborted();
-        if (requestSignal.aborted) throw new Error('图片文字识别超时，请重试');
+        if (error instanceof DOMException && error.name === 'TimeoutError')
+          throw new Error('图片文字识别超时，请重试');
         if (error instanceof TypeError) throw new Error('网络连接失败，请检查网络后重试');
         if (error instanceof SyntaxError) throw new Error('识别服务暂不可用，请稍后重试');
         throw error;

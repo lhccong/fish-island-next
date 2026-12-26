@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { chatImageUrl, type ChatEmoticon, type ChatEmoticonPort } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
 
@@ -13,14 +14,14 @@ export function createChatEmoticons(
   async function request(path: string, body: unknown, signal: AbortSignal) {
     const credential = token();
     if (!credential) throw new Error('请登录后使用表情包');
-    const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/emoticon_favour/${path}`, {
+    const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/emoticon_favour/${path}`, {
       method: 'POST',
       credentials: 'include',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json', [credential.name]: credential.value },
       // 旧后端 @RequestBody String 使用原始 URL，不能加 JSON 字符串引号。
       body: typeof body === 'string' ? body : JSON.stringify(body),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      signal,
     });
     signal.throwIfAborted();
     if (response.status === 401) {

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import type { ChatReportPort, ChatReportReason } from '@/domain/chat';
 
@@ -9,13 +10,13 @@ export function createChatReport(
   async function request(path: string, signal: AbortSignal, body?: unknown): Promise<unknown> {
     const credential = token();
     if (!credential) throw new Error('请登录后举报');
-    const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/report/${path}`, {
+    const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/report/${path}`, {
       method: body === undefined ? 'GET' : 'POST',
       credentials: 'include',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json', [credential.name]: credential.value },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      signal,
     });
     if (response.status === 401) {
       onExpired();

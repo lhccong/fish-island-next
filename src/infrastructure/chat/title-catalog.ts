@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import {
   decodeTitleId,
   titleArtworkUrl,
@@ -31,10 +32,12 @@ function decodeCatalog(value: unknown): ReadonlyMap<string, ChatTitle> {
 export function createChatTitleCatalog(baseUrl: string): ChatTitleCatalogPort {
   return {
     async load(signal) {
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/user/title/catalog`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/user/title/catalog`, {
         credentials: 'omit',
         cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        signal,
+        includeSession: true,
+        timeoutMs: 10000,
       });
       if (!response.ok) throw new Error('称号目录加载失败');
       return decodeCatalog(await response.json());

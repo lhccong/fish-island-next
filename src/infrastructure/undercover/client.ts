@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import type { UndercoverPort } from '@/domain/undercover';
 import { record, room, list, id, text } from './decode';
@@ -17,12 +18,12 @@ export function createUndercoverClient(
     const headers = new Headers({ [credential.name]: credential.value });
     if (body) headers.set('Content-Type', 'application/json');
     try {
-      const response = await fetch(`${base.replace(/\/+$/, '')}/api/undercover/${path}`, {
+      const response = await apiFetch(`${base.replace(/\/+$/, '')}/api/undercover/${path}`, {
         method: body || post ? 'POST' : 'GET',
         headers,
         credentials: 'include',
         cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       if (response.status === 401) {

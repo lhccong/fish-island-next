@@ -1,4 +1,4 @@
-import { GiftVerificationRequired } from '@/domain/chat';
+import { VerificationCancelled } from '@/domain/auth';
 import { createStore } from 'zustand/vanilla';
 import type { RedPacketDetail, RedPacketPort } from '@/domain/chat';
 
@@ -81,7 +81,7 @@ function createEntry(id: string, port: RedPacketPort) {
         return;
       }
       const request = new AbortController();
-      let verification: GiftVerificationRequired | undefined;
+      let cancelled = false;
       grabRequest = request;
       store.setState({ grabbing: true, grabError: '' });
       try {
@@ -93,16 +93,16 @@ function createEntry(id: string, port: RedPacketPort) {
         if (!request.signal.aborted) store.setState({ amount });
       } catch (error) {
         if (request.signal.aborted) return;
-        if (error instanceof GiftVerificationRequired) verification = error;
+        if (error instanceof VerificationCancelled) cancelled = true;
         else store.setState({ grabError: errorText(error) });
       } finally {
         if (grabRequest === request) {
           grabRequest = null;
           store.setState({ grabbing: false });
-          if (!request.signal.aborted && !verification) await load();
+          if (!request.signal.aborted && !cancelled) await load();
         }
       }
-      return verification?.port;
+      return cancelled;
     },
   };
 }

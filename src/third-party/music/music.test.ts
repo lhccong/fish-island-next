@@ -257,6 +257,7 @@ describe('music transport', () => {
         'https://island.example.test',
         () => ({ name: 'synthetic-session', value: 'synthetic-value' }),
         vi.fn(),
+        fetch,
       );
       const songs = await client.recommend('tencent', new AbortController().signal);
       expect(String(fetcher.mock.calls[0]?.[0])).toBe(
@@ -275,6 +276,7 @@ describe('music transport', () => {
       'https://island.example.test',
       () => ({ name: 'synthetic-session', value: 'synthetic-value' }),
       vi.fn(),
+      fetch,
     );
     await client.search('netease', '合成', 1, new AbortController().signal);
     expect(String(fetcher.mock.calls[0]?.[0])).toContain(

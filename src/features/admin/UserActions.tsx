@@ -41,7 +41,7 @@ function UserRestrictionDialog({
         : '';
   const target =
     scope === 'verification'
-      ? `「${name}」下次抢红包或参与福袋前，需通过一次滑块验证。`
+      ? `「${name}」需通过一次滑块验证，才能继续访问本站所有业务接口。`
       : scope === 'steal'
         ? banned
           ? `封禁期间，「${name}」不能偷取好友作物，仍可收获自己的作物。`

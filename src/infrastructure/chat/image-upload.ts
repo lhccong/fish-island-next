@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import { chatImageUrl, type ChatImageUploadPort } from '@/domain/chat';
 
@@ -12,14 +13,15 @@ export function createChatImageUpload(
       if (!credential) throw new Error('请登录后上传图片');
       const body = new FormData();
       body.append('file', file);
-      const response = await fetch(
+      const response = await apiFetch(
         `${baseUrl.replace(/\/+$/, '')}/api/file/minio/upload?biz=user_file`,
         {
           method: 'POST',
           credentials: 'include',
           headers: { [credential.name]: credential.value },
           body,
-          signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
+          signal,
+          timeoutMs: 60000,
         },
       );
       if (response.status === 401) {

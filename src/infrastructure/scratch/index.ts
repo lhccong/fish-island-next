@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { SessionToken } from '@/domain/auth';
 import { toolKeys, type ScratchPort } from '@/domain/scratch';
 import { decode, object } from './decode';
@@ -40,7 +41,7 @@ export function createScratchClient(
           : action
             ? { id: action.id }
             : null;
-      const response = await fetch(url + (action ? '/' + action.type : ''), {
+      const response = await apiFetch(url + (action ? '/' + action.type : ''), {
         method: action ? 'POST' : 'GET',
         credentials: 'include',
         cache: 'no-store',
@@ -49,7 +50,7 @@ export function createScratchClient(
           ...(action ? { 'Content-Type': 'application/json' } : {}),
         },
         body: action ? JSON.stringify(payload) : null,
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
       });
       signal.throwIfAborted();
       if (response.status === 401) return expired();

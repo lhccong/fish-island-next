@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { CircleError, type FishCirclePort } from '@/domain/fish-circle';
 import type { SessionToken } from '@/domain/auth';
 import { record, moment, comment, page, id, safeUrl, text, reminder } from './decode';
@@ -20,11 +21,11 @@ export function createFishCircleClient(
     const form = body instanceof FormData;
     if (body && !form) headers.set('Content-Type', 'application/json');
     try {
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
         method: body ? 'POST' : 'GET',
         headers,
         credentials: 'include',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: form ? body : JSON.stringify(body) } : {}),
       });
       if (response.status === 401) throw new CircleError('登录已过期，请重新登录', true);

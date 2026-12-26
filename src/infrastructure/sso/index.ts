@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import type { SsoPort } from '@/domain/sso';
 
@@ -7,10 +8,10 @@ export function createSsoClient(baseUrl: string, readToken: () => SessionToken |
     const token = readToken();
     if (token) headers.set(token.name, token.value);
     try {
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}?${params}`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}?${params}`, {
         headers,
         credentials: 'include',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');
       if (!response.ok) throw new Error(`授权服务暂不可用（HTTP ${response.status}）`);

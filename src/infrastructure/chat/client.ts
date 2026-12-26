@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import {
   chatImageUrl,
   decodeTitleId,
@@ -62,11 +63,11 @@ export function createChatClient(
       const credential = token();
       if (!credential) throw new Error('请先登录后查看在线成员');
       try {
-        const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/online/user`, {
+        const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/chat/online/user`, {
           headers: { [credential.name]: credential.value },
           credentials: 'include',
           cache: 'no-store',
-          signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+          signal,
         });
         if (response.status === 401) {
           onExpired();

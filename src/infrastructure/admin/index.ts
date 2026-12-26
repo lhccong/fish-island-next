@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import { AuthError, type SessionToken } from '@/domain/auth';
 import type { AdminPort, AdminCollection, AdminEntities } from '@/domain/admin';
 import { isAssignableTitle } from '@/domain/admin';
@@ -32,7 +33,7 @@ export function createAdminClient(
     const token = credential();
     if (!token || !allowed()) throw new Error('仅管理员可以使用管理功能');
     try {
-      const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
+      const response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
         method,
         ...(method === 'GET' ? { cache: 'no-store' } : {}),
         credentials: 'include',
@@ -40,7 +41,7 @@ export function createAdminClient(
           [token.name]: token.value,
           ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         },
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         ...(body ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
       });
       if (response.status === 401) throw new AuthError('unauthorized', '登录已过期，请重新登录');

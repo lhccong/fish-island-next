@@ -1,5 +1,6 @@
 import type { ChatConnectionState, ChatRealtimePort } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
+import { verifyApiSession } from '@/infrastructure/http';
 import { decodeChatEvent } from './protocol';
 
 export function createChatRealtime(
@@ -14,6 +15,7 @@ export function createChatRealtime(
   return {
     connect(onEvent, onState) {
       let socket: WebSocket | null = null;
+      let verification: AbortController | undefined;
       let stopped = false;
       let unauthorized = false;
       let attempt = 0;
@@ -36,6 +38,8 @@ export function createChatRealtime(
       const disposeSocket = () => {
         clearTimeout(deadline);
         clearInterval(heartbeat);
+        verification?.abort();
+        verification = undefined;
         if (socket) {
           socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
           socket.close();
@@ -92,8 +96,23 @@ export function createChatRealtime(
             }, 25000);
           };
           current.onmessage = (event) => {
-            extension?.receive(event.data);
             const decoded = decodeChatEvent(event.data);
+            if (decoded?.type === 'verification-required') {
+              if (verification) return;
+              verification = new AbortController();
+              void verifyApiSession(token, verification.signal).then((passed) => {
+                if (socket !== current) return;
+                verification = undefined;
+                if (!decoded.login) return;
+                if (passed) send({ type: 1 });
+                else {
+                  disposeSocket();
+                  state('offline');
+                }
+              });
+              return;
+            }
+            extension?.receive(event.data);
             if (decoded?.type === 'members-online' && awaitingMembersSnapshot) {
               awaitingMembersSnapshot = false;
               onEvent({ ...decoded, type: 'members-snapshot' });

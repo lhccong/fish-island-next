@@ -1,12 +1,6 @@
 // 客户端领域模型；后端 DTO 必须在 infrastructure 映射后进入此边界。
 import type { ChatBubbleArtwork } from './bubble-style';
 import type { BigFishEmoticonKeyword } from './big-fish-emoticon';
-
-export {
-  GiftVerificationRequired,
-  type GiftPuzzle,
-  type GiftVerificationPort,
-} from './gift-verification';
 export { encodeMusicMessage, parseMusicMessage } from './music-message';
 export { formatContentShare, parseContentShare } from './content-share';
 export { parseBubbleStyle } from './bubble-style';

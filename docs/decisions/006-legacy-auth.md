@@ -5,7 +5,7 @@
 
 ## 协议与范围
 
-对照旧 LoginRegister 和后端 UserController/UserServiceImpl：账号 POST /api/user/login，JSON userAccount/userPassword；邮箱 POST /api/user/email/login，JSON email/userPassword；登录响应 code=0、data 为用户并含 saTokenInfo.tokenName/tokenValue。GET /api/user/get/login 恢复用户；POST /api/user/logout 注销。受保护请求携带服务端指定的 Sa-Token 请求头并使用 credentials=include，与旧客户端一致。公开热榜仍不携带凭证。
+对照旧 LoginRegister 和后端 UserController/UserServiceImpl：账号 POST /api/user/login，JSON userAccount/userPassword；邮箱 POST /api/user/email/login，JSON email/userPassword；登录响应 code=0、data 为用户并含 saTokenInfo.tokenName/tokenValue。GET /api/user/get/login 恢复用户；POST /api/user/logout 注销。受保护请求携带服务端指定的 Sa-Token 请求头并使用 credentials=include，与旧客户端一致。公开热榜的凭证规则由 ADR-141 更新，游客仍可匿名访问。
 
 本轮实现账户/邮箱密码登录、用户头像入口、刷新恢复、退出、跨标签页同步和 /chat 路由守卫。/user/login 兼容旧登录地址，redirect 仅允许本站相对路径，登录成功返回原页面。会话状态区分恢复中、游客、已登录、恢复失败；网络失败不当作凭证失效，不清除有效登录信息，提供重试。
 

@@ -1,5 +1,4 @@
-import type { SessionToken } from '@/domain/auth';
-import { GiftVerificationRequired, type GiftVerificationPort } from '@/domain/chat';
+import type { SessionToken, VerificationPort } from '@/domain/auth';
 
 function image(value: unknown) {
   if (typeof value !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(value))
@@ -7,16 +6,16 @@ function image(value: unknown) {
   return `data:image/png;base64,${value}`;
 }
 
-export function giftVerificationRequired(
+export function createVerificationPort(
   baseUrl: string,
-  credential: SessionToken,
+  credential: SessionToken | null,
   session: () => SessionToken | null,
   onExpired: () => void,
 ) {
   function assertSession(signal: AbortSignal) {
     signal.throwIfAborted();
     const current = session();
-    if (current?.name !== credential.name || current.value !== credential.value)
+    if (current?.name !== credential?.name || current?.value !== credential?.value)
       throw new Error('登录状态已变化，请重新操作');
   }
   async function post(signal: AbortSignal, answer?: { id: string; x: number }) {
@@ -27,7 +26,10 @@ export function giftVerificationRequired(
         method: 'POST',
         cache: 'no-store',
         credentials: 'include',
-        headers: { [credential.name]: credential.value, 'Content-Type': 'application/json' },
+        headers: {
+          ...(credential ? { [credential.name]: credential.value } : {}),
+          'Content-Type': 'application/json',
+        },
         signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
         ...(answer ? { body: JSON.stringify(answer) } : {}),
       },
@@ -48,7 +50,7 @@ export function giftVerificationRequired(
       );
     return payload.data;
   }
-  const port: GiftVerificationPort = {
+  const port: VerificationPort = {
     async puzzle(signal) {
       const data = await post(signal);
       if (typeof data?.id !== 'string' || !data.id) throw new Error('未获取到拼图，请重试');
@@ -58,5 +60,5 @@ export function giftVerificationRequired(
       if ((await post(signal, { id, x })) !== true) throw new Error('验证未通过，请重试');
     },
   };
-  return new GiftVerificationRequired(port);
+  return port;
 }

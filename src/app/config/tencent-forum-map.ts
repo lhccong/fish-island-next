@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { ForumCoordinates, ForumMapMarker, ForumMapPort } from '@/domain/forum';
 
 interface LatLng {
@@ -154,8 +155,12 @@ export function createTencentForumMap(
   }
   return {
     async mount(host, events, signal) {
-      const ready = await fetch(serviceHost + '/ready', { signal, credentials: 'omit' });
-      if (!ready.ok) throw new Error('腾讯地图暂不可用，可使用地区列表');
+      const ready = await apiFetch(serviceHost + '/ready', {
+        signal,
+        credentials: 'omit',
+        includeSession: true,
+      });
+      if (ready.status !== 204) throw new Error('腾讯地图暂不可用，可使用地区列表');
       const sdk = await loadSdk();
       signal.throwIfAborted();
       const toPoint = ({ latitude, longitude }: ForumCoordinates) =>

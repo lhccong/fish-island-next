@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { HotBoardPort } from '@/domain/hot-board';
 import { decodeHotBoard } from './decode';
 
@@ -6,10 +7,11 @@ export function createHotBoardClient(baseUrl: string): HotBoardPort {
   return {
     async load(signal) {
       try {
-        const response = await fetch(endpoint, {
+        const response = await apiFetch(endpoint, {
           method: 'POST',
           credentials: 'omit',
-          signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+          signal,
+          includeSession: true,
         });
         if (!response.ok) throw new Error(`热榜服务暂不可用（HTTP ${response.status}）`);
         const payload: unknown = await response.json();

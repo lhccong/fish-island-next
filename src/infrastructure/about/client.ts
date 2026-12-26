@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import type { AboutPort } from '@/domain/about';
 import type { SessionToken } from '@/domain/auth';
 import { record, text, decodeDonations, decodeOrder } from './decode';
@@ -12,12 +13,12 @@ export function createAboutClient(
     const headers = new Headers();
     if (credential) headers.set(credential.name, credential.value);
     if (body) headers.set('Content-Type', 'application/json');
-    let response: Response;
+    let response: Awaited<ReturnType<typeof apiFetch>>;
     try {
-      response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
+      response = await apiFetch(`${baseUrl.replace(/\/+$/, '')}/api/${path}`, {
         method: body ? 'POST' : 'GET',
         headers,
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        signal,
         credentials: 'include',
         cache: 'no-store',
         ...(body ? { body: JSON.stringify(body) } : {}),

@@ -28,17 +28,28 @@ export function createMusicClient(
   baseUrl: string,
   token: () => { name: string; value: string } | null,
   onExpired: () => void,
+  fetchJson: (
+    url: string,
+    options: {
+      headers: Record<string, string>;
+      credentials: 'include';
+      cache: 'no-store';
+      signal: AbortSignal;
+      timeoutMs: number;
+    },
+  ) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>,
 ): MusicPort {
   async function request(path: string, params: URLSearchParams, signal: AbortSignal) {
     const credential = token();
     if (!credential) throw new Error('请登录后使用音乐');
-    const response = await fetch(
+    const response = await fetchJson(
       `${baseUrl.replace(/\/+$/, '')}/api/third-party/music/${path}?${params}`,
       {
         headers: { [credential.name]: credential.value },
         credentials: 'include',
         cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+        signal,
+        timeoutMs: 20000,
       },
     );
     if (response.status === 401) {

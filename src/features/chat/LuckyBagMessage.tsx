@@ -74,7 +74,7 @@ export function LuckyBagMessage({
   const trigger = useRef<HTMLButtonElement>(null);
   const descriptionId = useId();
   const row = variant === 'list' && detail;
-  const { trigger: joinTrigger, run: join, verification } = useGiftAction(entry.join);
+  const { trigger: joinTrigger, run: join } = useGiftAction(entry.join);
   const showJoin = variant === 'message' && detail?.status === 0 && !detail.joined && !due;
   const progress = joining ? '参与中' : loading ? '刷新中' : undefined;
   return (
@@ -123,7 +123,6 @@ export function LuckyBagMessage({
           {progress ? <LoadingIndicator compact>{progress}</LoadingIndicator> : '直接参与'}
         </Button>
       )}
-      {verification}
       {showJoin && joinError && !open && (
         <span className={styles.joinError} role="alert">
           {joinError}

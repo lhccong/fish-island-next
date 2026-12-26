@@ -1,3 +1,4 @@
+import { apiFetch } from '@/infrastructure/http';
 import {
   LuckyBagCreateError,
   type LuckyBagDetail,
@@ -5,8 +6,8 @@ import {
   type LuckyBagRecord,
 } from '@/domain/chat';
 import type { SessionToken } from '@/domain/auth';
-import { giftVerificationRequired } from './gift-verification';
-import { giftActionTicketHeader, prepareGiftAction } from './gift-action-ticket';
+import { VerificationCancelled } from '@/domain/auth';
+import { prepareGiftAction } from './gift-action-ticket';
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -78,8 +79,15 @@ export function createLuckyBagClient(
       bagId,
       input,
       credential = token(),
-      ticket,
-    }: { bagId?: string; input?: unknown; credential?: SessionToken | null; ticket?: string } = {},
+      headers,
+      renewHeaders,
+    }: {
+      bagId?: string;
+      input?: unknown;
+      credential?: SessionToken | null;
+      headers?: HeadersInit;
+      renewHeaders?: () => Promise<HeadersInit>;
+    } = {},
   ) {
     const creating = action === 'create';
     const reject = (message: string): never => {
@@ -89,19 +97,19 @@ export function createLuckyBagClient(
     if (!credential) return reject('请登录后操作福袋');
     const query = bagId ? `?${new URLSearchParams({ luckyBagId: id(bagId) })}` : '';
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${baseUrl.replace(/\/+$/, '')}/api/luckybag/${action}${query}`,
         {
           method: creating || action === 'join' || action === 'join/ticket' ? 'POST' : 'GET',
           credentials: 'include',
           cache: 'no-store',
-          headers: {
+          ...(renewHeaders ? { renewHeaders } : {}),
+          headers: headers ?? {
             [credential.name]: credential.value,
             ...(creating ? { 'Content-Type': 'application/json' } : {}),
-            ...(ticket ? { [giftActionTicketHeader]: ticket } : {}),
           },
           ...(creating ? { body: JSON.stringify(input) } : {}),
-          signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+          signal,
         },
       );
       if (response.status === 401) {
@@ -114,12 +122,12 @@ export function createLuckyBagClient(
         onExpired();
         return reject('登录已过期，请重新登录');
       }
-      if (action === 'join' && payload.code === 40301)
-        throw giftVerificationRequired(baseUrl, credential, token, onExpired);
+      if ((action === 'join' || action === 'join/ticket') && payload.code === 40301)
+        throw new VerificationCancelled();
       if (payload.code !== 0) {
         if (
           typeof payload.code !== 'number' ||
-          ![40000, 40101, 40300, 40400, 40600, 50001].includes(payload.code)
+          ![40000, 40101, 40300, 40301, 40400, 40600, 50001].includes(payload.code)
         )
           throw new Error('福袋响应异常');
         return reject(

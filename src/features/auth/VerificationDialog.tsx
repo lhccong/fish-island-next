@@ -1,20 +1,19 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { GiftPuzzle, GiftVerificationPort } from '@/domain/chat';
+import { useEffect, useRef, useState } from 'react';
+import type { VerificationPuzzle, VerificationPort } from '@/domain/auth';
 import { Button } from '@/shared/ui/Button';
 import { Dialog } from '@/shared/ui/Dialog';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { Slider } from '@/shared/ui/Slider';
-import styles from './GiftVerificationDialog.module.css';
+import styles from './VerificationDialog.module.css';
 
 interface Props {
-  port: GiftVerificationPort;
-  returnFocusRef: RefObject<HTMLButtonElement | null>;
+  port: VerificationPort;
   onClose: () => void;
   onVerified: () => void;
 }
 
-async function readPuzzle(port: GiftVerificationPort, signal: AbortSignal) {
+async function readPuzzle(port: VerificationPort, signal: AbortSignal) {
   // StrictMode 首次挂载会立即清理 effect，避免为已取消的轮次申请一次性拼图。
   await Promise.resolve();
   signal.throwIfAborted();
@@ -35,13 +34,17 @@ async function readPuzzle(port: GiftVerificationPort, signal: AbortSignal) {
 type State =
   | { phase: 'loading' }
   | { phase: 'failed'; message: string }
-  | { phase: 'ready' | 'checking'; puzzle: GiftPuzzle & { width: number; max: number }; x: number };
+  | {
+      phase: 'ready' | 'checking';
+      puzzle: VerificationPuzzle & { width: number; max: number };
+      x: number;
+    };
 
 function failure(error: unknown): State {
   return { phase: 'failed', message: error instanceof Error ? error.message : '验证失败，请重试' };
 }
 
-export function GiftVerificationDialog({ port, returnFocusRef, onClose, onVerified }: Props) {
+export function VerificationDialog({ port, onClose, onVerified }: Props) {
   const [state, setState] = useState<State>({ phase: 'loading' });
   const [round, setRound] = useState(0);
   const pending = useRef<AbortController | null>(null);
@@ -82,7 +85,6 @@ export function GiftVerificationDialog({ port, returnFocusRef, onClose, onVerifi
       className={styles.dialog ?? ''}
       dismissLabel="关闭滑块验证"
       showCloseAction={false}
-      returnFocusRef={returnFocusRef}
       onOpenChange={(open) => {
         if (!open) {
           pending.current?.abort();

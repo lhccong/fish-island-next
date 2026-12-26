@@ -1,39 +1,74 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
 import { setupAdmin } from './admin-fixture';
 import { setupChatMenu, expectNoPageOverflow } from './chat-menu-fixture';
 import { routeGiftActionTickets } from './gift-action-ticket-fixture';
 
+import { slide, puzzleImages, checkPuzzleScroll } from './verification-fixture';
+
 test.setTimeout(60000);
-
-async function slide(page: Page, slider: Locator, mobile: boolean) {
-  await slider.scrollIntoViewIfNeeded();
-  const box = (await slider.boundingBox())!;
-  const y = box.y + box.height / 2;
-  const end = box.x + box.width / 2;
-  if (!mobile) {
-    await page.mouse.move(box.x + 8, y);
-    await page.mouse.down();
-    await page.mouse.move(end, y, { steps: 8 });
-    await page.mouse.up();
-  } else await dragTouch(page, box.x + 8, y, end - box.x - 8, 0);
-}
-
-async function dragTouch(page: Page, x: number, y: number, dx: number, dy: number) {
-  const touch = await page.context().newCDPSession(page);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let i = 1; i <= 6; i++) {
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x: x + (dx * i) / 6, y: y + (dy * i) / 6 }],
-    });
-  }
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await touch.detach();
-}
 
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
+    test(`${skin.id} ${mode} account verification before session restore and admin writes`, async ({
+      page,
+      isMobile,
+    }) => {
+      const state = await setupAdmin(page, skin.id, mode);
+      const pictures = await puzzleImages(page);
+      const press = (target: Locator) => (isMobile ? target.tap() : target.click());
+      const blocked = { code: 40301, message: '请先完成滑块验证' };
+      let pending = true,
+        puzzles = 0,
+        reads = 0,
+        writes = 0;
+      await page.route('**/api/user/get/login', (route) => {
+        reads++;
+        return pending ? route.fulfill({ json: blocked }) : route.fallback();
+      });
+      await page.route('**/api/gift/verification/puzzle', (route) => {
+        puzzles++;
+        return route.fulfill({ json: { code: 0, data: { ...pictures, id: String(puzzles) } } });
+      });
+      await page.route('**/api/gift/verification/check', (route) => {
+        expect(route.request().postDataJSON().id).toBe(String(puzzles));
+        pending = false;
+        return route.fulfill({ json: { code: 0, data: true } });
+      });
+      await page.route('**/api/gift/verification/require?*', (route) => {
+        writes++;
+        return route.fulfill({ json: pending ? blocked : { code: 0, data: true } });
+      });
+      await page.goto('/admin/user', { waitUntil: 'domcontentloaded' });
+      const dialog = page.getByRole('dialog', { name: '滑块验证' });
+      const slider = dialog.getByRole('slider');
+      const confirm = dialog.getByRole('button', { name: '验证并继续' });
+      await expect(slider).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
+      await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
+      await expectNoPageOverflow(page);
+      expect(state.requests).toHaveLength(0);
+      expect(reads).toBe(1);
+      await slide(page, slider, isMobile);
+      await press(confirm);
+      const target = page.getByRole('button', { name: '要求验证', exact: true });
+      await expect(target).toBeVisible();
+      expect(reads).toBe(2);
+      expect(puzzles).toBe(1);
+      pending = true;
+      await press(target);
+      await press(page.getByRole('dialog', { name: '要求验证' }).locator('[type=submit]'));
+      await expect(slider).toBeVisible();
+      expect(writes).toBe(1);
+      await expectNoPageOverflow(page);
+      await slide(page, slider, isMobile);
+      await press(confirm);
+      await expect(page.getByText('已要求验证', { exact: true })).toBeVisible();
+      expect(writes).toBe(2);
+      expect(puzzles).toBe(2);
+      await expect(target).toBeFocused();
+    });
+
     test(`${skin.id} ${mode} admin requests verification without banning`, async ({
       page,
       isMobile,
@@ -77,6 +112,7 @@ for (const skin of builtinSkins)
       const dialog = page.getByRole('dialog', { name: '要求验证' });
       await expect(dialog).toContainText('合成用户');
       await expect(dialog).toContainText('滑块验证');
+      await expect(dialog).toContainText('所有业务接口');
       await page.keyboard.press('Escape');
       await expect(target).toBeFocused();
       await press(target);
@@ -101,22 +137,7 @@ for (const skin of builtinSkins)
     }, info) => {
       const fixture = await setupChatMenu(page, skin.id, mode);
       const press = (target: Locator) => (isMobile ? target.tap() : target.click());
-      const pictures = await page.evaluate(() => {
-        const image = (piece: boolean) => {
-          const canvas = document.createElement('canvas');
-          canvas.width = piece ? 50 : 310;
-          canvas.height = 155;
-          const ctx = canvas.getContext('2d')!;
-          if (!piece) {
-            ctx.fillStyle = '#7aa6bb';
-            ctx.fillRect(0, 0, 310, 155);
-          }
-          ctx.fillStyle = piece ? '#e7f2ea' : '#415365';
-          ctx.fillRect(piece ? 0 : 130, 50, 50, 50);
-          return canvas.toDataURL().split(',')[1];
-        };
-        return { background: image(false), piece: image(true) };
-      });
+      const pictures = await puzzleImages(page);
       let pending = true,
         attempts = 0,
         puzzles = 0,
@@ -188,47 +209,7 @@ for (const skin of builtinSkins)
       await expect(region).toHaveCSS('padding-right', isMobile ? '20px' : '24px');
       await expectNoPageOverflow(page);
       if (skin.id === 'wechat') await dialog.screenshot({ path: info.outputPath('slider.png') });
-      const viewport = page.viewportSize()!;
-      await page.setViewportSize({ ...viewport, height: 308 });
-      await expect
-        .poll(() => region.evaluate((el) => el.scrollHeight - el.clientHeight))
-        .toBeGreaterThan(0);
-      await region.focus();
-      if (isMobile) {
-        const box = (await region.boundingBox())!;
-        await dragTouch(
-          page,
-          box.x + box.width / 2,
-          box.y + box.height * 0.85,
-          0,
-          -box.height * 0.72,
-        );
-      } else await region.press('End');
-      await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-      const rail = region.locator('..').locator('[data-orientation="vertical"]');
-      if (isMobile) await expect(rail).toBeHidden();
-      else await expect(rail).toHaveCSS('opacity', '1');
-      await expect(confirm).toBeInViewport();
-      await slider.focus();
-      await expect(slider).toBeInViewport();
-      // 等待触屏惯性或 End 的原生滚动结束后再反向滚动。
-      await region.evaluate(
-        (el) =>
-          new Promise<void>((resolve) => {
-            let previous = el.scrollTop;
-            let stable = 0;
-            function frame() {
-              stable = previous === el.scrollTop ? stable + 1 : 0;
-              previous = el.scrollTop;
-              if (stable >= 4) resolve();
-              else requestAnimationFrame(frame);
-            }
-            requestAnimationFrame(frame);
-          }),
-      );
-      await region.press('Home');
-      await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBe(0);
-      await page.setViewportSize(viewport);
+      await checkPuzzleScroll(page, region, slider, confirm, isMobile);
       await slide(page, slider, isMobile);
       const value = await slider.inputValue();
       const count = puzzles;
