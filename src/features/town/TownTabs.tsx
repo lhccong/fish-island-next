@@ -1,6 +1,17 @@
-import { Route, Trees, Fence, Hammer, UsersRound, PawPrint } from 'lucide-react';
+import {
+  Ship,
+  ChartNoAxesCombined,
+  Route,
+  Trees,
+  Fence,
+  Hammer,
+  UsersRound,
+  PawPrint,
+} from 'lucide-react';
 import styles from './Town.module.css';
 const tabs = [
+  { name: '经营', Icon: ChartNoAxesCombined },
+  { name: '群岛', Icon: Ship },
   { name: '建造', Icon: Hammer },
   { name: '景观', Icon: Trees },
   { name: '道路', Icon: Route },

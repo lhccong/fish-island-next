@@ -1,3 +1,5 @@
+import { Settlement } from './Settlement';
+import type { TownLife } from './useSimulation';
 import { MapBuildings } from './MapBuildings';
 import { BuildingArt } from './BuildingArt';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -33,6 +35,7 @@ const keys: Record<string, Point> = {
   ArrowDown: { x: 0, y: 1 },
 };
 interface Props {
+  life: TownLife | null;
   pier: { marker: ReactNode; locate: ReactNode };
   day: number;
   camera: ReturnType<typeof useCamera>;
@@ -53,6 +56,7 @@ interface Props {
   onChoose: (plot: number) => void;
 }
 export function TownMap({
+  life,
   pier,
   day,
   town,
@@ -84,6 +88,8 @@ export function TownMap({
   const radius = linkDistance * view.scale;
   const cursor = at ?? town.sites[selected];
   const drag = grab.ghost;
+  const project = life?.plan?.command;
+  const proposal = !drag && project?.type === 'settle' && town.sites.some(Boolean) ? project : null;
   const dragFacing =
     drag?.piece.type === 'building' && drag.piece.id !== null
       ? (town.sites[drag.piece.id]?.facing ?? 0)
@@ -117,7 +123,7 @@ export function TownMap({
           }}
         >
           <Village
-            additions={road?.plan?.added}
+            additions={road?.plan?.added ?? proposal?.added}
             projects={town.story.projects}
             roads={roads}
             paths={paths}
@@ -244,6 +250,9 @@ export function TownMap({
           screen={screen}
           scale={view.scale}
         />
+        {life && ((life.active && life.managing) || paths.length > 0) && (
+          <Settlement town={town} life={life} paths={paths} camera={camera} />
+        )}
         <DragPreview facing={dragFacing} camera={camera} ghost={grab.ghost} />
         {road?.message && (
           <span className={styles.problem} aria-hidden>
@@ -253,6 +262,16 @@ export function TownMap({
         {(grab.ghost?.reason || grab.warning) && (
           <span role="alert" className={styles.problem}>
             {grab.ghost?.reason || grab.warning}
+          </span>
+        )}
+        {proposal && (
+          <span
+            className={styles.preview}
+            role="img"
+            aria-label={'自治预览 · ' + life?.plan?.label}
+            style={{ ...screen(proposal.at), width: size, height: size }}
+          >
+            <BuildingArt kind={proposal.kind} marker />
           </span>
         )}
         {at && !grab.ghost && (

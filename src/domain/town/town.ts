@@ -1,3 +1,6 @@
+import { voyage } from './archipelago';
+import { newSimulation, simulate, policies, residentsAfterBuilding } from './simulation';
+import { invest } from './development';
 import { validFacing, turn } from './facing';
 import {
   plans,
@@ -35,6 +38,7 @@ import { roadError } from './roads';
 import { fenceError, obstruction, decorError } from './fences';
 export function startTown(now: number): Town {
   return {
+    simulation: newSimulation(),
     name: '海风小镇',
     story: newChronicle(),
     fishing: emptyFishing(),
@@ -95,6 +99,7 @@ function ensure(ok: unknown): asserts ok {
 export function changeTown(current: Town, cmd: Command, now: number, random = Math.random): Town {
   const town: Town = {
     ...current,
+    simulation: simulate(current, now),
     version: current.version + 1,
     updated: Math.max(current.updated, now),
     pending: accrued(current, now),
@@ -112,6 +117,22 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
     ensure(Number.isInteger(cmd.plot) && town.sites[cmd.plot]);
   if ('worker' in cmd) ensure(Number.isInteger(cmd.worker) && people[cmd.worker]);
   switch (cmd.type) {
+    case 'voyage':
+      voyage(town.simulation, cmd);
+      break;
+    case 'policy':
+      ensure(Object.hasOwn(policies, cmd.policy));
+      town.simulation.policy = cmd.policy;
+      break;
+    case 'pricing':
+      ensure(typeof cmd.hold === 'boolean');
+      town.simulation.hold = cmd.hold;
+      break;
+    case 'dividend':
+      ensure(town.simulation.fund > 0);
+      post(town.simulation.fund, '贸易分红');
+      town.simulation.fund = 0;
+      break;
     case 'cast':
     case 'reel':
     case 'sellFish':
@@ -169,10 +190,12 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
       post(-harborCost(town.harbor), '升级码头');
       town.harbor++;
       break;
+    case 'modernize':
     case 'improve': {
       const site = town.sites[cmd.plot];
       ensure(site && site.level < maxBuildingLevel);
-      post(-improveCost(site.level), '升级' + siteName(site));
+      if (cmd.type === 'modernize') invest(town, improveCost(site.level), '升级' + siteName(site));
+      else post(-improveCost(site.level), '升级' + siteName(site));
       site.level++;
       Object.assign(town, unlocked(town, site));
       break;
@@ -187,24 +210,35 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
       site.facing = turn(site.facing);
       break;
     }
-    case 'build':
-      ensure(cmd.facing === undefined || validFacing(cmd.facing));
+    case 'settle':
+    case 'build': {
+      const facing = cmd.type === 'build' ? cmd.facing : undefined;
+      ensure(facing === undefined || validFacing(facing));
       ensure(
         Object.hasOwn(plans, cmd.kind) &&
           canBuild(town, cmd.kind) &&
           !obstruction(town.sites, cmd.at, -1, town.fences, town.scenery, town.roads),
       );
-      post(-buildCost(town, cmd.kind), '建造' + plans[cmd.kind].name);
+      if (cmd.type === 'settle')
+        invest(town, buildCost(town, cmd.kind), '建造' + plans[cmd.kind].name);
+      else post(-buildCost(town, cmd.kind), '建造' + plans[cmd.kind].name);
       town.sites[freeIndex(town.sites)] = {
         x: cmd.at.x,
         y: cmd.at.y,
         kind: cmd.kind,
-        ...(cmd.facing === undefined ? {} : { facing: cmd.facing }),
+        ...(facing === undefined ? {} : { facing }),
         level: 1,
         worker: available(town, cmd.kind),
         branch: null,
       };
+      const newPlot = town.sites[current.sites.length];
+      town.simulation.residents = residentsAfterBuilding(town, newPlot?.kind);
+      if (cmd.type === 'settle') {
+        town.roads = [...town.roads, ...cmd.added.map(({ x, y }) => ({ x, y }))];
+        ensure(!roadError(town, town.roads));
+      }
       break;
+    }
     case 'move': {
       const site = town.sites[cmd.plot];
       ensure(site);

@@ -127,7 +127,7 @@
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 2px;
   padding: 8px;
@@ -135,8 +135,8 @@
 }
 .tabs button {
   display: flex;
-  gap: 6px;
-  padding: 8px 6px;
+  gap: 4px;
+  padding: 8px 2px;
   min-height: 44px;
   white-space: nowrap;
   align-items: center;
@@ -367,7 +367,7 @@
   .tabs button {
     flex: 1 1 0;
     justify-content: center;
-    padding-inline: 12px;
+    padding-inline: 4px;
     min-height: 44px;
     border-left: 0;
     border-bottom: 3px solid transparent;
@@ -445,7 +445,7 @@
 .materials button:focus-visible {
   outline: 2px solid var(--color-accent-text);
 }
-@container town (max-width:475px) {
+@container town (max-width:530px) {
   .tabs button {
     flex-direction: column;
     gap: 0;
@@ -462,6 +462,12 @@
   .materials button {
     padding-inline: 5px;
     gap: 3px;
+  }
+}
+@container town (max-width:357px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @container town (max-width:315px) {

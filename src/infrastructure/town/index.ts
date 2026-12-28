@@ -3,6 +3,9 @@ import { createVisits } from './visits';
 import type { SessionToken } from '@/domain/auth';
 import {
   changeTown,
+  newSimulation,
+  residentsAfterBuilding,
+  validSimulation,
   emptyFishing,
   validFishing,
   fishRewards,
@@ -37,6 +40,7 @@ import {
 function valid(town: Town) {
   if (
     !town ||
+    !validSimulation(town.simulation) ||
     !validFishing(town.fishing) ||
     !validChronicle(town.story) ||
     typeof town.name !== 'string' ||
@@ -128,6 +132,7 @@ export function createTownMock(
     }
     if (town && Array.isArray(town.sites) && town.slots === undefined && town.permits === undefined)
       Object.assign(town, permitsFor(town.sites));
+    if (town && town.simulation === undefined) town.simulation = newSimulation();
     if (town && town.story === undefined) town.story = newChronicle();
     if (town && town.fishing === undefined) town.fishing = emptyFishing();
     if (
@@ -204,15 +209,15 @@ export function createTownMock(
     town.sites = town.sites.map((site, i) =>
       site === null ? null : { ...site, ...legacyLocations[i]! },
     );
-    const migrated = migrate(town);
-    if (!valid(migrated)) throw new Error('旧存档格式异常');
-    return migrated;
+    return restore(migrate(town));
   }
   function read() {
     const raw = storage().getItem(key);
-    if (raw === null) return null;
-    const town = migrate(decode(raw));
+    return raw === null ? null : restore(migrate(decode(raw)));
+  }
+  function restore(town: Town) {
     if (!valid(town)) throw new Error('存档格式异常');
+    town.simulation.residents = residentsAfterBuilding(town);
     return town;
   }
   function save(town: Town) {
@@ -269,10 +274,7 @@ export function createTownClient(
   }
   async function snapshot(action?: Action, signal?: AbortSignal) {
     const response = await request(action ? '/command' : '', signal, action);
-    const data = response.data as {
-      serverTime: number;
-      town: Town;
-    };
+    const data = response.data as { serverTime: number; town: Town };
     const received = Date.now();
     if (
       !data ||

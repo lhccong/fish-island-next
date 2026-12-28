@@ -1,0 +1,84 @@
+.body {
+  padding: 16px;
+  max-width: 560px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.body h3 span,
+.info strong span {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-accent-text);
+}
+.body p {
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.policy,
+.balance,
+.balance strong,
+.info strong,
+.stock dt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.policy {
+  justify-content: flex-end;
+}
+.balance,
+.info strong {
+  justify-content: space-between;
+}
+.balance strong {
+  gap: 5px;
+  color: var(--color-accent-text);
+  font-size: 1rem;
+}
+.balance button {
+  margin-left: auto;
+}
+.stock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding-block: 10px;
+  background: var(--color-canvas);
+  border-radius: var(--radius-control);
+}
+.stock div + div {
+  border-inline-start: 1px solid var(--color-divider);
+}
+.stock dt {
+  justify-content: center;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  gap: 4px;
+}
+.stock dd {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+.info {
+  border-top: 1px solid var(--color-divider);
+  padding-top: 12px;
+}
+.info small {
+  margin-top: 4px;
+}
+@container town (max-width:760px) {
+  .body {
+    padding: 12px;
+    gap: 10px;
+  }
+  .stock {
+    padding-block: 8px;
+  }
+}

@@ -434,6 +434,11 @@
   height: 260px;
   background: var(--color-game-meadow) url('/assets/snake.svg') center / cover;
 }
+.survivorArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-sky) url('/assets/survivor.svg') center/cover;
+}
 .bubblesArt {
   width: 100%;
   height: 260px;
@@ -478,6 +483,7 @@
   .townArt,
   .matchThreeArt,
   .huarongArt,
+  .survivorArt,
   .bubblesArt,
   .snakeArt,
   .fishSweepArt,

@@ -1,6 +1,22 @@
 import { it, expect } from 'vitest';
 import { originalTown } from '@/domain/town';
 import { createTownMock } from './index';
+it('缺失模拟字段的旧镇默认暂停，未知文明不覆盖原存档', async () => {
+  const town = originalTown(1000);
+  let raw = JSON.stringify({ ...town, simulation: undefined });
+  const mock = createTownMock(() => ({
+    getItem: () => raw,
+    setItem: () => {
+      throw new Error('意外写入');
+    },
+  }));
+  const restored = await mock.load();
+  expect(restored).toEqual({ ...town, simulation: { ...town.simulation, residents: 13 } });
+  expect(await mock.load()).toEqual(restored);
+  raw = JSON.stringify({ ...town, simulation: { ...town.simulation, map: 'unknown' } });
+  await expect(mock.load()).rejects.toThrow();
+});
+
 it('访客与账号独立，过期提交不能覆盖已保存进度', async () => {
   const data = new Map<string, string>();
   const storage = () => ({
@@ -122,7 +138,7 @@ it('旧版无道路时从空路网开始，手绘路面持久化，拒绝破损�
       raw = v;
     },
   }));
-  expect(await mock.load()).toEqual(old);
+  expect(await mock.load()).toEqual({ ...old, simulation: { ...old.simulation, residents: 13 } });
   const roads = [
     { x: 780, y: 480 },
     { x: 780, y: 504 },
@@ -155,7 +171,12 @@ it('旧版自由布局保留余额和待收，补齐建筑等级，经济字段�
     },
   }));
   const upgraded = await mock.load();
-  expect(upgraded).toEqual({ ...old, coins: 8765, pending: 32.5 });
+  expect(upgraded).toEqual({
+    ...old,
+    simulation: { ...old.simulation, residents: 13 },
+    coins: 8765,
+    pending: 32.5,
+  });
   const next = await mock.submit(0, { type: 'improve', plot: 0 });
   expect(next.coins).toBe(8545);
   expect(next.sites[0]?.level).toBe(2);

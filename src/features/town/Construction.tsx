@@ -30,6 +30,7 @@ interface Props {
   plot: number;
   reason: string | null;
   preview: (kind: Kind | null) => void;
+  onDelegate: () => void;
   onMove: () => void;
   submit: (cmd: Command) => Promise<boolean>;
   busy: boolean;
@@ -41,6 +42,7 @@ export function Construction({
   plot,
   reason,
   preview,
+  onDelegate,
   onMove,
   submit,
   busy,
@@ -83,6 +85,12 @@ export function Construction({
         />
       </div>
       <div className={styles.upgrades}>
+        <div className={styles.selection}>
+          <p>用公款和木材</p>
+          <Button disabled={busy} onClick={onDelegate}>
+            {town.simulation.policy === 'grow' ? '继续自治建设' : '交给居民扩建'}
+          </Button>
+        </div>
         <p>
           营业额 {income.gross} − 维护 {income.maintenance} − 工资 {income.wages}
         </p>

@@ -5,6 +5,7 @@ import {
   Diamond,
   Fish,
   House,
+  Hexagon,
   Bubbles,
   Sparkles,
   PanelsTopLeft,
@@ -24,6 +25,7 @@ import {
 
 export type GameId =
   | 'town'
+  | 'survivor'
   | 'bubbles'
   | 'matchThree'
   | 'huarong'
@@ -45,6 +47,7 @@ export type GameId =
   | '2048';
 export const gameTitles: Record<GameId, string> = {
   town: '摸鱼小镇',
+  survivor: '摸鱼幸存者',
   bubbles: '海底泡泡龙',
   matchThree: '海岛消消乐',
   huarong: '摸鱼华容道',
@@ -67,6 +70,7 @@ export const gameTitles: Record<GameId, string> = {
 };
 export const gameIcons = {
   town: House,
+  survivor: Hexagon,
   bubbles: Bubbles,
   matchThree: Sparkles,
   huarong: PanelsTopLeft,

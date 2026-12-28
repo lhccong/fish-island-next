@@ -159,6 +159,13 @@
 .range[data-invalid='true'] {
   display: none;
 }
+.preview[role='img'] {
+  outline: 2px dashed var(--color-accent-text);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+.preview[role='img'] [data-facing] {
+  opacity: 0.6;
+}
 .preview[data-invalid='true'] {
   background: color-mix(in srgb, var(--color-danger) 50%, transparent);
   box-shadow: 0 0 0 3px var(--color-danger);

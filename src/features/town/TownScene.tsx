@@ -1,5 +1,8 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { useState } from 'react';
+import { SeaMap, IslandCouncil } from './Archipelago';
+import { Management } from './Management';
+import { useSimulation } from './useSimulation';
 import { TownTabs } from './TownTabs';
 import {
   decorError,
@@ -41,7 +44,7 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
   const day = useTownDay(town.clockOffset);
   const [selected, select] = useState(-1);
   const [at, place] = useState<Point | null>(null);
-  const [tab, showTab] = useState<string>('建造');
+  const [tab, showTab] = useState<string>(town.simulation.policy === 'off' ? '建造' : '经营');
   const [plan, preview] = useState<Kind | null>(null);
   const [facing, face] = useState<Facing>(0);
   const [moving, move] = useState(false);
@@ -77,6 +80,15 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
   const road = useRoadEditor(town, camera, busy, submit);
   const editor = useFenceEditor(town, busy, submit);
   const fencing = tab === '围栏';
+  const [island, chooseIsland] = useState(0);
+  const islands = tab === '群岛';
+  const drafts = road.dirty || editor.dirty;
+  const life = useSimulation(
+    town,
+    tab !== '经营' || busy || drafts || !!grab.ghost || !!pier.dialog,
+    submit,
+    tab === '经营' ? selected : null,
+  );
   const reason = at
     ? obstruction(town.sites, at, moving ? selected : -1, town.fences, town.scenery, town.roads)
     : null;
@@ -134,8 +146,17 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
   }
   const ghost = moving ? (town.sites[selected]?.kind ?? null) : plan;
   return (
-    <div className={styles.layout}>
-      <Treasury visits={visits} day={day} town={town} guest={guest} submit={submit} busy={busy} />
+    <div ref={life.panel} className={styles.layout}>
+      <Treasury
+        tab={tab}
+        residents={life.state.residents}
+        visits={visits}
+        day={day}
+        town={town}
+        guest={guest}
+        submit={submit}
+        busy={busy}
+      />
       {pier.dialog}
       <div className={styles.workspace}>
         <div
@@ -152,31 +173,39 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
             }
           }}
         >
-          <TownMap
-            pier={pier}
-            day={day}
-            camera={camera}
-            grab={{ ...grab, warning: grab.warning || natureError }}
-            decoration={decor}
-            landMode={landscaping}
-            onDecor={(i) => landscape(town.scenery[i]!.kind, i)}
-            town={town}
-            selected={selected}
-            plan={ghost}
-            facing={facing}
-            grid={!!(ghost || at || grab.ghost || (landscaping && nature))}
-            at={at}
-            invalid={!!reason}
-            road={tab === '道路' ? road : null}
-            fence={fencing ? editor : null}
-            onPlace={onPlace}
-            onChoose={choose}
-          />
+          <div hidden={islands}>
+            <TownMap
+              life={tab === '经营' || (tab === '建造' && !ghost) ? life : null}
+              pier={pier}
+              day={day}
+              camera={camera}
+              grab={{ ...grab, warning: grab.warning || natureError }}
+              decoration={decor}
+              landMode={landscaping}
+              onDecor={(i) => landscape(town.scenery[i]!.kind, i)}
+              town={town}
+              selected={selected}
+              plan={ghost}
+              facing={facing}
+              grid={!!(ghost || at || grab.ghost || (landscaping && nature))}
+              at={at}
+              invalid={!!reason}
+              road={tab === '道路' ? road : null}
+              fence={fencing ? editor : null}
+              onPlace={onPlace}
+              onChoose={choose}
+            />
+          </div>
+          {islands && <SeaMap life={life} selected={island} select={chooseIsland} />}
           {busy && <LoadingIndicator compact>正在保存…</LoadingIndicator>}
         </div>
         <aside className={styles.panel} aria-label="小镇管理">
           <TownTabs tab={tab} switchTab={switchTab} />
-          {landscaping ? (
+          {islands ? (
+            <IslandCouncil life={life} selected={island} busy={busy} submit={submit} />
+          ) : tab === '经营' ? (
+            <Management life={life} drafts={drafts} submit={submit} busy={busy} />
+          ) : landscaping ? (
             <LandscapeTools
               grab={grab}
               busy={busy}
@@ -227,6 +256,13 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
               plot={selected}
               preview={preview}
               reason={reason}
+              onDelegate={() => {
+                switchTab('经营');
+                select(selected);
+                camera.centerOn(town.sites[selected]!);
+                if (town.simulation.policy !== 'grow')
+                  void submit({ type: 'policy', policy: 'grow' });
+              }}
               onMove={() => {
                 face(town.sites[selected]?.facing ?? 0);
                 move(true);

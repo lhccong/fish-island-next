@@ -98,4 +98,19 @@ export { roadKey, roadStep, roadSnap, roadLine, roadBlock, roadError } from './r
 export { planRoads } from './roadPlan';
 export { canBuild, nextSlot, allowance, validPermits, permitsFor } from './permits';
 export { originalTown } from './example';
+export {
+  newSimulation,
+  residentsAfterBuilding,
+  validSimulation,
+  simulate,
+  production,
+  workPlan,
+  policies,
+  shiftMs,
+  type Simulation,
+  type Policy,
+} from './simulation';
+export { trades, type Voyage } from './archipelago';
+export { civilization, civilizations } from './civilizations';
+export { development, timberCost } from './development';
 export type { Nature, Decor, Point } from './land';

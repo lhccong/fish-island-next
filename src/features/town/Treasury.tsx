@@ -3,6 +3,7 @@ import { Coins, Pencil, TrendingUp } from 'lucide-react';
 import { Ledger } from './Ledger';
 import { TownFriends } from './TownFriends';
 import { TownNews } from './TownNews';
+import { TownGuide } from './TownGuide';
 import {
   capacity,
   earningTime,
@@ -18,6 +19,8 @@ import { Button } from '@/shared/ui/Button';
 import styles from './Town.module.css';
 
 export function Treasury({
+  tab,
+  residents,
   town,
   visits,
   guest,
@@ -25,7 +28,9 @@ export function Treasury({
   submit,
   busy,
 }: {
+  tab: string;
   visits: TownVisits | undefined;
+  residents: number;
   town: Town;
   guest: boolean;
   day: number;
@@ -44,17 +49,20 @@ export function Treasury({
     <header className={styles.header}>
       {draft === null ? (
         <div>
-          <button
-            className={styles.name}
-            type="button"
-            aria-label="修改镇名"
-            onClick={() => edit(town.name)}
-          >
-            {town.name}
-            <Pencil size={15} aria-hidden />
-          </button>
+          <div className={styles.row}>
+            <button
+              className={styles.name}
+              type="button"
+              aria-label="修改镇名"
+              onClick={() => edit(town.name)}
+            >
+              {town.name}
+              <Pencil size={15} aria-hidden />
+            </button>
+            <TownGuide tab={tab} empty={!town.sites.some(Boolean)} />
+          </div>
           <p>
-            {specialty(town)} · {guest ? '游客本机试玩' : '账号存档'}{' '}
+            {specialty(town)} · {residents} 人 · {guest ? '游客本机试玩' : '账号存档'}
           </p>
         </div>
       ) : (

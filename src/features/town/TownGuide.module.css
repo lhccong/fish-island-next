@@ -1,0 +1,140 @@
+.help[type='button'][aria-haspopup='dialog'] {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-control);
+  color: var(--color-accent-text);
+}
+.help:hover,
+.help[aria-expanded='true'] {
+  background: var(--color-canvas);
+}
+.dialog.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100% - 24px));
+  height: min(680px, calc(100dvh - 48px));
+  padding: 0 0 14px;
+  overflow: hidden;
+  color: var(--color-text);
+}
+.dialog > h2 {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  margin: 18px 56px 6px 24px;
+}
+.nav {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.nav button[type='button'] {
+  display: flex;
+  flex: 1;
+  height: 44px;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+  border-radius: 0;
+}
+.nav button[type='button']:hover,
+.nav button[type='button'][aria-pressed='true'] {
+  text-decoration: none;
+  color: var(--color-accent-text);
+  background: var(--color-canvas);
+}
+.nav button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--color-action);
+}
+.nav button:focus-visible {
+  outline-offset: -4px;
+}
+.dialog .scroll {
+  flex: 1;
+  min-height: 0;
+}
+.article {
+  padding: 20px 0 12px 24px;
+  line-height: 1.75;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.article header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--color-canvas);
+  border-radius: var(--radius-control);
+}
+.article img {
+  image-rendering: pixelated;
+  object-fit: contain;
+  flex: none;
+}
+.article h3,
+.article h4,
+.article p,
+.article ol {
+  margin: 0;
+}
+.article h3 {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.article p {
+  margin-top: 4px;
+}
+.article ol {
+  padding: 0 0 0 24px;
+}
+.article li {
+  padding: 16px 0 0 4px;
+}
+.article li::marker {
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+.article h4 {
+  font-size: 0.9375rem;
+}
+@media (max-width: 760px) {
+  .dialog.dialog {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: min(760px, calc(100dvh - 24px));
+    padding-bottom: 10px;
+  }
+  .dialog > h2 {
+    margin-left: 20px;
+  }
+  .nav {
+    padding: 0 10px;
+    gap: 2px;
+  }
+  .nav svg {
+    display: none;
+  }
+  .article {
+    padding: 16px 0 10px 20px;
+  }
+  .article header {
+    display: block;
+    padding: 12px;
+  }
+  .article img {
+    float: right;
+    width: 42px;
+    height: 42px;
+    margin-left: 8px;
+  }
+  .article h3 {
+    font-size: 1rem;
+  }
+  .article ol {
+    padding-left: 20px;
+  }
+}

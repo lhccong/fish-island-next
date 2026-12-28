@@ -10,6 +10,7 @@ import {
   Diamond,
   Fish,
   House,
+  Hexagon,
   Bubbles,
   Sparkles,
   PanelsTopLeft,
@@ -43,6 +44,7 @@ export function RecentGames({
             .map((game) => {
               const Icon = {
                 town: House,
+                survivor: Hexagon,
                 bubbles: Bubbles,
                 matchThree: Sparkles,
                 huarong: PanelsTopLeft,
@@ -76,6 +78,7 @@ export function RecentGames({
                     {
                       {
                         town: '摸鱼小镇',
+                        survivor: '摸鱼幸存者',
                         bubbles: '海底泡泡龙',
                         matchThree: '海岛消消乐',
                         huarong: '摸鱼华容道',

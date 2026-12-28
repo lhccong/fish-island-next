@@ -1,0 +1,17 @@
+:root {
+  --color-survivor-abyss: #0a1743;
+  --color-survivor-foam: #edfaff;
+  --color-survivor-sun: #ffe282;
+  --color-survivor-silver: #436681;
+  --color-survivor-gold: #945409;
+  --color-survivor-prism: #7543ba;
+  --color-survivor-curse: #b4324d;
+  --color-survivor-life: #d63255;
+}
+:root[data-color-mode='dark'] {
+  --color-survivor-silver: #b7d5ec;
+  --color-survivor-gold: #ffd26d;
+  --color-survivor-prism: #dab1ff;
+  --color-survivor-curse: #ff9caf;
+  --color-survivor-life: #ff748b;
+}

@@ -1,3 +1,6 @@
+import type { Voyage } from './archipelago';
+import type { Simulation, Policy } from './simulation';
+import type { Project } from './development';
 import type { Facing, OrientedPoint } from './facing';
 import type { Chronicle } from './events';
 import type { Fishing, FishingCommand } from './fishing';
@@ -101,6 +104,7 @@ export type Site = OrientedPoint & {
   worker: number | null;
 };
 export type Town = {
+  simulation: Simulation;
   fishing: Fishing;
   salePoints?: number;
   story: Chronicle;
@@ -125,6 +129,11 @@ export type Town = {
   pet: PetJob;
 };
 export type Command =
+  | Voyage
+  | Project
+  | { type: 'policy'; policy: Policy }
+  | { type: 'pricing'; hold: boolean }
+  | { type: 'dividend' }
   | FishingCommand
   | { type: 'resolveEvent'; id: string; day: number; choice: string }
   | { type: 'roads'; roads: Point[] }

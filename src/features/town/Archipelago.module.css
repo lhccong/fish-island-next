@@ -1,0 +1,89 @@
+.chart {
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+  min-height: 360px;
+  background-color: var(--sea-chart-water);
+}
+.ocean {
+  position: relative;
+  width: min(100%, 880px);
+  aspect-ratio: 4/3;
+  image-rendering: pixelated;
+}
+.chart {
+  --sea-chart-water: #48b5ce;
+}
+.ocean > svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.pin {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.boat {
+  offset-rotate: 0deg;
+  animation: sail 6s linear infinite alternate;
+}
+@keyframes sail {
+  0% {
+    offset-distance: 21%;
+  }
+  100% {
+    offset-distance: 72%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boat {
+    animation: none;
+    offset-distance: 50%;
+  }
+}
+.council {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  margin: auto;
+  max-width: 560px;
+  font-variant-numeric: tabular-nums;
+}
+.council h3 span,
+.council strong,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.council h3 span {
+  color: var(--color-accent-text);
+  font-size: 0.875rem;
+}
+.actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.report {
+  border-top: 1px solid var(--color-divider);
+  padding-top: 10px;
+}
+.report p {
+  margin-top: 4px;
+}
+@container town (max-width:760px) {
+  .chart {
+    min-height: 310px;
+    padding-bottom: 24px;
+  }
+  .council {
+    padding: 12px;
+    gap: 8px;
+  }
+}
+@container town (max-width:360px) {
+  .ocean {
+    aspect-ratio: 1.25;
+  }
+}

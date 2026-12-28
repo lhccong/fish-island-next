@@ -81,7 +81,7 @@ for (const skin of builtinSkins)
       await fit(page);
       failure = false;
       await act('重新读取');
-      await expect(page.getByText(/自由小镇 · 账号存档/)).toBeVisible();
+      await expect(page.getByText(/自由小镇 · 3 人 · 账号存档/)).toBeVisible();
       await expect(page.getByText('铺位 0 / 2')).toBeVisible();
       await act('宠物');
       try {

@@ -124,6 +124,10 @@ export function useCamera(focus: Point = center) {
   }
   return {
     root,
+    centerOn: (point: Point) => {
+      const next = camera({ ...point, scale: view.scale }, size);
+      if (next.x !== view.x || next.y !== view.y) set(next);
+    },
     restoreFrame: () => setOverview(false),
     frame(points: readonly Point[]) {
       if (!points.length) return;
