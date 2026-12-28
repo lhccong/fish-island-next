@@ -1,3 +1,5 @@
+import { wavesPerRound, type Mode, type RecordBook } from './progression';
+import { additions, schoolOf } from './schools';
 export const heroes = {
   spark: { name: '闪电鳍', trait: '电弧跳跃至额外目标', hp: 100, power: 16, interval: 11 },
   coral: { name: '赤焰鲷', trait: '击杀引爆周围敌人', hp: 90, power: 24, interval: 14 },
@@ -6,7 +8,7 @@ export const heroes = {
 export type Hero = keyof typeof heroes;
 export const heroIds = Object.keys(heroes) as Hero[];
 
-export const perks = {
+const uniquePerks = {
   haste: ['白银', '熟练工', '射速提升 35%'],
   power: ['白银', '重型鱼叉', '攻击力提升 40%'],
   heal: ['白银', '带薪摸鱼', '每秒回复 2 点生命'],
@@ -25,9 +27,23 @@ export const perks = {
   rescue: ['棱彩', '明天再说', '首次致命伤害时回满生命并震退敌人'],
   debt: ['诅咒', '孤注一掷', '攻击力翻倍，生命上限减半'],
   spikes: ['诅咒', '有来有往', '受伤增加 20%，受击触发六倍全屏反伤'],
+  ...additions,
 } as const;
+const growth = {
+  sharpen: ['黄金', '深海磨砺', '本局攻击力增加 15 点，可叠加'],
+  vitality: ['白银', '鲸息', '生命上限增加 25，回复 50 点'],
+  replenish: ['棱彩', '潮汐再生', '回满生命，每秒额外回复 1 点'],
+} as const;
+export const perks = { ...uniquePerks, ...growth };
 export type Perk = keyof typeof perks;
-export const perkIds = Object.keys(perks) as Perk[];
+export type UniquePerk = keyof typeof uniquePerks;
+export type Growth = keyof typeof growth;
+export const perkIds = Object.keys(uniquePerks) as UniquePerk[];
+export const growthIds = Object.keys(growth) as Growth[];
+export function isGrowth(id: Perk): id is Growth {
+  return Object.hasOwn(growth, id);
+}
+
 export const fps = 30;
 export const waveDuration = 16 * fps;
 export const width = 480,
@@ -41,6 +57,11 @@ export type Enemy = Point & {
 };
 export type Run = Point & {
   hero: Hero;
+  mode: Mode;
+  stage: number;
+  round: number;
+  roundStart: number;
+  growth: Record<Growth, number>;
   phase: 'running' | 'paused' | 'draft' | 'won' | 'lost';
   hp: number;
   kills: number;
@@ -48,13 +69,13 @@ export type Run = Point & {
   xp: number;
   cooldown: number;
   invulnerable: number;
-  equipped: Perk[];
+  equipped: UniquePerk[];
   choices: Perk[];
   rerolls: number;
   revived: boolean;
   enemies: Enemy[];
 };
-export type Save = { run: Run | null; best: number };
+export type Save = RecordBook & { run: Run | null };
 export type StoragePort = { load(): Save; save(data: Save): void };
 export type Effect = Point & {
   kind: 'beam' | 'bolt' | 'burst' | 'pulse' | 'hit' | 'hurt' | 'heal';
@@ -63,9 +84,14 @@ export type Effect = Point & {
   radius?: number;
 };
 
-export function start(hero: Hero): Run {
+export function start(hero: Hero, mode: Mode = 'campaign', stage = 1): Run {
   return {
     hero,
+    mode,
+    stage: mode === 'campaign' ? stage : 1,
+    round: 0,
+    roundStart: 0,
+    growth: { sharpen: 0, vitality: 0, replenish: 0 },
     phase: 'running',
     x: width / 2,
     y: height / 2,
@@ -82,43 +108,72 @@ export function start(hero: Hero): Run {
     enemies: [],
   };
 }
-export const wave = (r: Run) => Math.min(10, 1 + Math.floor(r.tick / waveDuration));
-export const threshold = (r: Run) => 6 + 7 * r.equipped.length;
+export const roundWave = (r: Run) =>
+  Math.min(wavesPerRound, 1 + Math.floor((r.tick - r.roundStart) / waveDuration));
+export const wave = (r: Run) => r.round * wavesPerRound + roundWave(r);
+export const isBossWave = (r: Run) => roundWave(r) === wavesPerRound;
+export const level = (r: Run) =>
+  1 + r.equipped.length + r.growth.sharpen + r.growth.vitality + r.growth.replenish;
+export const threshold = (r: Run) => Math.min(120, 6 + 7 * (level(r) - 1));
+export const growthPhase = (r: Run) => r.equipped.length > perkIds.length - 3;
+
 export const maxHp = (r: Run) =>
+  25 * r.growth.vitality +
   (heroes[r.hero].hp + (r.equipped.includes('heart') ? 50 : 0)) /
-  (r.equipped.includes('debt') ? 2 : 1);
+    (r.equipped.includes('debt') ? 2 : 1);
 export function power(r: Run) {
-  const has = (id: Perk) => r.equipped.includes(id);
-  return Math.round(
-    heroes[r.hero].power *
-      (1 +
-        (has('power') ? 0.4 : 0) +
-        (has('speed') ? 0.2 : 0) +
-        (has('rage') ? Math.floor(r.kills / 10) * 0.05 : 0)) *
-      (has('debt') ? 2 : 1),
+  const has = (id: UniquePerk) => r.equipped.includes(id);
+  return (
+    15 * r.growth.sharpen +
+    Math.round(
+      heroes[r.hero].power *
+        (1 +
+          (has('power') ? 0.4 : 0) +
+          (has('speed') ? 0.2 : 0) +
+          (has('rage') ? Math.floor(r.kills / 10) * 0.05 : 0)) *
+        (has('debt') ? 2 : 1),
+    )
   );
 }
 export function draft(r: Run, random: () => number) {
+  if (growthPhase(r)) {
+    r.phase = 'draft';
+    r.choices = [...growthIds];
+    return;
+  }
   const pool = perkIds.filter((id) => !r.equipped.includes(id));
-  if (pool.length < 3) return;
   const fresh = pool.filter((id) => !r.choices.includes(id));
-  const deck = fresh.length >= 3 ? fresh : pool;
+  const previous = pool.filter((id) => r.choices.includes(id));
   r.phase = 'draft';
   r.choices = [];
   while (r.choices.length < 3) {
-    const [card] = deck.splice(Math.floor(random() * deck.length), 1);
-    if (card) r.choices.push(card);
+    const deck = fresh.length ? fresh : previous;
+    const paths = r.equipped.map((id) => schoolOf[id]);
+    const preferred = deck.filter((id) =>
+      r.choices.length === 0
+        ? paths.includes(schoolOf[id])
+        : !r.choices.some((c) => !isGrowth(c) && schoolOf[c] === schoolOf[id]),
+    );
+    const candidates = preferred.length ? preferred : deck;
+    const card = candidates[Math.floor(random() * candidates.length)]!;
+    deck.splice(deck.indexOf(card), 1);
+    r.choices.push(card);
   }
 }
 export function choose(r: Run, id: Perk) {
   if (r.phase !== 'draft' || !r.choices.includes(id)) return;
-  r.equipped.push(id);
+  if (id === 'redraw') r.rerolls += 2;
+  if (isGrowth(id)) r.growth[id]++;
+  else r.equipped.push(id);
   r.choices = [];
-  r.hp = Math.min(maxHp(r), r.hp + (id === 'heart' ? 80 : 0));
+  const restore = id === 'replenish' ? maxHp(r) : id === 'vitality' ? 50 : id === 'heart' ? 80 : 0;
+  r.hp = Math.min(maxHp(r), r.hp + restore);
   r.phase = 'running';
 }
+export const canReroll = (r: Run) =>
+  r.phase === 'draft' && r.rerolls > 0 && perkIds.length - r.equipped.length > 3;
 export function reroll(r: Run, random: () => number) {
-  if (r.phase !== 'draft' || !r.rerolls) return;
+  if (!canReroll(r)) return;
   r.rerolls--;
   draft(r, random);
 }

@@ -1,6 +1,7 @@
 import { roadHitsBuilding, roadHitsDecor } from './roads';
 import type { Town } from './catalog';
 import {
+  buildingSize,
   shore,
   landscapes,
   boundary,
@@ -24,9 +25,10 @@ function between(f: Fence, offset: number) {
 }
 function touches(f: Fence, p: Point) {
   const mid = between(f, fenceStep / 2);
+  const half = buildingSize / 2;
   return (
-    Math.abs(mid.x - p.x) < (f.axis === 'x' ? 42 : 30) &&
-    Math.abs(mid.y - p.y) < (f.axis === 'y' ? 38 : 26)
+    Math.abs(mid.x - p.x) < half + (f.axis === 'x' ? fenceStep / 2 : 0) &&
+    Math.abs(mid.y - p.y) < half + (f.axis === 'y' ? fenceStep / 2 : 0)
   );
 }
 export function obstruction(
@@ -40,15 +42,17 @@ export function obstruction(
   return (
     landBlock(sites, p, except) ??
     (roads.some((r) => roadHitsBuilding(r, p)) ? '这里有道路' : null) ??
-    (scenery.some((item) => overlaps(p, 60, 68, item)) ? '这里有景观' : null) ??
+    (scenery.some((item) => overlaps(p, buildingSize, buildingSize, item)) ? '这里有景观' : null) ??
     (fences.some((f) => touches(f, p)) ? '这里有围栏' : null)
   );
 }
 export function fenceBlock(sites: Lots, p: Point, scenery: readonly Decor[] = []) {
   return (
     boundary(p, 8, 8) ??
-    (scenery.some((item) => overlaps(p, 8, 8, item)) ? '这里有景观' : null) ??
-    (sites.some((s) => s && Math.abs(s.x - p.x) < 30 && Math.abs(s.y - p.y) < 26)
+    (scenery.some((item) => overlaps(p, 0, 0, item)) ? '这里有景观' : null) ??
+    (sites.some(
+      (s) => s && Math.abs(s.x - p.x) < buildingSize / 2 && Math.abs(s.y - p.y) < buildingSize / 2,
+    )
       ? '离建筑太近'
       : null)
   );
@@ -125,8 +129,10 @@ export function decorError(town: Board, item: Decor, except = -1) {
     (town.scenery.some((other, i) => i !== except && overlaps(item, width, height, other))
       ? '景观重叠'
       : null) ??
-    (town.sites.some((s) => s && overlaps(s, 60, 68, item)) ? '离建筑太近' : null) ??
-    (town.fences.some((f) => [0, 12, 24].some((n) => overlaps(between(f, n), 8, 8, item)))
+    (town.sites.some((s) => s && overlaps(s, buildingSize, buildingSize, item))
+      ? '离建筑太近'
+      : null) ??
+    (town.fences.some((f) => [0, 12, 24].some((n) => overlaps(between(f, n), 0, 0, item)))
       ? '这里有围栏'
       : null)
   );

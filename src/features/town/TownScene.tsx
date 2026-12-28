@@ -5,6 +5,8 @@ import { Management } from './Management';
 import { useSimulation } from './useSimulation';
 import { TownTabs } from './TownTabs';
 import {
+  buildingSnap,
+  decorSnap,
   decorError,
   type Nature,
   obstruction,
@@ -131,7 +133,7 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
     grab.clear();
     if (landscaping) {
       if (!nature) return;
-      const item = { ...p, kind: nature };
+      const item = { ...decorSnap(p, nature), kind: nature };
       const problem = decorError(town, item, decor ?? -1);
       if (problem) return report(problem + '，请换个位置');
       report('');
@@ -142,7 +144,7 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
     }
     if (!moving) select(-1);
     showTab('建造');
-    place(p);
+    place(buildingSnap(p));
   }
   const ghost = moving ? (town.sites[selected]?.kind ?? null) : plan;
   return (

@@ -1,42 +1,46 @@
 import {
   draft,
   fps,
-  heroes,
   height,
   maxHp,
-  perkIds,
+  roundWave,
   power,
   threshold,
-  wave,
   waveDuration,
   width,
   type Point,
-  type Perk,
+  type UniquePerk,
   type Run,
   type Enemy,
   type Effect,
 } from './model';
+import { attack, point, distance } from './attacks';
+import { countSchools, required } from './schools';
+import { difficulty, wavesPerRound } from './progression';
 
 const clamp = (n: number, limit: number) => Math.max(14, Math.min(limit - 14, n));
-const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
 function move(p: Point, dx: number, dy: number, speed: number) {
   const scale = speed / (Math.hypot(dx, dy) || 1);
   p.x = clamp(p.x + dx * scale, width);
   p.y = clamp(p.y + dy * scale, height);
 }
 function spawn(r: Run, random: () => number, boss = false) {
-  const w = wave(r);
+  const w = roundWave(r);
+  const { sea, scale, bossHp } = difficulty(r);
   const roll = random();
   const kind = boss
     ? 'boss'
-    : w >= 3 && roll < 0.22
+    : w >= 3 && roll < sea.crabs
       ? 'crab'
-      : w >= 2 && roll > 0.7
+      : w >= 2 && roll > 1 - sea.sharks
         ? 'shark'
         : 'jelly';
   const hp = boss
-    ? 4000
-    : Math.round((12 + w * 7 + w * w * 2.15) * (kind === 'crab' ? 2 : kind === 'shark' ? 0.65 : 1));
+    ? bossHp
+    : Math.round(
+        scale * (12 + w * 7 + w * w * 2.15) * (kind === 'crab' ? 2 : kind === 'shark' ? 0.65 : 1),
+      );
   const side = Math.floor(random() * 4);
   const x = side === 0 ? 14 : side === 1 ? width - 14 : clamp(random() * width, width);
   const y = side === 2 ? 14 : side === 3 ? height - 14 : clamp(random() * height, height);
@@ -69,11 +73,13 @@ function steer(r: Run, input: Point | null) {
 export function step(r: Run, input: Point | null, random: () => number): Effect[] {
   const effects: Effect[] = [];
   if (r.phase !== 'running') return effects;
-  const has = (id: Perk) => r.equipped.includes(id);
-  const w = wave(r);
-  const time = r.tick % waveDuration;
+  const has = (id: UniquePerk) => r.equipped.includes(id);
+  const w = roundWave(r);
+  const { speed: extraSpeed, damage: extraDamage } = difficulty(r);
+  const elapsed = r.tick - r.roundStart;
+  const time = elapsed % waveDuration;
   if (!r.tick) for (let i = 0; i < 5; i++) spawn(r, random);
-  if (r.tick === 9 * waveDuration) spawn(r, random, true);
+  if (elapsed === (wavesPerRound - 1) * waveDuration) spawn(r, random, true);
   if (r.enemies.length < 90 && time % Math.max(9, 30 - w * 2) === 0) {
     spawn(r, random);
     if (random() < 0.65) spawn(r, random);
@@ -83,16 +89,25 @@ export function step(r: Run, input: Point | null, random: () => number): Effect[
   if (r.invulnerable > 0) r.invulnerable--;
   if (r.cooldown > 0) r.cooldown--;
   const damage = power(r);
-  const point = (p: Point) => ({ x: p.x, y: p.y });
+  const paths = countSchools(r.equipped);
+  const frost = paths.寒霜 >= required;
+  const freeze = () => {
+    for (const e of r.enemies) e.slow = 2 * fps;
+  };
   function heal(amount: number) {
     if (!amount || r.hp >= maxHp(r)) return;
     r.hp = Math.min(maxHp(r), r.hp + amount);
     effects.push({ ...point(r), kind: 'heal', amount });
   }
   function hit(e: Enemy, amount: number) {
-    if (e.hp <= 0) return;
+    if (e.hp <= 0 || !amount) return;
+    if (has('shatter') && e.slow) amount *= 1.7;
+    if (has('glacier') && e.kind === 'boss') amount *= 1.3;
+    amount = Math.round(amount);
+    if (has('finish') && e.kind !== 'boss' && e.hp - amount < e.max * 0.2)
+      amount = Math.max(amount, e.hp);
     e.hp -= amount;
-    if (has('ice')) e.slow = 2 * fps;
+    if (has('ice') || frost) e.slow = 2 * fps;
     effects.push({ ...point(e), kind: 'hit', amount });
   }
   function pulse(multiplier: number, radius: number) {
@@ -103,21 +118,54 @@ export function step(r: Run, input: Point | null, random: () => number): Effect[
         if (e.kind !== 'boss') move(e, e.x - r.x, e.y - r.y, 42);
       }
   }
-  if (r.tick % fps === 0) heal((r.hero === 'mint' ? 2 : 0) + (has('heal') ? 2 : 0));
+  if (has('tide') && elapsed === (w - 1) * waveDuration) heal(30);
+  if (r.tick % fps === 0)
+    heal(
+      r.growth.replenish +
+        (r.hero === 'mint' ? 2 : 0) +
+        (has('heal') ? 2 : 0) +
+        (has('emergency') && r.hp < maxHp(r) / 2 ? 5 : 0) +
+        (paths.续航 >= required ? 4 : 0),
+    );
+  for (const e of r.enemies) {
+    if (e.slow) e.slow--;
+    if ((has('ring') && distance(e, r) < 100) || (has('glacier') && e.kind === 'boss'))
+      e.slow = Math.max(e.slow, 1);
+  }
+  if (r.tick % (4 * fps) === 0) {
+    if (has('blizzard')) freeze();
+    if (has('mine')) pulse(5, 105);
+  }
   if (has('pulse') && r.tick % (3 * fps) === 0) pulse(3, 125);
   if (has('nova') && r.tick % (10 * fps) === 0) pulse(5, 650);
   for (const e of r.enemies) {
     if (e.hp <= 0) continue;
     const boss = e.kind === 'boss';
     const speed = boss ? 2.45 : e.kind === 'crab' ? 0.85 : e.kind === 'shark' ? 2.2 : 1.22;
-    move(e, r.x - e.x, r.y - e.y, (speed + w * 0.195) * (e.slow > 0 ? 0.45 : 1));
-    if (e.slow > 0) e.slow--;
+    move(
+      e,
+      r.x - e.x,
+      r.y - e.y,
+      (speed + w * 0.195 + extraSpeed) * (e.slow > 0 ? (frost ? 0.25 : 0.45) : 1),
+    );
+
     if (!r.invulnerable && distance(r, e) < (boss ? 38 : 20)) {
+      if (has('evade') && random() < 0.35) {
+        r.invulnerable = 22;
+        continue;
+      }
       const amount = Math.round(
-        (boss ? 30 : 9 + w) * (has('shell') ? 0.7 : 1) * (has('spikes') ? 1.2 : 1),
+        ((boss ? 30 : 9 + w) + extraDamage) *
+          (has('shell') ? 0.7 : 1) *
+          (has('spikes') ? 1.2 : 1) *
+          (has('fort') && r.hp > maxHp(r) / 2 ? 0.5 : 1),
       );
       r.hp -= amount;
-      r.invulnerable = 22;
+      r.invulnerable = has('phase') ? 45 : 22;
+      if (has('armor')) {
+        freeze();
+        pulse(0, 110);
+      }
       effects.push({ ...point(r), kind: 'hurt', amount });
       move(e, e.x - r.x, e.y - r.y, boss ? 45 : 70);
       if (has('spikes') && (r.hp > 0 || (has('rescue') && !r.revived))) pulse(6, 650);
@@ -134,50 +182,34 @@ export function step(r: Run, input: Point | null, random: () => number): Effect[
       }
     }
   }
-  if (!r.cooldown && r.enemies.some((e) => distance(e, r) < 195)) {
-    const arcs = (r.hero === 'spark' ? 1 : 0) + (has('bounce') ? 2 : 0);
-    for (let i = 0; i < (has('split') ? 2 : 1); i++) {
-      const struck = new Set<Enemy>();
-      let from: Point = r;
-      for (let j = 0; j <= arcs; j++) {
-        let target: Enemy | undefined;
-        let range = j ? 190 : 195;
-        for (const e of r.enemies) {
-          if (e.hp <= 0 || struck.has(e)) continue;
-          const d = distance(from, e);
-          if (d < range) {
-            target = e;
-            range = d;
-          }
-        }
-        if (!target) break;
-        struck.add(target);
-        effects.push({ ...point(from), end: point(target), kind: j || arcs ? 'bolt' : 'beam' });
-        hit(target, damage * (has('luck') && random() < 0.35 ? 3 : 1));
-        from = target;
-      }
-    }
-    r.cooldown = Math.round(heroes[r.hero].interval / (has('haste') ? 1.35 : 1));
-  }
+  attack(r, paths, damage, effects, hit, heal, random);
   // Drain the death queue once per enemy, including any chained explosions.
   const dead = r.enemies.filter((e) => e.hp <= 0);
   for (const e of dead) {
     r.kills++;
-    r.xp++;
+    r.xp += has('study') && random() < 0.5 ? 2 : 1;
     if (has('drain') && r.kills % 3 === 0) heal(5);
-    const blast = (r.hero === 'coral' ? 1 : 0) + (has('blast') ? 1 : 0);
-    effects.push({ ...point(e), kind: 'burst', radius: blast ? 85 : 16 });
-    if (blast)
+    const blast =
+      Number(r.hero === 'coral') + Number(has('blast')) + Number(paths.爆破 >= required);
+    const radius = paths.爆破 >= required ? 110 : blast ? 85 : has('cinder') ? 55 : 16;
+    effects.push({ ...point(e), kind: 'burst', radius });
+    if (blast || has('cinder'))
       for (const other of r.enemies) {
-        if (other.hp > 0 && distance(e, other) <= 85) {
-          hit(other, damage * blast);
+        if (other.hp > 0 && distance(e, other) <= radius) {
+          hit(other, damage * (blast + Number(has('cinder') && distance(e, other) <= 55)));
           if (other.hp <= 0) dead.push(other);
         }
       }
-    if (e.kind === 'boss') r.phase = 'won';
+    if (e.kind === 'boss') {
+      if (r.mode === 'campaign') r.phase = 'won';
+      else {
+        r.round++;
+        r.roundStart = r.tick;
+      }
+    }
   }
   if (dead.length) r.enemies = r.enemies.filter((e) => e.hp > 0);
-  if (r.phase === 'running' && r.xp >= threshold(r) && r.equipped.length <= perkIds.length - 3) {
+  if (r.phase === 'running' && r.xp >= threshold(r)) {
     r.xp -= threshold(r);
     draft(r, random);
   }

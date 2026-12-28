@@ -70,6 +70,7 @@ export {
   refund,
 } from './economy';
 export {
+  buildingSize,
   center,
   shore,
   dock,
@@ -94,7 +95,16 @@ export {
   obstruction,
 } from './fences';
 export type { Fence } from './fences';
-export { roadKey, roadStep, roadSnap, roadLine, roadBlock, roadError } from './roads';
+export {
+  buildingSnap,
+  decorSnap,
+  roadKey,
+  roadStep,
+  roadSnap,
+  roadLine,
+  roadBlock,
+  roadError,
+} from './roads';
 export { planRoads } from './roadPlan';
 export { canBuild, nextSlot, allowance, validPermits, permitsFor } from './permits';
 export { originalTown } from './example';

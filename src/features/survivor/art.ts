@@ -74,15 +74,23 @@ export function sprite(id: Sprite) {
   );
   return canvas;
 }
-export function background() {
+const waters = [
+  ['#1486a3', '#114577', '#101e49'],
+  ['#2aab98', '#166976', '#193456'],
+  ['#328dd8', '#284586', '#1b214e'],
+  ['#99659c', '#52467d', '#201d4e'],
+  ['#5061a5', '#313469', '#111036'],
+] as const;
+export function background(index: number) {
   const sea = document.createElement('canvas');
   sea.width = width;
   sea.height = height;
   const c = sea.getContext('2d')!;
   const gradient = c.createRadialGradient(238, -55, 0, 240, 48, 410);
-  gradient.addColorStop(0, '#1486a3');
-  gradient.addColorStop(0.56, '#114577');
-  gradient.addColorStop(1, '#101e49');
+  const colors = waters[index] ?? waters[0];
+  gradient.addColorStop(0, colors[0]);
+  gradient.addColorStop(0.56, colors[1]);
+  gradient.addColorStop(1, colors[2]);
   c.fillStyle = gradient;
   c.fillRect(0, 0, width, height);
   c.fillStyle = '#80ffff0c';

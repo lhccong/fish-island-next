@@ -15,7 +15,7 @@ export function SurvivorEntry({ onPlay, onWindow }: { onPlay: () => void; onWind
           <div>
             <span>单人肉鸽 · 海克斯强化</span>
             <h3>摸鱼幸存者</h3>
-            <p>选强化，闯过十波怪潮，击败深海霸主</p>
+            <p>挑战 50 关，或在无尽怪潮中刷新纪录</p>
           </div>
         </div>
       </button>

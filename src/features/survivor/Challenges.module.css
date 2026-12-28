@@ -1,0 +1,129 @@
+.challenges,
+.route,
+.modes,
+.stages {
+  display: grid;
+  gap: var(--space-3);
+}
+.challenges {
+  margin-top: var(--space-4);
+}
+.modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mode,
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font: inherit;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2);
+}
+.mode {
+  justify-content: flex-start;
+  padding-inline: var(--space-4);
+}
+.mode span {
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+.mode[aria-pressed='true'],
+.stage[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-text);
+  color: var(--color-accent-text);
+  box-shadow: inset 0 0 0 1px var(--color-accent-text);
+}
+.mode:hover,
+.stage:hover:not(:disabled) {
+  background: var(--color-hover);
+  border-color: var(--color-accent-text);
+}
+.mode:focus-visible,
+.stage:focus-visible {
+  outline: 2px var(--focus-outline-style, solid) var(--color-accent-text);
+  outline-offset: 2px;
+}
+.detail {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+.detail button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.route {
+  gap: var(--space-4);
+  padding-block: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.route section {
+  display: grid;
+  gap: var(--space-2);
+}
+.route h4 {
+  font-size: 0.8125rem;
+}
+.stages {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.stage {
+  padding: var(--space-1);
+  gap: var(--space-1);
+  font-weight: 600;
+}
+.stage:disabled {
+  color: color-mix(in srgb, var(--color-muted) 70%, var(--color-text));
+  cursor: not-allowed;
+  background: var(--color-canvas);
+  font-weight: 400;
+}
+.stage:not(:disabled) svg {
+  color: var(--color-accent-text);
+}
+@container survivor (max-width:610px) {
+  .modes {
+    gap: var(--space-2);
+  }
+  .mode {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 var(--space-2);
+    padding: var(--space-2);
+    justify-content: center;
+  }
+  .mode span {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .detail {
+    min-height: 44px;
+  }
+  .stages {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .challenges {
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+}
+@container survivor (max-width:300px) {
+  .stages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .mode {
+    gap: 0 var(--space-1);
+    padding: var(--space-1);
+  }
+}

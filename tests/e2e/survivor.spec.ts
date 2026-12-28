@@ -1,32 +1,7 @@
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import { builtinSkins } from '../../src/skins/builtin';
-import { start, waveDuration } from '../../src/domain/survivor';
+import { key, region, button, fit, finish, verifyModes, verifyGuide } from './survivor-modes';
 import { swipe } from './merge-2048-motion';
-
-const key = 'fish-island:survivor:v1';
-const region = (page: Page) => page.getByRole('region', { name: '摸鱼幸存者', exact: true });
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-async function fit(page: Page) {
-  const root = region(page);
-  await expect(root).toBeVisible();
-  expect(
-    await root.evaluate((el) =>
-      [el, ...el.querySelectorAll('div,button,p,canvas,aside')]
-        .filter((node) => {
-          if (!node.getClientRects().length) return false;
-          const box = node.getBoundingClientRect();
-          return (
-            box.left < -1 ||
-            box.right > innerWidth + 1 ||
-            node.scrollWidth > node.clientWidth + 1 ||
-            (node.tagName === 'BUTTON' && box.height < (innerWidth <= 760 ? 44 : 32))
-          );
-        })
-        .map((node) => node.className),
-    ),
-  ).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-}
 async function scrollWindow(page: Page, mobile: boolean, act: (el: Locator) => Promise<void>) {
   const size = page.viewportSize()!;
   await page.setViewportSize({ ...size, height: 390 });
@@ -63,25 +38,8 @@ async function scrollWindow(page: Page, mobile: boolean, act: (el: Locator) => P
   await fit(page);
   await page.setViewportSize(size);
 }
-async function finish(page: Page, won: boolean, act: (el: Locator) => Promise<void>) {
-  const run = start('spark');
-  run.phase = 'paused';
-  run.tick = 9 * waveDuration + 1;
-  run.hp = won ? 100 : 1;
-  run.enemies = [{ kind: 'boss', hp: 1, max: 4000, x: run.x + (won ? 85 : 5), y: run.y, slow: 0 }];
-  await page.evaluate(
-    ({ key, run }) => localStorage.setItem(key, JSON.stringify({ run, best: 10 })),
-    { key, run },
-  );
-  await page.reload();
-  await act(button(page, '继续冒险'));
-  await expect(region(page).getByRole('status')).toHaveText(
-    won ? '击败深海霸主！' : '被怪潮淹没了',
-  );
-  await fit(page);
-}
 test.use({ serviceWorkers: 'block' });
-test.describe.configure({ timeout: 90000 });
+test.describe.configure({ timeout: 150000 });
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
     test(skin.id + ' ' + mode + ' 摸鱼幸存者', async ({ page }, info) => {
@@ -148,6 +106,23 @@ for (const skin of builtinSkins)
         await act(btn('还原游戏窗口'));
       }
       await scrollWindow(page, mobile, act);
+      await verifyGuide(page, act);
+      await act(btn('选择关卡'));
+      const map = game.getByRole('group', { name: '关卡地图' });
+      await expect(map.getByRole('button')).toHaveCount(50);
+      await expect(btn('第 50 关，未解锁')).toBeDisabled();
+      await fit(page);
+      await btn('第 1 关').focus();
+      await page.keyboard.press('Escape');
+      await expect(btn('选择关卡')).toBeFocused();
+      await act(btn('选择关卡'));
+      await act(btn('第 1 关'));
+      await expect(btn('选择关卡')).toBeFocused();
+      const endless = game.getByRole('button', { name: /无尽模式/ });
+      await act(endless);
+      await expect(endless).toHaveAttribute('aria-pressed', 'true');
+      await fit(page);
+      await act(game.getByRole('button', { name: /关卡模式/ }));
       const mint = game.getByRole('button', { name: /薄荷鲀/ });
       if (!mobile) await mint.hover();
       await act(mint);
@@ -211,9 +186,9 @@ for (const skin of builtinSkins)
       if (mobile) await act(btn('暂停'));
       else await arena.press('Space');
       await expect(game).toContainText('已暂停');
-      await act(btn('重新选鱼'));
+      await act(btn('返回大厅'));
       await page.keyboard.press('Escape');
-      await expect(btn('重新选鱼')).toBeFocused();
+      await expect(btn('返回大厅')).toBeFocused();
       await act(launch);
       await expect(game).toContainText(name);
       await page.keyboard.press('Escape');
@@ -233,11 +208,13 @@ for (const skin of builtinSkins)
       await act(page.getByRole('button', { name: /摸鱼幸存者.*再玩一次/ }));
       await expect(game).toContainText(name);
       await finish(page, true, act);
-      await act(btn('再来一局'));
+      await act(btn('下一关'));
+      await expect(game).toContainText('第 2 关 · 1/10 波');
       await expect(arena).toBeVisible();
       await act(btn('暂停'));
       await finish(page, false, act);
-      await act(btn('重新选鱼'));
+      await act(btn('返回大厅'));
       await expect(btn('开始冒险')).toBeVisible();
+      await verifyModes(page, act);
     });
   }

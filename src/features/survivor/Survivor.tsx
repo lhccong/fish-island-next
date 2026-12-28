@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { Heart, Pause, Play, Skull, Trophy } from 'lucide-react';
-import { fps, waveDuration } from '@/domain/survivor';
+import { fps, stageCount, wavesPerRound, waveDuration } from '@/domain/survivor';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import type { Hud, SurvivorSession } from './session';
@@ -11,12 +11,16 @@ import { Arena } from './Arena';
 import styles from './Survivor.module.css';
 
 function Status({ hud }: { hud: Hud }) {
-  const remaining = Math.ceil((waveDuration - (hud.tick % waveDuration)) / fps);
+  const remaining = Math.ceil((waveDuration - hud.waveTick) / fps);
   return (
     <>
       <div className={styles.row}>
-        <strong>第 {hud.wave} / 10 波</strong>
-        <span>{hud.wave < 10 ? remaining + ' 秒' : '深海霸主'}</span>
+        <strong>
+          {hud.mode === 'campaign'
+            ? '第 ' + hud.stage + ' 关 · ' + hud.wave + '/' + wavesPerRound + ' 波'
+            : '无尽 · 第 ' + hud.wave + ' 波'}
+        </strong>
+        <span>{!hud.bossWave ? remaining + ' 秒' : '深海霸主'}</span>
         <span>
           <Skull size={16} aria-hidden />
           击杀 {hud.kills}
@@ -35,7 +39,7 @@ function Status({ hud }: { hud: Hud }) {
         <div>
           <i style={{ width: (hud.hp / hud.max) * 100 + '%' }} />
         </div>
-        <span>Lv.{hud.equipped.length + 1}</span>
+        <span>Lv.{hud.level}</span>
         <div>
           <i
             style={{
@@ -63,13 +67,22 @@ function Intermission({
   const action = useRef<HTMLButtonElement>(null);
   const paused = hud.phase === 'paused';
   const won = hud.phase === 'won';
+  const next = won && hud.stage < stageCount;
   useEffect(() => {
     action.current?.focus({ preventScroll: true });
   }, []);
   return (
     <div className={styles.break}>
       {paused ? <Pause aria-hidden /> : won ? <Trophy aria-hidden /> : <Skull aria-hidden />}
-      <h2 role="status">{paused ? '已暂停' : won ? '击败深海霸主！' : '被怪潮淹没了'}</h2>
+      <h2 role="status">
+        {paused
+          ? '已暂停'
+          : won
+            ? next
+              ? '第 ' + hud.stage + ' 关通关！'
+              : stageCount + ' 关全部通关！'
+            : '被怪潮淹没了'}
+      </h2>
       <p>
         存活 {Math.floor(hud.tick / fps)} 秒 · 最高击杀 {best}
       </p>
@@ -79,17 +92,25 @@ function Intermission({
           ref={back}
           onClick={() => (paused ? setConfirm(true) : session.home())}
         >
-          重新选鱼
+          返回大厅
         </Button>
-        <Button ref={action} onClick={() => (paused ? session.resume() : session.start(hud.hero))}>
+        {next && (
+          <Button variant="secondary" onClick={session.start}>
+            重玩本关
+          </Button>
+        )}
+        <Button
+          ref={action}
+          onClick={paused ? session.resume : next ? session.next : session.start}
+        >
           <Play size={15} aria-hidden />
-          {paused ? '继续冒险' : '再来一局'}
+          {paused ? '继续冒险' : next ? '下一关' : '再来一局'}
         </Button>
       </div>
       {confirm && (
         <ConfirmDialog
           title="结束本局？"
-          description="本局进度将清空，最高击杀记录会保留。"
+          description="本局进度将清空，已解锁关卡和最高纪录会保留。"
           confirmLabel="结束本局"
           errorMessage="结束失败，请重试。"
           returnFocusRef={back}
@@ -102,7 +123,7 @@ function Intermission({
 }
 
 export function Survivor({ session, active }: { session: SurvivorSession; active: boolean }) {
-  const { hud, error, best } = useStore(session.store);
+  const { hud, error, records } = useStore(session.store);
   useEffect(() => {
     if (!active) return;
     const hide = () => {
@@ -129,7 +150,7 @@ export function Survivor({ session, active }: { session: SurvivorSession; active
         </div>
       )}
       {!hud ? (
-        <Lobby best={best} onStart={session.start} />
+        <Lobby session={session} />
       ) : (
         <div className={styles.layout}>
           <div className={styles.play}>
@@ -151,7 +172,11 @@ export function Survivor({ session, active }: { session: SurvivorSession; active
                 </div>
               </>
             ) : (
-              <Intermission hud={hud} session={session} best={best} />
+              <Intermission
+                hud={hud}
+                session={session}
+                best={hud.mode === 'campaign' ? records.best : records.endlessKills}
+              />
             )}
           </div>
           <Loadout hud={hud} />

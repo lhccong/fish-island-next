@@ -5,7 +5,7 @@ import { buildCost, improveCost } from './economy';
 import { obstruction } from './fences';
 import { planRoads } from './roadPlan';
 import { distance, freeIndex, linkDistance, type Point } from './land';
-import { roadBlock, roadKey, roadSnap, roadStep } from './roads';
+import { buildingSnap, roadBlock, roadKey, roadSnap, roadStep } from './roads';
 
 export type Project =
   { type: 'settle'; kind: Kind; at: Point; added: Point[] } | { type: 'modernize'; plot: number };
@@ -21,16 +21,16 @@ export function invest(town: Town, price: number, label: string) {
 }
 
 function lots(town: Town, streets: Point[], focus: Point | undefined) {
-  const plots = civilization(town.simulation.map).plots;
+  const plots = civilization(town.simulation.map).plots.map(buildingSnap);
   const sites = town.sites.flatMap((site) => (site ? [site] : []));
   if (!sites.length && !streets.length) return plots;
 
   // A new shop faces south. Try street frontages and the surrounding neighbourhood.
   const candidates = new Map<string, Point>();
   const offer = (p: Point) => candidates.set(roadKey(p), p);
-  for (const p of streets) offer({ x: p.x, y: p.y - 2 * roadStep });
+  for (const p of streets) offer({ x: p.x - roadStep / 2, y: p.y - 1.5 * roadStep });
   for (const site of sites) {
-    const p = roadSnap(site);
+    const p = buildingSnap(site);
     for (let dx = -linkDistance; dx <= linkDistance; dx += roadStep)
       for (let dy = -linkDistance; dy <= linkDistance; dy += roadStep)
         offer({ x: p.x + dx, y: p.y + dy });
@@ -40,7 +40,7 @@ function lots(town: Town, streets: Point[], focus: Point | undefined) {
   const network = new Set(streets.map(roadKey));
   return [...candidates.values()]
     .map((at) => {
-      const front = { x: at.x, y: at.y + 2 * roadStep };
+      const front = roadSnap({ x: at.x, y: at.y + 1.5 * roadStep });
       const key = roadKey(front);
       const gap = focus
         ? distance(at, focus)

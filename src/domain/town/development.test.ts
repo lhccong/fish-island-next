@@ -46,14 +46,14 @@ it('沿手绘路开店并避开围栏和景观，搬迁后按新位置重算', (
     { x: 396, y: 504 },
   ];
   const streets = changeTown(startTown(0), { type: 'roads', roads }, 0);
-  expect(next(streets).at).toEqual({ x: 204, y: 456 });
+  expect(next(streets).at).toEqual({ x: 192, y: 468 });
   const cafe = changeTown(streets, { type: 'build', kind: 'cafe', at }, 0);
   const fence = changeTown(
     cafe,
     { type: 'fences', fences: [{ x: 192, y: 456, axis: 'x', style: 'wood' }] },
     0,
   );
-  expect(next(fence).at).toEqual({ x: 396, y: 456 });
+  expect(next(fence).at).toEqual({ x: 384, y: 468 });
   const tree = changeTown(
     fence,
     { type: 'landscape', index: null, item: { x: 396, y: 456, kind: 'pine' } },
@@ -61,8 +61,8 @@ it('沿手绘路开店并避开围栏和景观，搬迁后按新位置重算', (
   );
   const moved = changeTown(tree, { type: 'move', plot: 0, to: { x: 900, y: 336 } }, 0);
   const cmd = next(tree);
-  expect(cmd.at).not.toEqual({ x: 396, y: 456 });
-  expect(cmd.at).not.toEqual({ x: 204, y: 456 });
+  expect(cmd.at).not.toEqual({ x: 384, y: 468 });
+  expect(cmd.at).not.toEqual({ x: 192, y: 468 });
   expect(roadError(tree, [...roads, ...cmd.added])).toBeNull();
   expect(distance(next(moved).at, moved.sites[0]!)).toBeLessThanOrEqual(linkDistance);
   const empty = changeTown(moved, { type: 'remove', plot: 0 }, 0);

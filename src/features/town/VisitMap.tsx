@@ -1,4 +1,4 @@
-import { landscapes, plans, world, type VisitedTown } from '@/domain/town';
+import { buildingSize, landscapes, plans, world, type VisitedTown } from '@/domain/town';
 import { BuildingArt } from './BuildingArt';
 import { CameraControls } from './CameraControls';
 import { Sprite } from './Scenery';
@@ -68,7 +68,7 @@ export function VisitMap({ town }: { town: VisitedTown }) {
               className={styles.piece}
               role="img"
               aria-label={plans[site.kind].name}
-              style={{ left: site.x, top: site.y }}
+              style={{ left: site.x, top: site.y, width: buildingSize, height: buildingSize }}
             >
               <BuildingArt kind={site.kind} facing={site.facing} />
             </span>

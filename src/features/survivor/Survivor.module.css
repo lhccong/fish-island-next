@@ -30,12 +30,12 @@
 .cover {
   display: flex;
   align-items: center;
-  min-height: clamp(230px, min(36cqi, 35vh), 320px);
+  min-height: clamp(180px, 25cqi, 224px);
   border-radius: var(--radius-panel);
   padding: var(--space-5) 6%;
   background:
-    linear-gradient(90deg, var(--color-survivor-abyss) 24%, transparent 64%),
-    url('/assets/survivor.svg') 100% center / 75% auto no-repeat,
+    linear-gradient(90deg, var(--color-survivor-abyss) 33%, transparent 66%),
+    url('/assets/survivor.svg') 100% center / 68% auto no-repeat,
     var(--color-survivor-abyss);
   color: var(--color-survivor-foam);
 }
@@ -71,7 +71,7 @@
   flex-wrap: wrap;
 }
 .game > .row {
-  margin-block: var(--space-5) var(--space-4);
+  margin-block: var(--space-4) var(--space-3);
 }
 .cards,
 .options {
@@ -86,7 +86,7 @@
   justify-items: center;
   align-content: start;
   gap: var(--space-2);
-  padding: var(--space-5) var(--space-2);
+  padding: var(--space-4) var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
@@ -104,7 +104,7 @@
   box-shadow: inset 0 0 0 1px var(--color-accent-text);
 }
 .hero canvas {
-  width: 72px;
+  width: 64px;
   image-rendering: pixelated;
   margin-bottom: var(--space-1);
 }
@@ -208,6 +208,50 @@
   color: var(--tier);
   margin-top: 2px;
 }
+.guide {
+  border-top: 1px solid var(--color-divider);
+  padding-top: var(--space-3);
+}
+.guide section,
+.book,
+.schools {
+  display: grid;
+  gap: var(--space-3);
+}
+.guide section {
+  margin-block: var(--space-3);
+}
+.schools {
+  grid-template-columns: repeat(6, max-content);
+  gap: var(--space-2);
+}
+.book {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.path {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 3px solid var(--color-border);
+  font-size: 0.8125rem;
+}
+.path[data-active='true'] {
+  border-color: var(--color-accent-text);
+}
+.path[data-active='true'] strong,
+.bonus {
+  color: var(--color-accent-text);
+}
+.bonus {
+  display: block;
+  margin-top: var(--space-1);
+}
+@container survivor (max-width:540px) {
+  .schools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .book {
+    grid-template-columns: 1fr;
+  }
+}
 .game [data-tier='白银'] {
   --tier: var(--color-survivor-silver);
 }
@@ -310,6 +354,8 @@
   color: var(--color-survivor-sun);
 }
 .actions {
+  flex-wrap: wrap;
+  justify-content: center;
   margin-top: var(--space-3);
 }
 .warning {
@@ -337,7 +383,7 @@
   .cover {
     align-items: end;
     padding: var(--space-4);
-    min-height: 245px;
+    min-height: 185px;
     background:
       linear-gradient(0deg, var(--color-survivor-abyss) 12%, transparent 62%),
       url('/assets/survivor.svg') center 66% / cover;
@@ -346,8 +392,7 @@
     margin: 0 0 var(--space-1);
   }
   .cover p {
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    display: none;
   }
 
   .cover span {
@@ -379,7 +424,7 @@
     align-items: center;
     text-align: left;
     gap: var(--space-1) var(--space-3);
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3);
   }
   .perk {
     padding: var(--space-2);
@@ -429,6 +474,14 @@
   .hero canvas,
   .rune {
     width: 42px;
+  }
+  .perk small {
+    grid-row: 2;
+    grid-column: 2/-1;
+  }
+  .perk > span:last-child {
+    grid-row: 3;
+    grid-column: 1/-1;
   }
   .hero small {
     grid-row: 3;

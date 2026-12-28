@@ -1,5 +1,5 @@
 import { BuildingArt } from './BuildingArt';
-import { landscapes, type Facing, type Town } from '@/domain/town';
+import { buildingSize, landscapes, type Facing, type Town } from '@/domain/town';
 import type { Grab } from './useGrab';
 import type { useCamera } from './useCamera';
 import { Sprite } from './Scenery';
@@ -31,7 +31,11 @@ export function MapDecor({
         disabled={disabled}
         aria-label={spec.name + ' ' + (id + 1)}
         aria-pressed={active === id}
-        style={{ ...camera.screen(item), width: spec.width * s, height: spec.height * s }}
+        style={{
+          ...camera.screen({ x: item.x - spec.width / 2, y: item.y - spec.height / 2 }),
+          width: spec.width * s,
+          height: spec.height * s,
+        }}
         {...grab.bind({ type: 'nature', kind: item.kind, id })}
         onFocus={(e) => {
           if (e.currentTarget.matches(':focus-visible')) camera.reveal(item);
@@ -54,7 +58,10 @@ export function DragPreview({
 }) {
   if (!ghost) return null;
   const { at, piece, reason } = ghost;
-  const spec = piece.type === 'building' ? { width: 60, height: 60 } : landscapes[piece.kind];
+  const spec =
+    piece.type === 'building'
+      ? { width: buildingSize, height: buildingSize }
+      : landscapes[piece.kind];
   return (
     <span
       aria-hidden

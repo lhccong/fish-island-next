@@ -21,10 +21,13 @@ export const legacyLocations = [
   [971, 581],
 ].map(([x, y]) => ({ x: x!, y: y! }));
 
+export const roadStep = 24;
+export const buildingSize = 2 * roadStep;
+const tree = { width: roadStep, height: roadStep };
 export const landscapes = {
-  oak: { name: '橡树', width: 42, height: 48 },
-  pine: { name: '松树', width: 38, height: 52 },
-  maple: { name: '枫树', width: 42, height: 48 },
+  oak: { name: '橡树', ...tree },
+  pine: { name: '松树', ...tree },
+  maple: { name: '枫树', ...tree },
   peak: { name: '山峰', width: 124, height: 90 },
   lake: { name: '湖泊', width: 154, height: 118 },
   wheat: { name: '麦田', width: 86, height: 72 },
@@ -62,8 +65,14 @@ export function boundary(p: Point, w: number, h: number) {
 }
 export function obstruction(sites: readonly (Point | null)[], p: Point, except = -1) {
   return (
-    boundary(p, 52, 52) ??
-    (sites.some((s, i) => s && i !== except && Math.abs(s.x - p.x) < 60 && Math.abs(s.y - p.y) < 54)
+    boundary(p, buildingSize, buildingSize) ??
+    (sites.some(
+      (s, i) =>
+        s &&
+        i !== except &&
+        Math.abs(s.x - p.x) < buildingSize &&
+        Math.abs(s.y - p.y) < buildingSize,
+    )
       ? '离建筑太近'
       : null)
   );

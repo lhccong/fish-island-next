@@ -1,5 +1,7 @@
 import { useRef, useState, type PointerEvent, type MouseEvent } from 'react';
 import {
+  buildingSnap,
+  decorSnap,
   distance,
   obstruction,
   decorError,
@@ -35,7 +37,8 @@ export function useGrab(
     )
       return null;
     const pos = camera.project(e);
-    const at = { x: pos.x + g.offset.x, y: pos.y + g.offset.y };
+    const point = { x: pos.x + g.offset.x, y: pos.y + g.offset.y };
+    const at = piece.type === 'building' ? buildingSnap(point) : decorSnap(point, piece.kind);
     const reason =
       piece.type === 'building'
         ? obstruction(town.sites, at, piece.id ?? -1, town.fences, town.scenery, town.roads)

@@ -1,4 +1,5 @@
 import {
+  buildingSize,
   distance,
   doorway,
   orient,
@@ -131,13 +132,13 @@ const roadLayers = [
   ['#e6bf7c', 2],
 ] as const;
 
-// The 60-unit sprites end 6 units above their boxes. Only bridge the grass
+// Bridge the transparent inset at the foot of the sprite and the grass
 // directly in front of the door, never add tiles to the walkable network.
 export function doorstep(building: OrientedPoint, roads: readonly Point[]) {
   // Work in the south-facing frame for all four entrances.
   const inverse = ([0, 3, 2, 1] as const)[building.facing ?? 0];
   const site = orient(building, inverse);
-  const sill = site.y + 24;
+  const sill = site.y + buildingSize / 2;
   const edge = roadRadius * 2;
   let street: Point | undefined;
   for (const road of roads) {
@@ -153,7 +154,7 @@ export function doorstep(building: OrientedPoint, roads: readonly Point[]) {
   if (!street || street.y - edge <= sill) return null;
   return {
     x: Math.floor(site.x / 2),
-    top: Math.floor(sill / 2) - 1,
+    top: Math.floor((sill - 6) / 2),
     bottom: street.y / 2,
     end: street.x / 2,
   };

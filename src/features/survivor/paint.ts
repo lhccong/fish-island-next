@@ -1,11 +1,23 @@
-import { width, height, wave, waveDuration, fps, type Run, type Effect } from '@/domain/survivor';
+import {
+  width,
+  height,
+  wave,
+  isBossWave,
+  seaIndex,
+  roundWave,
+  waveDuration,
+  fps,
+  type Run,
+  type Effect,
+} from '@/domain/survivor';
 import { background, sprite } from './art';
 
 export function createPainter(canvas: HTMLCanvasElement) {
   const c = canvas.getContext('2d')!;
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.imageSmoothingEnabled = false;
-  const sea = background();
+  let sea = background(0),
+    index = 0;
   const sprites = new Map<string, HTMLCanvasElement>();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let trails: (Effect & { at: number })[] = [];
@@ -32,6 +44,10 @@ export function createPainter(canvas: HTMLCanvasElement) {
     c.stroke();
   }
   return (r: Run, effects: Effect[]) => {
+    if (index !== seaIndex(r)) {
+      index = seaIndex(r);
+      sea = background(index);
+    }
     c.drawImage(sea, 0, 0);
     const t = r.tick;
     if (!reduced.matches)
@@ -102,11 +118,11 @@ export function createPainter(canvas: HTMLCanvasElement) {
       }
     }
     c.globalAlpha = 1;
-    const elapsed = t - (wave(r) - 1) * waveDuration;
+    const elapsed = t - r.roundStart - (roundWave(r) - 1) * waveDuration;
     if (elapsed < fps * 1.5) {
       c.font = 'bold 20px sans-serif';
       c.fillStyle = '#faffd4';
-      c.fillText(wave(r) === 10 ? '深海霸主来袭' : '第 ' + wave(r) + ' 波', width / 2, 42);
+      c.fillText(isBossWave(r) ? '深海霸主来袭' : '第 ' + wave(r) + ' 波', width / 2, 42);
     }
   };
 }

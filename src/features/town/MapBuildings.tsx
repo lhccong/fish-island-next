@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { people, siteName, type Town } from '@/domain/town';
+import { buildingSize, people, siteName, type Town } from '@/domain/town';
 import { BuildingArt } from './BuildingArt';
 import type { Grab } from './useGrab';
 import type { useCamera } from './useCamera';
@@ -24,7 +24,7 @@ export function MapBuildings({
   onChoose: (plot: number) => void;
 }) {
   const { screen, reveal } = camera;
-  const size = 60 * camera.view.scale;
+  const size = buildingSize * camera.view.scale;
   return town.sites.map((site, i) => {
     if (!site) return null;
     const label =
@@ -38,7 +38,11 @@ export function MapBuildings({
         type="button"
         key={i}
         className={styles.building}
-        style={{ ...screen(site), width: size, height: size }}
+        style={{
+          ...screen({ x: site.x - buildingSize / 2, y: site.y - buildingSize / 2 }),
+          width: size,
+          height: size,
+        }}
         disabled={disabled}
         {...(!placing ? grab.bind({ type: 'building', kind: site.kind, id: i }) : {})}
         data-relocating={relocating === i || undefined}

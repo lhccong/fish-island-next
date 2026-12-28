@@ -92,10 +92,9 @@ for (const skin of builtinSkins)
       );
       expect(saved.sites[0]!.facing).toBe(1);
       expect(saved.coins).toBe(220);
-      expect(Math.abs(saved.sites[0]!.y - 565)).toBeLessThan(3);
-      [430, 445, 595, 610].forEach((y, i) =>
-        expect(Math.abs(saved.scenery[i]!.y - y)).toBeLessThan(3),
-      );
+      expect(saved.sites[0]).toMatchObject({ x: 672, y: 564 });
+      expect(saved.scenery[3]).toMatchObject({ x: 780, y: 600 });
+      [430, 445, 595].forEach((y, i) => expect(Math.abs(saved.scenery[i]!.y - y)).toBeLessThan(3));
       await act('湖泊 1');
       await fit(page);
       await act('移除景观');

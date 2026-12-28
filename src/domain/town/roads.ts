@@ -1,12 +1,27 @@
-import { dock, overlaps, shore, type Point, type Decor } from './land';
+import {
+  buildingSize,
+  dock,
+  landscapes,
+  overlaps,
+  roadStep,
+  shore,
+  type Nature,
+  type Point,
+  type Decor,
+} from './land';
 import type { Town } from './catalog';
 
-export const roadStep = 24;
+export { roadStep };
 export const roadKey = ({ x, y }: Point) => x + ',' + y;
-export function roadSnap(p: Point): Point {
+function alignGrid(p: Point, offset: number): Point {
   const align = (v: number, origin: number) =>
     origin + Math.round((v - origin) / roadStep) * roadStep;
-  return { x: align(p.x, dock.x), y: align(p.y, dock.y) };
+  return { x: align(p.x, dock.x + offset), y: align(p.y, dock.y + offset) };
+}
+export const roadSnap = (p: Point) => alignGrid(p, 0);
+export const buildingSnap = (p: Point) => alignGrid(p, roadStep / 2);
+export function decorSnap(p: Point, kind: Nature) {
+  return landscapes[kind].width === roadStep ? roadSnap(p) : p;
 }
 
 // Fill gaps between pointer samples so that fast strokes and two taps use the same grid.
@@ -21,7 +36,10 @@ export function roadLine(from: Point, to: Point) {
     roadSnap({ x: a.x + (dx * i) / n, y: a.y + (dy * i) / n }),
   );
 }
-export const roadClearance = [28, 37, 36, 37] as const;
+const clearance = (buildingSize + roadStep) / 2;
+// Old free-position shops can already have a street 28 units south of the door.
+// On the grid the nearest outside row is 36 units away on every side.
+export const roadClearance = [28, clearance, clearance, clearance] as const;
 export function roadHitsBuilding(p: Point, s: Point) {
   const dy = p.y - s.y;
   const [south, west, north, east] = roadClearance;

@@ -19,7 +19,7 @@ it('店门口的短接道只连正前方一格内的路，偏离网格时也能�
   const shop = { x: 697, y: 433 };
   const road = { x: 708, y: 480 };
   const entry = doorstep(shop, [road]);
-  expect(entry).toEqual({ x: 348, top: 227, bottom: 240, end: 354 });
+  expect(entry).toEqual({ x: 348, top: 225, bottom: 240, end: 354 });
   expect(doorstep(shop, [])).toBeNull();
   expect(doorstep(shop, [{ ...road, y: 504 }])).toBeNull();
   expect(doorstep(shop, [{ ...road, x: 684 }])).toBeNull();

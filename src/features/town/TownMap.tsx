@@ -6,6 +6,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { CameraControls } from './CameraControls';
 import { Plus } from 'lucide-react';
 import {
+  buildingSize,
+  buildingSnap,
   roadSnap,
   floodedRoad,
   roadStep,
@@ -84,7 +86,7 @@ export function TownMap({
   const pin = road?.anchor ?? fence?.anchor;
   const [aim, setAim] = useState<Point | null>(null);
   const origin = screen({ x: 0, y: 0 });
-  const size = 60 * view.scale;
+  const size = buildingSize * view.scale;
   const radius = linkDistance * view.scale;
   const cursor = at ?? town.sites[selected];
   const drag = grab.ghost;
@@ -190,7 +192,7 @@ export function TownMap({
                 aim ??
                 pin ??
                 (decoration === null ? null : town.scenery[decoration]) ??
-                (road ? roadSnap(view) : snap(view));
+                (fence ? snap(view) : roadSnap(view));
               const next = {
                 x: Math.max(0, Math.min(world.width, base.x + dir.x * stride)),
                 y: Math.max(0, Math.min(world.height, base.y + dir.y * stride)),
@@ -199,8 +201,8 @@ export function TownMap({
               setAim(next);
               return;
             }
-            const current = at ?? view;
-            const stride = e.shiftKey ? 52 : 10;
+            const current = at ?? buildingSnap(view);
+            const stride = roadStep * (e.shiftKey ? 2 : 1);
             const point = {
               x: Math.round(Math.min(world.width, Math.max(0, current.x + dir.x * stride))),
               y: Math.round(Math.min(world.height, Math.max(0, current.y + dir.y * stride))),
