@@ -1,5 +1,6 @@
 import {
   BOARD_SIZE,
+  supportsSpectators,
   validPoint,
   validRoomId,
   type GomokuCommand,
@@ -42,6 +43,7 @@ function decodeWatchEvent(
   type: unknown,
   roomId: string,
   data: Record<string, unknown>,
+  round: { round?: number },
 ): GomokuEvent | null {
   if (type === 'chessWatchMove') {
     const number = data.number;
@@ -53,7 +55,7 @@ function decodeWatchEvent(
       number <= BOARD_SIZE ** 2 &&
       move
     )
-      return { type: 'watchMove', roomId, number, move };
+      return { type: 'watchMove', roomId, number, move, ...round };
   }
   const requestId = data.requestId;
   if (typeof requestId !== 'string' || !validRoomId(requestId)) return null;
@@ -72,6 +74,7 @@ function decodeWatchEvent(
   }
   return {
     type: 'watched',
+    ...round,
     roomId,
     requestId,
     players: { black: profile(black, '黑方'), white: profile(white, '白方') },
@@ -98,6 +101,29 @@ export function decodeGomokuEvent(raw: unknown): GomokuEvent | null {
     (data?.gameType !== undefined && data.gameType !== 'normal')
   )
     return null;
+  const number = data?.round;
+  if (
+    number !== undefined &&
+    (typeof number !== 'number' ||
+      !Number.isSafeInteger(number) ||
+      number < 1 ||
+      !supportsSpectators(roomId))
+  )
+    return null;
+  const round = number === undefined ? {} : { round: number };
+  if (frame.type === 'chessRematch' && data && number) {
+    const { action, revision, player } = data;
+    if (action === 'started') return { type: 'started', roomId, round: number };
+    if (
+      (action === 'invite' || action === 'cancel' || action === 'decline') &&
+      (player === 'black' || player === 'white') &&
+      typeof revision === 'number' &&
+      Number.isSafeInteger(revision) &&
+      revision > 0
+    )
+      return { type: 'rematch', roomId, round: number, action, revision, player };
+    return null;
+  }
   const capability = data?.spectatable === true ? { spectatable: true as const } : {};
   if (frame.type === 'createChessRoom') return { type: 'created', roomId, ...capability };
   if (
@@ -110,6 +136,7 @@ export function decodeGomokuEvent(raw: unknown): GomokuEvent | null {
     const requestId = data.requestId;
     return {
       type: 'joined',
+      ...round,
       roomId,
       color: data.yourColor,
       opponentId,
@@ -121,12 +148,12 @@ export function decodeGomokuEvent(raw: unknown): GomokuEvent | null {
   }
   if (frame.type === 'moveChess') {
     const move = decodeMove(data?.position, data?.player);
-    return move ? { type: 'move', roomId, move } : null;
+    return move ? { type: 'move', roomId, move, ...round } : null;
   }
   if (frame.type === 'chessRoomClosed') return { type: 'roomClosed', roomId };
   if (frame.type === 'chessMoveRejected' && typeof data?.message === 'string')
-    return { type: 'moveRejected', roomId, message: data.message.slice(0, 200) };
-  return data ? decodeWatchEvent(frame.type, roomId, data) : null;
+    return { type: 'moveRejected', roomId, message: data.message.slice(0, 200), ...round };
+  return data ? decodeWatchEvent(frame.type, roomId, data, round) : null;
 }
 export function encodeGomokuCommand(command: GomokuCommand): unknown {
   const frame = (
@@ -137,7 +164,15 @@ export function encodeGomokuCommand(command: GomokuCommand): unknown {
   ) => ({
     type: 2,
     userId,
-    data: { type, content, ...(watchRequestId ? { watchRequestId } : {}) },
+    data: {
+      type,
+      content,
+      ...(watchRequestId ? { watchRequestId } : {}),
+      ...(command.type === 'create' ||
+      (command.type === 'join' && supportsSpectators(command.roomId))
+        ? { rematch: true }
+        : {}),
+    },
   });
   switch (command.type) {
     case 'create':
@@ -148,6 +183,13 @@ export function encodeGomokuCommand(command: GomokuCommand): unknown {
       return frame('watchChess', { roomId: command.roomId, requestId: command.requestId });
     case 'leave':
       return frame('leaveChessRoom', command.roomId);
+    case 'rematch':
+      return frame('chessRematch', {
+        roomId: command.roomId,
+        round: command.round,
+        revision: command.revision,
+        action: command.action,
+      });
     case 'move':
       return frame(
         'moveChess',
@@ -155,6 +197,7 @@ export function encodeGomokuCommand(command: GomokuCommand): unknown {
           roomId: command.roomId,
           position: { row: command.move.row, col: command.move.col },
           player: command.move.player,
+          ...(command.round ? { round: command.round } : {}),
         },
         command.opponentId,
       );

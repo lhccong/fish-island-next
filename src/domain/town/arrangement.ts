@@ -1,12 +1,11 @@
 import type { Command, Town } from './catalog';
 import { doorway } from './facing';
 import { obstruction } from './fences';
-import { buildingSize, roadStep, world, type Point } from './land';
+import { buildingSpacing as spacing, roadStep, world, type Point } from './land';
 import { planRoads } from './roadPlan';
 import { buildingSnap, roadBlock, roadError, roadKey, roadSnap } from './roads';
 
 type Arrangement = Extract<Command, { type: 'arrange' }>;
-const spacing = buildingSize + roadStep;
 
 export function applyArrangement(town: Town, { positions, added, replaceRoads }: Arrangement) {
   const occupied = town.sites.filter((s) => s !== null);

@@ -108,9 +108,11 @@ export function RoomToolbar({
         description={
           s.mode === 'single'
             ? '当前练习不会保存。'
-            : s.spectatable
-              ? '退出后会关闭房间并结束观战。'
-              : '退出将结束本机对局，请先在公共聊天室告知对方。'
+            : s.phase === 'finished' && !s.spectatable && s.round
+              ? '房间已关闭，退出后将返回大厅。'
+              : s.spectatable
+                ? '退出后会关闭房间并结束观战。'
+                : '退出将结束本机对局，请先在公共聊天室告知对方。'
         }
         showCloseAction={false}
       >

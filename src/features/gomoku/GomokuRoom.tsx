@@ -1,6 +1,6 @@
 import { coordinate } from '@/domain/gomoku';
 import type { ComponentProps } from 'react';
-import { Button } from '@/shared/ui/Button';
+import { RematchActions } from './RematchActions';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { GomokuBoard } from './GomokuBoard';
@@ -57,18 +57,28 @@ export function GomokuRoom({
       />
       <section className={styles.playArea} aria-label="当前对局">
         <GomokuPlayers state={s} user={user} profiles={profiles} />
-        <div className={styles.turn} role={s.thinking ? undefined : 'status'}>
-          {s.thinking ? (
-            <LoadingIndicator compact>电脑正在思考…</LoadingIndicator>
-          ) : (
-            turnLabel(s, canMove)
+        <div className={styles.turnRow}>
+          <div className={styles.turn} role={s.thinking ? undefined : 'status'}>
+            {s.thinking ? (
+              <LoadingIndicator compact>电脑正在思考…</LoadingIndicator>
+            ) : (
+              turnLabel(s, canMove)
+            )}
+            <small>
+              {s.moves.length
+                ? `第 ${s.moves.length} 手 · 最近落子 ${coordinate(s.moves.at(-1)!)}`
+                : '尚未落子'}
+            </small>
+          </div>
+          {s.mode === 'online' && s.phase === 'finished' && (
+            <RematchActions state={s} controller={controller} />
           )}
-          <small>
-            {s.moves.length
-              ? `第 ${s.moves.length} 手 · 最近落子 ${coordinate(s.moves.at(-1)!)}`
-              : '尚未落子'}
-          </small>
         </div>
+        {s.phase === 'finished' && s.notice && (
+          <p role="status" className={styles.feedback}>
+            {s.notice}
+          </p>
+        )}
         <GomokuBoard
           board={s.board}
           moves={s.moves}
@@ -77,17 +87,10 @@ export function GomokuRoom({
           canMove={canMove}
           readOnly={watching}
         />
-        {s.notice && (
+        {s.phase !== 'finished' && s.notice && (
           <p role="status" className={styles.feedback}>
             {s.notice}
           </p>
-        )}
-        {s.mode === 'online' && s.phase === 'finished' && (
-          <div className={styles.actions}>
-            <Button onClick={controller.create} disabled={s.connection !== 'connected'}>
-              创建新房间
-            </Button>
-          </div>
         )}
       </section>
       <section className={styles.history}>

@@ -168,7 +168,6 @@ export function drawVillage(
 ) {
   ctx.clearRect(0, 0, world.width / 2, world.height / 2);
   ctx.imageSmoothingEnabled = false;
-  drawFences(ctx, fences);
   const graph = network(roads);
   const entrances = sites.map((s) => s && { join: doorstep(s, roads), facing: s.facing ?? 0 });
   // Draw across each join before filling the next colour so intersections have no seams.
@@ -210,4 +209,5 @@ export function drawVillage(
     ctx.fillStyle = '#f4d490';
     ctx.fillRect(x / 2 + 2, y / 2 + 1, 1, 1);
   }
+  drawFences(ctx, fences);
 }

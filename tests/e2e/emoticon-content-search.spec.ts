@@ -79,7 +79,7 @@ for (const skin of builtinSkins)
         { id: skin.id, mode },
       );
       await setupCircle(page);
-      const query = await stubSearch(page, 'https://circle.test/image.png', 1);
+      const query = await stubSearch(page, 'https://circle.test/avatar.svg', 25);
       await page.getByRole('button', { name: '评论 0', exact: true }).click();
       const section = page.getByRole('region', { name: '评论区', exact: true });
       const editor = section.getByRole('textbox', { name: '评论内容' });
@@ -89,7 +89,7 @@ for (const skin of builtinSkins)
       const panel = page.getByRole('dialog', { name: '评论表情包', exact: true });
       const filter = panel.getByRole('textbox', { name: '搜索收藏表情包' });
       const search = panel.getByRole('button', { name: '搜索', exact: true });
-      const tile = panel.getByRole('button', { name: '选择表情包 1' });
+      const tile = panel.getByRole('button', { name: '选择表情包 1', exact: true });
       await expect(tile).toBeVisible();
       await filter.fill('无匹配');
       await filter.press('Enter');
@@ -105,12 +105,30 @@ for (const skin of builtinSkins)
       await expect(panel.getByRole('alert')).toContainText('合成搜索失败');
       query.recover();
       await press(page, panel.getByRole('button', { name: '重试表情包' }));
-      await expect(tile).toBeVisible();
+      const scroll = panel.getByRole('region', { name: '评论表情包列表' });
+      const mobile = page.viewportSize()!.width <= 760;
+      await tile.focus();
+      await expect(tile).toBeInViewport({ ratio: 1 });
+      await expect(panel.getByRole('button', { name: '选择表情包 24' })).not.toBeInViewport();
+      await scrollToEnd(page, scroll, mobile);
+      await expect(panel.getByText('已全部加载')).toBeVisible();
+      expect(query.requests.at(-1)).toEqual(['摸鱼', 2]);
+      await scroll.press('End');
+      await expect(panel.getByText('已全部加载')).toBeInViewport({ ratio: 1 });
+      const last = panel.getByRole('button', { name: '选择表情包 25' });
+      await expect(last).toBeInViewport({ ratio: 1 });
+      await last.focus();
+      await expect(filter).toBeInViewport({ ratio: 1 });
+      expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await expect(scroll.locator('..').locator('[data-orientation="vertical"]')).toHaveCSS(
+        'visibility',
+        mobile ? 'hidden' : 'visible',
+      );
       const box = (await panel.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
       await page.screenshot({ path: info.outputPath('comment-content-search.png') });
-      await press(page, tile);
+      await press(page, last);
       await expect(panel).toBeHidden();
       await expect(section.getByRole('img', { name: '评论附件 1' })).toBeVisible();
       await expect(editor).toHaveValue('保留草稿');

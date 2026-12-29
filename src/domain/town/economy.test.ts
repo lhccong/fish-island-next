@@ -87,6 +87,22 @@ it('每种投资单独扣费，金币不足拒绝，流水只保留十笔，码�
   expect(rate(next) - rate(t)).toBe(buildingGain(t, cafe.at, 'cafe'));
   expect(shop(t, t.sites[0]!).net).toBe(27);
 });
+it('同侧隔一格路排三家配套店，第三家在联动边界上，移出后双向收益同步减少', () => {
+  const base = { ...startTown(0), coins: 10000, slots: 4, permits: { bakery: 3 } };
+  const first = changeTown(base, { ...farm, at: { x: 672, y: 468 } }, 0);
+  const one = changeTown(first, { ...bakery, at: { x: 744, y: 468 } }, 0);
+  const two = changeTown(one, { ...bakery, at: { x: 816, y: 468 } }, 0);
+  const at = { x: 888, y: 468 };
+  const three = changeTown(two, { ...bakery, at }, 0);
+  expect(shop(three, three.sites[0]!).links).toBe(3);
+  expect(rate(three)).toBe(47);
+  expect(rate(three) - rate(two)).toBe(buildingGain(two, at, 'bakery'));
+  const moved = changeTown(three, { type: 'move', plot: 3, to: { ...at, y: 492 } }, minute);
+  expect(shop(moved, moved.sites[0]!).links).toBe(2);
+  expect(rate(moved)).toBe(43);
+  expect(moved.pending).toBe(rate(three));
+});
+
 it('联动最多三家，封顶拒绝扣款，空城三种宠物分工都能恢复经营', () => {
   const full = {
     ...pair,

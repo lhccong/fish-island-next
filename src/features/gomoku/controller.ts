@@ -1,6 +1,7 @@
 import { createStore } from 'zustand/vanilla';
+import { createRematch } from './rematch';
+import { createTurns } from './turns';
 import {
-  chooseMove,
   placeStone,
   supportsSpectators,
   validRoomId,
@@ -8,14 +9,12 @@ import {
   type GomokuCommand,
   type GomokuEvent,
   type GomokuPort,
-  type Move,
   type Point,
   type Stone,
 } from '@/domain/gomoku';
 import {
   canPlay,
   initialGameState,
-  playMove,
   practiceGameState,
   replayWatchSnapshot,
   undoPracticeMove,
@@ -26,9 +25,9 @@ type RoomAction = 'create' | 'join' | 'invite' | 'watch';
 
 export function createGomokuController(port: GomokuPort) {
   const store = createStore<GameState>(() => initialGameState(port.status()));
+  const { remind, apply, scheduleAi, clear: clearTurns } = createTurns(store);
+  const rematch = createRematch(store, port, remind);
   let operation: ReturnType<typeof setTimeout> | undefined;
-  let ai: ReturnType<typeof setTimeout> | undefined;
-  let reminder: ReturnType<typeof setTimeout> | undefined;
   let release: (() => void) | undefined;
   let accountId = '';
   let roomRequest = 0;
@@ -43,8 +42,8 @@ export function createGomokuController(port: GomokuPort) {
   };
   const clear = () => {
     clearOperation();
-    clearTimeout(ai);
-    clearTimeout(reminder);
+    clearTurns();
+    rematch.clear();
   };
   const interrupt = (error: string) => {
     clear();
@@ -56,39 +55,6 @@ export function createGomokuController(port: GomokuPort) {
       (s.spectatable || pendingWatch || (s.mode === 'spectator' && s.phase !== 'lobby'))
     )
       port.send({ type: 'leave', roomId: s.roomId });
-  };
-  const remind = () => {
-    clearTimeout(reminder);
-    store.setState({ notice: '' });
-    if (store.getState().mode === 'online' && store.getState().phase === 'playing')
-      reminder = setTimeout(() => {
-        const s = store.getState();
-        store.setState({
-          notice:
-            s.turn === s.color
-              ? '轮到你了，点击棋盘即可落子。'
-              : '对方已超过 30 秒未落子，可以继续等待；超时不会自动判负。',
-        });
-      }, 30000);
-  };
-  const apply = (move: Move) => {
-    const next = playMove(store.getState(), move);
-    if (!next) return false;
-    store.setState(next);
-    remind();
-    return true;
-  };
-  const scheduleAi = () => {
-    const s = store.getState();
-    if (s.mode !== 'single' || s.phase !== 'playing' || s.turn === s.color) return;
-    store.setState({ thinking: true });
-    ai = setTimeout(() => {
-      const latest = store.getState();
-      if (latest.mode !== 'single' || latest.phase !== 'playing' || latest.turn === latest.color)
-        return;
-      const point = chooseMove(latest.board, latest.turn);
-      if (point) apply({ ...point, player: latest.turn });
-    }, 350);
   };
   const receiveWatch = (s: GameState, event: GomokuEvent) => {
     if (!('roomId' in event) || event.roomId !== s.roomId) return;
@@ -120,6 +86,12 @@ export function createGomokuController(port: GomokuPort) {
   };
   const receive = (event: GomokuEvent) => {
     const s = store.getState();
+    if (event.type === 'started' || event.type === 'rematch') return rematch.receive(s, event);
+    if (
+      (event.type === 'move' || event.type === 'watchMove' || event.type === 'moveRejected') &&
+      (event.round ?? 0) !== s.round
+    )
+      return;
     if (s.mode === 'spectator' || event.type === 'watched' || event.type === 'watchError') {
       receiveWatch(s, event);
       return;
@@ -149,6 +121,7 @@ export function createGomokuController(port: GomokuPort) {
       store.setState({
         phase: 'playing',
         color: event.color,
+        round: event.round ?? 0,
         opponentId: event.opponentId,
         opponentName: event.opponentName,
         opponentAvatar: event.opponentAvatar ?? null,
@@ -164,6 +137,7 @@ export function createGomokuController(port: GomokuPort) {
         interrupt('双方棋盘顺序不一致，请退出后重新建房。');
     } else if (s.spectatable && event.roomId === s.roomId) {
       if (event.type === 'roomClosed') {
+        if (s.phase === 'finished') return rematch.close('对方已离开房间。');
         store.setState({ spectatable: false });
         if (s.phase === 'playing') interrupt('对方已离开房间，请重新建房。');
       }
@@ -177,6 +151,8 @@ export function createGomokuController(port: GomokuPort) {
     if (value === 'closed' || value === 'unauthorized') {
       clear();
       store.setState(initialGameState(value), true);
+    } else if (value !== 'connected' && s.phase === 'finished' && s.spectatable) {
+      rematch.close('连接已中断，房间已关闭。');
     } else if (value !== 'connected' && pendingWatch) {
       failOperation('进入房间时连接中断，恢复连接后可重试。');
     } else if (value !== 'connected' && s.mode === 'spectator' && s.phase === 'playing') {
@@ -248,6 +224,7 @@ export function createGomokuController(port: GomokuPort) {
       if (!release) release = port.subscribe(receive, connection);
     },
     create: () => openRoom('create'),
+    rematch: rematch.send,
     join: (roomId: string) => openRoom('join', roomId),
     enter: (roomId: string) => openRoom('invite', roomId),
     watch: (roomId: string) => openRoom('watch', roomId),
@@ -260,7 +237,7 @@ export function createGomokuController(port: GomokuPort) {
     undo() {
       const next = undoPracticeMove(store.getState());
       if (!next) return;
-      clearTimeout(ai);
+      clearTurns();
       store.setState(next);
     },
     move(point: Point) {
@@ -269,7 +246,13 @@ export function createGomokuController(port: GomokuPort) {
       const move = { ...point, player: s.color };
       if (
         s.mode === 'online' &&
-        !port.send({ type: 'move', roomId: s.roomId, opponentId: s.opponentId, move })
+        !port.send({
+          type: 'move',
+          roomId: s.roomId,
+          opponentId: s.opponentId,
+          move,
+          ...(s.round ? { round: s.round } : {}),
+        })
       ) {
         interrupt('落子未发送，连接不可用，请重新建房。');
         return false;

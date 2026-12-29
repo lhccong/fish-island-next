@@ -3,6 +3,25 @@ import { decodeGomokuEvent, encodeGomokuCommand } from './protocol';
 import { createGomokuRelay } from './index';
 
 const frame = (type: string, data: unknown) => JSON.stringify({ type, data });
+it('validates the round and revision of rematch updates', () => {
+  const data = { roomId: 'g-synthetic', round: 1, action: 'invite', revision: 1, player: 'black' };
+  expect(decodeGomokuEvent(frame('chessRematch', data))).toEqual({ ...data, type: 'rematch' });
+  for (const invalid of [
+    { round: 0 },
+    { round: '1' },
+    { action: 'accept' },
+    { revision: -1 },
+    { player: 'red' },
+    { roomId: 'x-invalid' },
+  ])
+    expect(decodeGomokuEvent(frame('chessRematch', { ...data, ...invalid }))).toBeNull();
+  const content = { roomId: data.roomId, round: 1, revision: 1, action: 'accept' } as const;
+  expect(encodeGomokuCommand({ ...content, type: 'rematch' })).toEqual({
+    type: 2,
+    userId: -1,
+    data: { type: 'chessRematch', content },
+  });
+});
 it('preserves optional player snapshots and rejects unsafe avatars while accepting ID-only joins', () => {
   for (const info of [
     { userName: '合成棋友', userAvatar: 'https://example.test/avatar.png' },
@@ -69,7 +88,11 @@ it('keeps the old envelope and string user identifiers without exposing credenti
   expect(encodeGomokuCommand({ type: 'create' })).toEqual({
     type: 2,
     userId: -1,
-    data: { type: 'createChessRoom', content: { gameType: 'normal', spectatable: true } },
+    data: {
+      type: 'createChessRoom',
+      rematch: true,
+      content: { gameType: 'normal', spectatable: true },
+    },
   });
   expect(encodeGomokuCommand({ type: 'join', roomId: '12345' })).toEqual({
     type: 2,
@@ -80,7 +103,7 @@ it('keeps the old envelope and string user identifiers without exposing credenti
     {
       type: 2,
       userId: -1,
-      data: { type: 'joinRoom', content: 'g-synthetic', watchRequestId: '1' },
+      data: { type: 'joinRoom', content: 'g-synthetic', watchRequestId: '1', rematch: true },
     },
   );
   expect(

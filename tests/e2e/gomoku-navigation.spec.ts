@@ -76,7 +76,7 @@ test('public chat opens a waiting room as a player, and unanswered room requests
   });
   await page.getByRole('button', { name: '加入五子棋房间 g-invite-room', exact: true }).click();
   const join = () => f.commands.find((command) => command.data?.type === 'joinRoom')?.data;
-  await expect.poll(join).toEqual({ type: 'joinRoom', content: 'g-invite-room' });
+  await expect.poll(join).toEqual({ type: 'joinRoom', content: 'g-invite-room', rematch: true });
   f.send('joinSuccess', {
     roomId: 'g-invite-room',
     yourColor: 'white',
@@ -140,7 +140,7 @@ for (const skin of builtinSkins)
           f.commands.filter((command) => command.data?.type === 'joinRoom');
         await expect
           .poll(() => joinCommands().at(-1)?.data)
-          .toEqual({ type: 'joinRoom', content: roomId });
+          .toEqual({ type: 'joinRoom', content: roomId, rematch: true });
         f.send('error', '合成对局已开局');
         await expect(page.getByRole('alert')).toContainText('合成对局已开局');
         expect(f.commands.some((command) => command.data?.type === 'watchChess')).toBe(false);

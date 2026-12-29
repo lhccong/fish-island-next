@@ -9,6 +9,7 @@ import {
   type GomokuPlayer,
   type Move,
   type Point,
+  type RematchAction,
   type Stone,
 } from '@/domain/gomoku';
 
@@ -25,6 +26,10 @@ export interface GameState {
     | 'interrupted';
   connection: ConnectionStatus;
   roomId: string;
+  round: number;
+  revision: number;
+  invitation: 'incoming' | 'outgoing' | null;
+  submitting: RematchAction | null;
   opponentId: string;
   opponentName: string;
   opponentAvatar: string | null;
@@ -47,6 +52,10 @@ export function initialGameState(connection: ConnectionStatus): GameState {
     phase: 'lobby',
     connection,
     roomId: '',
+    round: 0,
+    revision: 0,
+    invitation: null,
+    submitting: null,
     opponentId: '',
     opponentName: '岛友',
     opponentAvatar: null,
@@ -128,6 +137,7 @@ export function replayWatchSnapshot(
     phase: 'playing',
     spectatable: true,
     watchedPlayers: event.players,
+    round: event.round ?? 0,
   };
   for (const move of event.moves) {
     const next = playMove(snapshot, move);

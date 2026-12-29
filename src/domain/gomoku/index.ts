@@ -20,6 +20,7 @@ export type {
   Move,
   Point,
   PublicGameMessage,
+  RematchAction,
   Stone,
 } from './game';
 export { chooseMove } from './ai';

@@ -12,7 +12,7 @@ export function FenceEditor({ editor: e }: { editor: ReturnType<typeof useFenceE
       ? '点选围栏拆除一段'
       : e.anchor
         ? '点下一处延伸或转弯，点圆心收尾'
-        : '点草地定起点，路口自动留空';
+        : '点地图定起点，围栏不影响通行';
   return (
     <div className={styles.detail}>
       <div className={styles.materials}>

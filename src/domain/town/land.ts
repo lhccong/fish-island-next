@@ -2,7 +2,6 @@ export type Point = { x: number; y: number };
 export const world = { width: 1440, height: 960 };
 export const center = { x: 780, y: 480 };
 
-export const linkDistance = 144;
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // The original plot numbers retain their order when imported into the coastal village.
@@ -23,6 +22,8 @@ export const legacyLocations = [
 
 export const roadStep = 24;
 export const buildingSize = 2 * roadStep;
+export const buildingSpacing = buildingSize + roadStep;
+export const linkDistance = 3 * buildingSpacing;
 const tree = { width: roadStep, height: roadStep };
 export const landscapes = {
   oak: { name: '橡树', ...tree },

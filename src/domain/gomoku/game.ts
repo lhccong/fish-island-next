@@ -54,6 +54,7 @@ export interface GomokuPlayer {
   name: string;
   avatar: string | null;
 }
+export type RematchAction = 'invite' | 'accept' | 'decline' | 'cancel';
 export type GomokuEvent =
   | { type: 'created'; roomId: string; spectatable?: true }
   | {
@@ -63,28 +64,40 @@ export type GomokuEvent =
       opponentId: string;
       opponentName: string;
       opponentAvatar?: string | null;
+      round?: number;
       spectatable?: true;
       requestId?: string;
     }
-  | { type: 'move'; roomId: string; move: Move }
+  | { type: 'move'; roomId: string; move: Move; round?: number }
+  | {
+      type: 'rematch';
+      roomId: string;
+      round: number;
+      revision: number;
+      player: Stone;
+      action: Exclude<RematchAction, 'accept'>;
+    }
+  | { type: 'started'; roomId: string; round: number }
   | {
       type: 'watched';
+      round?: number;
       roomId: string;
       requestId: string;
       players: Record<Stone, GomokuPlayer>;
       moves: readonly Move[];
     }
   | { type: 'watchError'; roomId: string; requestId: string; message: string }
-  | { type: 'watchMove'; roomId: string; number: number; move: Move }
+  | { type: 'watchMove'; roomId: string; number: number; move: Move; round?: number }
   | { type: 'roomClosed'; roomId: string }
-  | { type: 'moveRejected'; roomId: string; message: string }
+  | { type: 'moveRejected'; roomId: string; message: string; round?: number }
   | { type: 'error'; message: string };
 export type GomokuCommand =
   | { type: 'create' }
   | { type: 'join'; roomId: string; watchRequestId?: string }
   | { type: 'watch'; roomId: string; requestId: string }
   | { type: 'leave'; roomId: string }
-  | { type: 'move'; roomId: string; opponentId: string; move: Move };
+  | { type: 'rematch'; roomId: string; round: number; revision: number; action: RematchAction }
+  | { type: 'move'; roomId: string; opponentId: string; move: Move; round?: number };
 export type ConnectionStatus =
   'connecting' | 'connected' | 'reconnecting' | 'offline' | 'unauthorized' | 'closed';
 export interface GomokuPort {

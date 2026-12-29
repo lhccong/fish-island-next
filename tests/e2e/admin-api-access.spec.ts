@@ -71,6 +71,8 @@ async function scrollToEnd(page: Page, scroll: Locator, mobile: boolean) {
         });
         await page.waitForTimeout(20);
       }
+      // Lift after a short hold so the first tap on retry isn't consumed by kinetic scrolling.
+      await page.waitForTimeout(160);
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
   } finally {

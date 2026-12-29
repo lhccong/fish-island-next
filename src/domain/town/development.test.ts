@@ -37,6 +37,10 @@ it('账号自治为旧坐标建筑、树冠和新补路留足间距，手动贴�
   expect(changeTown(town, { type: 'build', kind: 'bakery', at: tight.at }, 0).sites).toHaveLength(
     2,
   );
+  const street = development(town, -1, true)?.command;
+  expect(street).toMatchObject({ type: 'settle', at: { x: 888, y: 468 }, added: [] });
+  // Block the newly reachable frontage so the planner still has to extend the road west.
+  town.scenery.push({ kind: 'oak', x: 900, y: 432 });
   const command = development(town, -1, true)?.command;
   if (command?.type !== 'settle') throw new Error('缺少施工方案');
   expect(command.at).toEqual({ x: 648, y: 468 });
