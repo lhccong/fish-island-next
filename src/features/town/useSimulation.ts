@@ -17,6 +17,7 @@ export function useSimulation(
   blocked: boolean,
   submit: (cmd: Command) => Promise<boolean>,
   preferredPlot: number | null,
+  preferSpace: boolean,
 ) {
   const [now, refresh] = useState(Date.now);
   const active = town.simulation.policy !== 'off';
@@ -53,9 +54,9 @@ export function useSimulation(
   const plan = useMemo(
     () =>
       preferredPlot !== null && town.simulation.policy === 'grow'
-        ? development(town, preferredPlot)
+        ? development(town, preferredPlot, preferSpace)
         : null,
-    [town, preferredPlot],
+    [town, preferredPlot, preferSpace],
   );
   const ready = !!plan?.command && state.wood >= timberCost && state.fund >= plan.cost;
   const build = useEffectEvent(() => {

@@ -3,7 +3,7 @@ import type { Town } from './catalog';
 import { distance, dock, world, type Point } from './land';
 import { roadClearance, roadBlock, roadKey, roadSnap, roadStep } from './roads';
 
-type Board = Pick<Town, 'sites' | 'scenery'>;
+type Board = Pick<Town, 'sites' | 'scenery'> & { avoidRoad?: (p: Point) => boolean };
 type Cell = Point & { paved: boolean; adjacent: Cell[]; corners: Cell[] };
 
 function grid(board: Board, roads: readonly Point[]) {
@@ -14,6 +14,7 @@ function grid(board: Board, roads: readonly Point[]) {
       const p = { x, y };
       if (roadBlock(board, p)) continue;
       const key = roadKey(p);
+      if (!paved.has(key) && board.avoidRoad?.(p)) continue;
       cells.set(key, { ...p, paved: paved.has(key), adjacent: [], corners: [] });
     }
   }

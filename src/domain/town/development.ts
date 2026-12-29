@@ -4,6 +4,7 @@ import { nextSlot } from './permits';
 import { buildCost, improveCost } from './economy';
 import { obstruction } from './fences';
 import { planRoads } from './roadPlan';
+import { avoidRoad, crowded } from './clearance';
 import { distance, freeIndex, linkDistance, type Point } from './land';
 import { buildingSnap, roadBlock, roadKey, roadSnap, roadStep } from './roads';
 
@@ -55,7 +56,7 @@ function lots(town: Town, streets: Point[], focus: Point | undefined) {
     .map(({ at }) => at);
 }
 
-export function development(town: Town, preferredPlot = -1) {
+export function development(town: Town, preferredPlot = -1, preferSpace = false) {
   const map = civilization(town.simulation.map);
   const missing = map.industries.filter((k) => !town.sites.some((s) => s?.kind === k));
   const preferred = town.sites[preferredPlot];
@@ -77,22 +78,31 @@ export function development(town: Town, preferredPlot = -1) {
   }
   const cost = buildCost(town, kind);
   const label = '建造' + plans[kind].name;
-  const base = planRoads(town, town.roads);
-  const streets = [...town.roads, ...base.added];
+  const focus = partner ?? preferred ?? undefined;
+  const spaced = preferSpace && settlement(town, kind, focus, true);
+  const command = spaced || settlement(town, kind, focus, false);
+  const linked = command && partner && distance(command.at, partner) <= linkDistance;
+  return { label: linked ? label + ' · 联动' + plans[partner.kind].name : label, cost, command };
+}
+
+function settlement(town: Town, kind: Kind, focus: Point | undefined, spaced: boolean) {
   const sites = town.sites.slice();
+  const board = {
+    sites,
+    scenery: town.scenery,
+    ...(spaced && { avoidRoad: avoidRoad(sites, town.scenery) }),
+  };
+  const base = planRoads(board, town.roads);
+  const streets = [...town.roads, ...base.added];
   const id = freeIndex(sites);
-  for (const at of lots(town, streets, partner ?? preferred ?? undefined)) {
+  for (const at of lots(town, streets, focus)) {
     if (obstruction(town.sites, at, -1, town.fences, town.scenery, streets)) continue;
+    if (spaced && crowded(town, streets, at)) continue;
     sites[id] = { ...at, kind, level: 1, worker: null, branch: null };
-    const route = planRoads({ sites, scenery: town.scenery }, streets);
+    const route = planRoads(board, streets);
     if (route.unreachable.some((plot) => !base.unreachable.includes(plot))) continue;
     const added = [...base.added, ...route.added];
-    const linked = partner && distance(at, partner) <= linkDistance;
-    return {
-      label: linked ? label + ' · 联动' + plans[partner.kind].name : label,
-      cost,
-      command: { type: 'settle', kind, at, added } as Project,
-    };
+    return { type: 'settle' as const, kind, at, added };
   }
-  return { label, cost, command: null };
+  return null;
 }

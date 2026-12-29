@@ -91,11 +91,9 @@ for (const skin of builtinSkins)
         } finally {
           save.resolve();
         }
-        await expect(page.getByText(/未能确认保存结果/)).toBeVisible();
-        await fit(page);
+        await expect(page.getByText(/本次操作未保存/)).toBeVisible();
+        await expect(page.getByRole('dialog')).toBeVisible();
         expect(state.version).toBe(4);
-        await act('重新读取');
-        await act('镇闻，有新事件');
         await act('封闭一格道路至午夜');
         await expect(page.getByText(/今日已处理/)).toBeVisible();
         await act('关闭镇闻');

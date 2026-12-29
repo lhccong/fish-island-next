@@ -251,6 +251,16 @@
   justify-content: center;
   color: var(--color-danger);
 }
+.sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
 .palette {
   padding: 8px;
 }

@@ -2,6 +2,7 @@ import { apiFetch } from '@/infrastructure/http';
 import { createVisits } from './visits';
 import type { SessionToken } from '@/domain/auth';
 import {
+  TownSessionExpired,
   changeTown,
   newSimulation,
   residentsAfterBuilding,
@@ -225,9 +226,7 @@ export function createTownMock(
     return town;
   }
   return {
-    async load() {
-      return read() ?? save(initial());
-    },
+    load: async () => read() ?? save(initial()),
     async submit(version, command) {
       const town = read();
       if (!town || town.version !== version) throw new Error('存档已变化');
@@ -245,12 +244,15 @@ export function createTownClient(
   let loadedWith: SessionToken | null = null;
   function expired(): never {
     onExpired();
-    throw new Error('登录状态已变化');
+    throw new TownSessionExpired('登录状态已变化');
+  }
+  function matches(a: SessionToken, b: SessionToken | null) {
+    return a.name === b?.name && a.value === b.value;
   }
   type Action = { version: number; command: Parameters<TownService['submit']>[1] };
   async function request(path: string, signal?: AbortSignal, action?: Action) {
     const token = credential();
-    if (!token || (path && (loadedWith?.name !== token.name || loadedWith.value !== token.value)))
+    if (!token || (path && !loadedWith) || (loadedWith && !matches(loadedWith, token)))
       return expired();
     const response = await apiFetch(url + path, {
       method: action ? 'POST' : 'GET',
@@ -268,7 +270,7 @@ export function createTownClient(
     if (!response.ok) throw new Error('小镇服务暂不可用');
     const result = (await response.json()) as { code?: unknown; data?: unknown };
     signal?.throwIfAborted();
-    if (result.code === 40100) return expired();
+    if (result.code === 40100 || !matches(token, credential())) return expired();
     if (result.code !== 0) throw new Error('小镇存档未同步');
     return { token, data: result.data };
   }

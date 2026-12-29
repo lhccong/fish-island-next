@@ -11,6 +11,7 @@ import { LandlordsEntry } from './LandlordsEntry';
 import { UndercoverEntry } from './UndercoverEntry';
 import { ScratchEntry } from './ScratchEntry';
 import { TownEntry } from './TownEntry';
+import { JadeEntry } from './JadeEntry';
 import { SurvivorEntry } from './SurvivorEntry';
 import { BubblesEntry } from './BubblesEntry';
 import { MatchThreeEntry } from './MatchThreeEntry';
@@ -23,6 +24,7 @@ import { XiangqiEntry } from './XiangqiEntry';
 export function GameCatalog({
   onPlay,
   onTown,
+  onJade,
   onSurvivor,
   onBubbles,
   onMatchThree,
@@ -45,6 +47,7 @@ export function GameCatalog({
 }: {
   onPlay: () => void;
   onTown: () => void;
+  onJade: () => void;
   onSurvivor: () => void;
   onBubbles: () => void;
   onMatchThree: () => void;
@@ -78,6 +81,7 @@ export function GameCatalog({
     remember(game);
     ({
       town: onTown,
+      jade: onJade,
       survivor: onSurvivor,
       bubbles: onBubbles,
       matchThree: onMatchThree,
@@ -116,6 +120,7 @@ export function GameCatalog({
         </div>
         <div className={styles.cards}>
           <TownEntry onPlay={() => playGame('town')} onWindow={() => openWindow('town')} />
+          <JadeEntry onPlay={() => playGame('jade')} onWindow={() => openWindow('jade')} />
           <SurvivorEntry
             onPlay={() => playGame('survivor')}
             onWindow={() => openWindow('survivor')}

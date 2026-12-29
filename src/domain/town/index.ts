@@ -25,6 +25,7 @@ export {
   pull,
 } from './fishing';
 export {
+  TownSessionExpired,
   plans,
   kinds,
   people,

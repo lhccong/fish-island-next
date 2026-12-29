@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { startTown, changeTown } from '@/domain/town';
+import { startTown, changeTown, TownSessionExpired } from '@/domain/town';
 import { createTownClient } from './index';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -66,6 +66,18 @@ it('鉴权过期或账号切换不以新账号提交旧档命令', async () => {
   expect(api).toHaveBeenCalledTimes(1);
   await expect(game.load()).rejects.toThrow();
   expect(expire).toHaveBeenCalledTimes(2);
+});
+it('核对进度前或核对途中切换会话，拒绝跨账号读取和回填', async () => {
+  const api = vi.fn().mockResolvedValueOnce(result(town)).mockResolvedValueOnce(result(town));
+  vi.stubGlobal('fetch', api);
+  let token = header;
+  const game = createTownClient('', () => token, vi.fn());
+  await game.load();
+  const pending = game.load();
+  token = { ...token, value: 'other' };
+  await expect(pending).rejects.toBeInstanceOf(TownSessionExpired);
+  await expect(game.load()).rejects.toBeInstanceOf(TownSessionExpired);
+  expect(api).toHaveBeenCalledTimes(2);
 });
 it('损坏响应、版本冲突和网络错误不降级到浏览器存档', async () => {
   const api = vi

@@ -180,13 +180,11 @@ for (const skin of builtinSkins)
       await act('鱼篓');
       const sale = '出售沙丁鱼，6 金币 + 2 积分';
       await act(sale);
-      await expect(page.getByText(/未能确认保存结果/)).toBeVisible();
-      await fit(page);
-      await act('重新读取');
-      await open();
-      await expect(area.getByText('今日剩余 0 / 10 次')).toBeVisible();
-      await expect(cast).toBeDisabled();
-      await act('鱼篓');
+      await expect(page.getByText(/本次操作未保存/)).toBeVisible();
+      await fits();
+      await expect(button(page, '鱼篓')).toHaveAttribute('aria-pressed', 'true');
+      await expect(area.getByText('出售中…')).toHaveCount(0);
+      expect(state.version).toBe(4);
       await expect(button(page, sale)).toBeEnabled();
       await act(sale);
       await expect(area.getByText('已售出沙丁鱼，获得 6 金币 + 2 积分')).toBeVisible();

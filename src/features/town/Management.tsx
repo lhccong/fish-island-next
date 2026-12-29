@@ -8,9 +8,10 @@ interface Props {
   life: TownLife;
   busy: boolean;
   drafts: boolean;
+  resume: (() => void) | null;
   submit: (cmd: Command) => Promise<boolean>;
 }
-export function Management({ life, busy, drafts, submit }: Props) {
+export function Management({ life, busy, drafts, submit, resume }: Props) {
   const { state: s, work: w, works, active, full, remaining, ready, plan } = life;
   const map = civilization(s.map);
   const stage = map.stages.filter(([min]) => s.residents >= min).at(-1)?.[1];
@@ -52,12 +53,21 @@ export function Management({ life, busy, drafts, submit }: Props) {
             <p>
               {!plan.command
                 ? '没有可通路的空地，请手动选址'
-                : drafts
-                  ? '请先保存或撤销道路、围栏草稿'
-                  : ready
-                    ? '材料齐备，即将施工'
-                    : '需要 ' + plan.cost.toLocaleString() + ' 公款和 ' + timberCost + ' 木材'}
+                : resume
+                  ? '自动施工已暂停'
+                  : drafts
+                    ? '请先保存或撤销道路、围栏草稿'
+                    : ready
+                      ? '材料齐备，即将施工'
+                      : '需要 ' + plan.cost.toLocaleString() + ' 公款和 ' + timberCost + ' 木材'}
             </p>
+          )}
+          {resume && plan?.command && (
+            <div className={styles.balance}>
+              <Button disabled={busy || drafts} onClick={resume}>
+                继续施工
+              </Button>
+            </div>
           )}
           {s.lastProject && <small>已完成 · {s.lastProject}</small>}
           <small>仅在经营页施工，离线期间照常生产至金库满。</small>

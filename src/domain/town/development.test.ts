@@ -4,7 +4,7 @@ import { development } from './development';
 import { capacity, shop } from './economy';
 import { kinds, plans, type Town } from './catalog';
 import { distance, linkDistance } from './land';
-import { roadError } from './roads';
+import { roadError, roadLine } from './roads';
 import { planRoads } from './roadPlan';
 
 const at = { x: 300, y: 456 };
@@ -26,6 +26,35 @@ function next(town: Town, plot?: number) {
   if (cmd?.type !== 'settle') throw new Error('应当选出可达地块');
   return cmd;
 }
+
+it('账号自治为旧坐标建筑、树冠和新补路留足间距，手动贴边仍然可用', () => {
+  const town = changeTown(startTown(0), { type: 'build', kind: 'farm', at: { x: 720, y: 462 } }, 0);
+  town.roads = roadLine({ x: 732, y: 504 }, { x: 1068, y: 504 });
+  town.scenery = [{ kind: 'oak', x: 828, y: 432 }];
+  town.simulation.policy = 'grow';
+  const tight = next(town);
+  expect(tight.at).toEqual({ x: 768, y: 468 });
+  expect(changeTown(town, { type: 'build', kind: 'bakery', at: tight.at }, 0).sites).toHaveLength(
+    2,
+  );
+  const command = development(town, -1, true)?.command;
+  if (command?.type !== 'settle') throw new Error('缺少施工方案');
+  expect(command.at).toEqual({ x: 648, y: 468 });
+  const result = changeTown(town, command, capacity(town));
+  expect(result.sites[0]).toEqual(town.sites[0]);
+  expect(result.scenery).toEqual(town.scenery);
+  expect(result.roads.slice(0, town.roads.length)).toEqual(town.roads);
+  expect(command.added.length).toBeGreaterThan(0);
+  for (const p of command.added) {
+    for (const site of result.sites) {
+      if (site)
+        expect(Math.abs(p.x - site.x) >= 37 || p.y - site.y <= -36 || p.y - site.y >= 28).toBe(
+          true,
+        );
+    }
+  }
+  expect(planRoads(result, result.roads).unreachable).toEqual([]);
+});
 
 it.each(kinds)('手建 %s 后优先就近补齐搭档，保留原朝向和金币', (kind) => {
   const built = changeTown(startTown(0), { type: 'build', kind, at, facing: 1 }, 0);

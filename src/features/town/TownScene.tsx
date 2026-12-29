@@ -1,5 +1,6 @@
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { TownSync } from './sync';
 import { SeaMap, IslandCouncil } from './Archipelago';
 import { Management } from './Management';
 import { useSimulation } from './useSimulation';
@@ -41,8 +42,18 @@ interface SceneProps extends TownEntry {
   town: Town;
   submit: (cmd: Command) => Promise<boolean>;
   busy: boolean;
+  resume: (() => void) | null;
 }
-export function TownScene({ town, visits, guest, submit, busy, fishingRequest }: SceneProps) {
+export function TownScene({
+  town,
+  visits,
+  guest,
+  submit,
+  busy,
+  fishingRequest,
+  resume,
+}: SceneProps) {
+  const sync = useContext(TownSync);
   const day = useTownDay(town.clockOffset);
   const [selected, select] = useState(-1);
   const [at, place] = useState<Point | null>(null);
@@ -87,9 +98,10 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
   const drafts = road.dirty || editor.dirty;
   const life = useSimulation(
     town,
-    tab !== '经营' || busy || drafts || !!grab.ghost || !!pier.dialog,
+    tab !== '经营' || busy || !!resume || drafts || !!grab.ghost || !!pier.dialog,
     submit,
     tab === '经营' ? selected : null,
+    !guest,
   );
   const reason = at
     ? obstruction(town.sites, at, moving ? selected : -1, town.fences, town.scenery, town.roads)
@@ -199,14 +211,14 @@ export function TownScene({ town, visits, guest, submit, busy, fishingRequest }:
             />
           </div>
           {islands && <SeaMap life={life} selected={island} select={chooseIsland} />}
-          {busy && <LoadingIndicator compact>正在保存…</LoadingIndicator>}
+          {sync ?? (busy && <LoadingIndicator compact>正在保存…</LoadingIndicator>)}
         </div>
         <aside className={styles.panel} aria-label="小镇管理">
           <TownTabs tab={tab} switchTab={switchTab} />
           {islands ? (
             <IslandCouncil life={life} selected={island} busy={busy} submit={submit} />
           ) : tab === '经营' ? (
-            <Management life={life} drafts={drafts} submit={submit} busy={busy} />
+            <Management life={life} drafts={drafts} submit={submit} busy={busy} resume={resume} />
           ) : landscaping ? (
             <LandscapeTools
               grab={grab}

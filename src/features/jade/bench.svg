@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+<defs>
+ <radialGradient id="pool" cy=".4" r=".6"><stop stop-color="#36635b"/><stop offset=".72" stop-color="#153737"/><stop offset="1" stop-color="#0a2224"/></radialGradient>
+ <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#9cdbc1" stroke-opacity=".09"/></pattern>
+ <g id="ticks" stroke="#d9ba75"><path d="M0 0v18M10 0v7M20 0v7M30 0v7M40 0v7"/></g>
+ <g id="scale"><use href="#ticks"/><use href="#ticks" x="50"/><use href="#ticks" x="100"/><use href="#ticks" x="150"/><use href="#ticks" x="200"/><use href="#ticks" x="250"/><use href="#ticks" x="300"/><use href="#ticks" x="350"/><use href="#ticks" x="400"/><use href="#ticks" x="450"/></g>
+</defs>
+<path fill="url(#pool)" d="M0 0h960v600H0z"/>
+<path fill="url(#grid)" d="M0 0h960v600H0z"/>
+<g opacity=".38"><use href="#scale" x="230"/><use href="#scale" transform="translate(730 600) rotate(180)"/></g>
+</svg>

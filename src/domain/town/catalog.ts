@@ -158,6 +158,8 @@ export interface TownVisits {
   friends(page: number, signal: AbortSignal): Promise<{ items: TownFriend[]; hasMore: boolean }>;
   visit(id: string, signal: AbortSignal): Promise<VisitedTown>;
 }
+export class TownSessionExpired extends Error {}
+
 export interface TownService {
   visits?: TownVisits;
   load(signal?: AbortSignal): Promise<Town>;

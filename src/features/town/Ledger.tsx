@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { TownPetContext } from './companion';
+import { TownSync } from './sync';
 import { BookOpen, Anchor, Vault } from 'lucide-react';
 import {
   budget,
@@ -22,6 +23,7 @@ const signed = (value: number) => (value ? (value > 0 ? '+' : '') + value.toLoca
 
 export function Ledger({ town, now, busy, submit }: Props) {
   const petName = useContext(TownPetContext)?.name ?? '宠物';
+  const sync = useContext(TownSync);
   const b = budget(town);
   const bill = harborCost(town.harbor);
   const price = vaultCost(town.vault);
@@ -41,6 +43,7 @@ export function Ledger({ town, now, busy, submit }: Props) {
         </Button>
       }
     >
+      {sync}
       <ScrollArea gutter="reserved" label="账本明细" className={styles.scroll ?? ''}>
         <div className={styles.sheet}>
           <h3>

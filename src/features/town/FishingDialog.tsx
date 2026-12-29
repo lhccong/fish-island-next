@@ -1,4 +1,5 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useContext, useRef, useState, type RefObject } from 'react';
+import { TownSync } from './sync';
 import { BookOpen, FishSymbol, FishingRod } from 'lucide-react';
 import {
   basketLimit,
@@ -69,6 +70,8 @@ export function FishingDialog({
   salePoints,
 }: Props) {
   const { hooked, basket, records } = data;
+  const sync = useContext(TownSync);
+  const [round, resetFight] = useState(0);
   const [section, select] = useState<string>('钓鱼');
   const [playing, setPlaying] = useState(false);
   const [notice, report] = useState('');
@@ -82,8 +85,12 @@ export function FishingDialog({
   async function finish(fight: Fight) {
     const first = hooked && !records[hooked.kind];
     const best = hooked && hooked.grams > (records[hooked.kind]?.best ?? 0);
-    if (!(await submit({ type: 'reel', inputs: fight.inputs }))) return;
+    const saved = await submit({ type: 'reel', inputs: fight.inputs });
     setPlaying(false);
+    if (!saved) {
+      resetFight((n) => n + 1);
+      return;
+    }
     if (fight.result === 'caught') {
       mark(true);
       report(first ? '首次钓获，已点亮图鉴！' : best ? '刷新了最重纪录！' : '钓到了，已放入鱼篓！');
@@ -100,14 +107,19 @@ export function FishingDialog({
         aria-label={'出售' + name + '，' + quote(fish, guest)}
         onClick={async () => {
           setSelling(fish.id);
+          report('');
           if (await submit({ type: 'sellFish', id: fish.id })) {
             if (latest?.id === fish.id) mark(false);
             report('已售出' + name + '，获得 ' + price + ' 金币');
-            setSelling(undefined);
           }
+          setSelling(undefined);
         }}
       >
-        {selling === fish.id ? <LoadingIndicator compact>出售中…</LoadingIndicator> : '出售'}
+        {selling === fish.id && !sync ? (
+          <LoadingIndicator compact>出售中…</LoadingIndicator>
+        ) : (
+          '出售'
+        )}
       </Button>
     );
   }
@@ -145,6 +157,7 @@ export function FishingDialog({
           </Button>
         ))}
       </nav>
+      {sync}
       <ScrollArea
         gutter="reserved"
         label="钓鱼台内容"
@@ -168,6 +181,8 @@ export function FishingDialog({
           {section === '钓鱼' ? (
             hooked ? (
               <LineFight
+                key={round}
+                busy={busy}
                 fish={hooked}
                 start={() => setPlaying(true)}
                 finish={(fight) => void finish(fight)}

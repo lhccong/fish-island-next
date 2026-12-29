@@ -33,6 +33,7 @@ for (const skin of builtinSkins)
       await page.route('**/api/pet/my/get', (r) => r.fulfill({ json: { code: 0, data: null } }));
       let state = startTown(Date.now());
       let writes = 0;
+      let rejected: Command | undefined;
       const gate = Promise.withResolvers<void>();
       const save = Promise.withResolvers<void>();
       await page.route('**/api/game/town**', async (r) => {
@@ -46,7 +47,11 @@ for (const skin of builtinSkins)
             expect(Object.keys(data.command).sort()).toEqual(['roads', 'type']);
             writes++;
             await save.promise;
-            if (writes === 1) return r.fulfill({ json: { code: 50001 } });
+            if (writes === 1) {
+              rejected = data.command;
+              return r.fulfill({ json: { code: 50001 } });
+            }
+            expect(data.command).toEqual(rejected);
           }
           state = changeTown(state, data.command, Date.now());
         }
@@ -126,21 +131,20 @@ for (const skin of builtinSkins)
       } finally {
         save.resolve();
       }
-      await expect(page.getByText(/未能确认保存结果/)).toBeVisible();
+      await expect(page.getByText(/本次操作未保存/)).toBeVisible();
       await fit(page);
       expect(state.roads).toHaveLength(0);
-      await act('重新读取');
-      await act('道路');
-      await manual();
-      await tap(toggle);
-      await tap(apply);
+      expect(writes).toBe(1);
+      await expect(map).toHaveAttribute('data-camera', initial!);
+      await expect(button(page, '保存道路')).toBeEnabled();
       await act('保存道路');
       await expect(button(page, '保存道路')).toBeDisabled();
       await expect.poll(() => state.roads.length).toBeGreaterThan(1);
       expect(state.roads).toContainEqual(dock);
       expect(state.roads).toContainEqual({ x: 684, y: 480 });
       expect(state.coins).toBe(220);
-      expect(state.roads).toContainEqual({ x: 732, y: 480 });
+      const shop = state.sites[0]!;
+      expect(state.roads).toContainEqual({ x: shop.x - 36, y: shop.y + 12 });
       await page.reload();
       await act('独立窗口打开摸鱼小镇');
       await expect(map.locator('[data-facing="1"]')).toBeVisible();

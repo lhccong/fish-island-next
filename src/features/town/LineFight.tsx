@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { firstPull, pull, fishStats, tickMs, maxTicks, type Fight, type Fish } from '@/domain/town';
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { Angler } from './Angler';
+import { TownSync } from './sync';
 import { FishSprite } from './FishSprite';
 import styles from './Fishing.module.css';
 
 type Props = {
+  busy: boolean;
   fish: Fish;
   start: () => void;
   finish: (fight: Fight) => void;
 };
-export function LineFight({ fish, start, finish }: Props) {
+export function LineFight({ fish, busy, start, finish }: Props) {
+  const sync = useContext(TownSync);
   const [fight, show] = useState(firstPull);
   const control = useRef<HTMLButtonElement>(null);
   const held = useRef(false);
@@ -99,7 +102,7 @@ export function LineFight({ fish, start, finish }: Props) {
         </b>
         <Button
           ref={control}
-          disabled={!!result}
+          disabled={busy || !!result}
           className={styles.hold}
           onContextMenu={(e) => e.preventDefault()}
           onPointerDown={(e) => {
@@ -121,7 +124,7 @@ export function LineFight({ fish, start, finish }: Props) {
             if (e.key === ' ' || e.key === 'Enter') release();
           }}
         >
-          {result ? <LoadingIndicator compact>正在收竿…</LoadingIndicator> : '按住收线'}
+          {result && !sync ? <LoadingIndicator compact>正在收竿…</LoadingIndicator> : '按住收线'}
         </Button>
       </div>
       <p>按住加力，松开减力。让指针留在目标区，进度满就能钓起鱼。</p>

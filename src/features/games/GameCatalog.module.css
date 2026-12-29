@@ -434,6 +434,11 @@
   height: 260px;
   background: var(--color-game-meadow) url('/assets/snake.svg') center / cover;
 }
+.jadeArt {
+  width: 100%;
+  height: 260px;
+  background: var(--color-game-ink) url('/assets/jade.svg') center/cover;
+}
 .survivorArt {
   width: 100%;
   height: 260px;
@@ -483,6 +488,7 @@
   .townArt,
   .matchThreeArt,
   .huarongArt,
+  .jadeArt,
   .survivorArt,
   .bubblesArt,
   .snakeArt,

@@ -22,6 +22,7 @@ const XiangqiPage = lazy(() =>
 );
 
 const publicGames = {
+  jade: lazy(() => import('@/app/pages/JadePage').then((m) => ({ default: m.JadePage }))),
   survivor: lazy(() =>
     import('@/app/pages/SurvivorPage').then((m) => ({ default: m.SurvivorPage })),
   ),
@@ -57,6 +58,7 @@ export function PublicGamePage({ game }: { game: keyof typeof publicGames }) {
       game === 'xiangqi' ||
       game === 'fortune' ||
       game === 'town' ||
+      game === 'jade' ||
       game === 'survivor' ||
       game === 'bubbles' ||
       game === 'matchThree' ||

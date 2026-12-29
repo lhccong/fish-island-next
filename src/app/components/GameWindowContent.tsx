@@ -33,6 +33,7 @@ const DarkRoomGame = lazy(() =>
 );
 const ScratchGame = lazy(() => import('./ScratchGame').then((m) => ({ default: m.ScratchGame })));
 const TownGame = lazy(() => import('./TownGame').then((m) => ({ default: m.TownGame })));
+const JadeGame = lazy(() => import('./JadeGame').then((m) => ({ default: m.JadeGame })));
 const SurvivorGame = lazy(() =>
   import('./SurvivorGame').then((m) => ({ default: m.SurvivorGame })),
 );
@@ -69,6 +70,7 @@ export function GameWindowContent({
   const [detailCode, setDetailCode] = useState<string | null>(null);
   if (game === 'life') return <LifeGame />;
   if (game === 'town') return <TownGame />;
+  if (game === 'jade') return <JadeGame />;
   if (game === 'survivor') return <SurvivorGame active={active} />;
   if (game === 'bubbles') return <BubblesGame />;
   if (game === 'matchThree') return <MatchThreeGame />;

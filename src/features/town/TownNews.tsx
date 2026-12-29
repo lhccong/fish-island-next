@@ -1,4 +1,5 @@
 import { TownPetContext } from './companion';
+import { TownSync } from './sync';
 import { useContext, useRef, useState } from 'react';
 import { CalendarClock, Mail, MailOpen, Coins } from 'lucide-react';
 import { todayEvent, projects, stories, type Choice, type Town, type Command } from '@/domain/town';
@@ -85,6 +86,7 @@ export function TownNews({ town, day, busy, submit }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState('');
   const [open, toggle] = useState(false);
+  const sync = useContext(TownSync);
   const id = todayEvent(town, day);
   const last = town.story.history[0];
   const done = last?.day === day ? resolved(last) : null;
@@ -120,6 +122,7 @@ export function TownNews({ town, day, busy, submit }: Props) {
         </Button>
       }
     >
+      {sync}
       {open && (
         <ScrollArea
           gutter="reserved"
@@ -166,7 +169,7 @@ export function TownNews({ town, day, busy, submit }: Props) {
                             disabled={poor || busy}
                             onClick={() => void choose(option.key)}
                           >
-                            {saving === option.key ? (
+                            {saving === option.key && !sync ? (
                               <LoadingIndicator compact>正在保存…</LoadingIndicator>
                             ) : (
                               option.label
