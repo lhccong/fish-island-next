@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Dialog } from '@/shared/ui/Dialog';
 import type { GomokuController } from './controller';
-import type { GameState } from './game-state';
+import { lastPracticeMove, type GameState } from './game-state';
 import styles from './Gomoku.module.css';
 
 export function RoomToolbar({
@@ -48,6 +48,20 @@ export function RoomToolbar({
         )}
       </div>
       <div className={styles.actions}>
+        {s.mode === 'single' && (
+          <>
+            <Button
+              variant="secondary"
+              disabled={lastPracticeMove(s) < 0}
+              onClick={controller.undo}
+            >
+              悔棋
+            </Button>
+            <Button variant="secondary" onClick={() => controller.single(s.color)}>
+              重开
+            </Button>
+          </>
+        )}
         {s.phase === 'waiting' && (
           <>
             <Button variant="secondary" onClick={() => void copy('online')}>

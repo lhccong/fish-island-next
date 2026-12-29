@@ -1,4 +1,5 @@
 import { voyage } from './archipelago';
+import { applyArrangement } from './arrangement';
 import { newSimulation, simulate, policies, residentsAfterBuilding } from './simulation';
 import { invest } from './development';
 import { validFacing, turn } from './facing';
@@ -63,14 +64,13 @@ export function startTown(now: number): Town {
 }
 export const siteName = (site: Site) => plans[site.kind][site.branch ?? 'name'];
 function available(town: Town, kind: Kind) {
-  const free = people
-    .map((_, i) => i)
-    .filter((i) => town.levels[i] && !town.sites.some((s) => s?.worker === i));
+  const free = people.flatMap((_, i) =>
+    town.levels[i] && !town.sites.some((s) => s?.worker === i) ? [i] : [],
+  );
   return free.find((i) => people[i]!.sector === plans[kind].sector) ?? free[0] ?? null;
 }
-export function buildingGain(town: Town, at: Point, kind: Kind) {
-  const sites = town.sites.slice();
-  sites[freeIndex(sites)] = {
+function newSite(town: Town, at: Point, kind: Kind): Site {
+  return {
     x: at.x,
     y: at.y,
     kind,
@@ -78,6 +78,10 @@ export function buildingGain(town: Town, at: Point, kind: Kind) {
     branch: null,
     worker: available(town, kind),
   };
+}
+export function buildingGain(town: Town, at: Point, kind: Kind) {
+  const sites = town.sites.slice();
+  sites[freeIndex(sites)] = newSite(town, at, kind);
   return rate({ ...town, sites }) - rate(town);
 }
 export function specialty(town: Town) {
@@ -222,15 +226,9 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
       if (cmd.type === 'settle')
         invest(town, buildCost(town, cmd.kind), '建造' + plans[cmd.kind].name);
       else post(-buildCost(town, cmd.kind), '建造' + plans[cmd.kind].name);
-      town.sites[freeIndex(town.sites)] = {
-        x: cmd.at.x,
-        y: cmd.at.y,
-        kind: cmd.kind,
-        ...(facing === undefined ? {} : { facing }),
-        level: 1,
-        worker: available(town, cmd.kind),
-        branch: null,
-      };
+      const site = newSite(town, cmd.at, cmd.kind);
+      if (facing !== undefined) site.facing = facing;
+      town.sites[freeIndex(town.sites)] = site;
       const newPlot = town.sites[current.sites.length];
       town.simulation.residents = residentsAfterBuilding(town, newPlot?.kind);
       if (cmd.type === 'settle') {
@@ -239,6 +237,9 @@ export function changeTown(current: Town, cmd: Command, now: number, random = Ma
       }
       break;
     }
+    case 'arrange':
+      applyArrangement(town, cmd);
+      break;
     case 'move': {
       const site = town.sites[cmd.plot];
       ensure(site);

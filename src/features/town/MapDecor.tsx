@@ -36,7 +36,7 @@ export function MapDecor({
           width: spec.width * s,
           height: spec.height * s,
         }}
-        {...grab.bind({ type: 'nature', kind: item.kind, id })}
+        {...(!disabled ? grab.bind({ type: 'nature', kind: item.kind, id }) : {})}
         onFocus={(e) => {
           if (e.currentTarget.matches(':focus-visible')) camera.reveal(item);
         }}

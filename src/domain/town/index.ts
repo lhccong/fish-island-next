@@ -107,6 +107,8 @@ export {
   roadError,
 } from './roads';
 export { planRoads } from './roadPlan';
+export { avoidRoad } from './clearance';
+export { planArrangement } from './arrangement';
 export { canBuild, nextSlot, allowance, validPermits, permitsFor } from './permits';
 export { originalTown } from './example';
 export {

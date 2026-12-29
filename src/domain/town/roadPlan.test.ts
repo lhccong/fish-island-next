@@ -1,9 +1,65 @@
 import { expect, it } from 'vitest';
-import { changeTown, dock, planRoads, roadError, roadKey, roadLine, startTown } from './index';
+import {
+  avoidRoad,
+  planArrangement,
+  changeTown,
+  dock,
+  planRoads,
+  roadError,
+  roadKey,
+  roadLine,
+  startTown,
+} from './index';
 
 const first = changeTown(startTown(0), { type: 'build', kind: 'farm', at: { x: 780, y: 464 } }, 0);
 const second = changeTown(first, { type: 'build', kind: 'inn', at: { x: 876, y: 392 } }, 0);
 const main = roadLine(dock, { x: 780, y: 504 });
+
+it('旧版东西门向外接一格，避开旧占地且不穿过门前障碍', () => {
+  for (const facing of [1, 3] as const) {
+    const site = { ...first.sites[0]!, x: 768, y: 468, facing };
+    const sign = facing === 1 ? -1 : 1;
+    const town = { ...first, sites: [site] };
+    const front = { x: site.x + sign * 36, y: 480 };
+    const outer = { x: site.x + sign * 60, y: 480 };
+    const avoid = avoidRoad(town.sites, town.scenery);
+    const board = { ...town, avoidRoad: avoid };
+    expect(planRoads(town, []).added).toContainEqual(front);
+    const route = planRoads(board, []);
+    expect(route.added).toContainEqual(outer);
+    expect(route.added.some(avoid)).toBe(false);
+    expect(planRoads(board, route.added).added).toEqual([]);
+    const tree = { ...front, kind: 'oak' as const };
+    expect(planRoads({ ...board, scenery: [tree] }, []).unreachable).toEqual([1]);
+  }
+});
+
+it('密集建筑可一键重排并重新接通，保留景观围栏和空铺位，不会部分保存', () => {
+  const town = {
+    ...second,
+    sites: [{ ...first.sites[0]!, x: 768, y: 468 }, null, { ...second.sites[1]!, x: 768, y: 516 }],
+    scenery: [{ kind: 'oak' as const, x: 876, y: 504 }],
+    fences: [{ x: 600, y: 456, axis: 'x' as const, style: 'wood' as const }],
+    roads: [{ x: 420, y: 480 }],
+  };
+  const before = structuredClone(town);
+  expect(planRoads(town, town.roads).unreachable).toEqual([1]);
+  const plan = planArrangement(town, { replaceRoads: true })!;
+  expect(plan.moved).toBeGreaterThan(0);
+  expect(plan.command.replaceRoads).toBe(true);
+  const saved = changeTown(town, plan.command, 1);
+  expect(saved.sites[1]).toBeNull();
+  expect(saved.scenery).toEqual(town.scenery);
+  expect(saved.fences).toEqual(town.fences);
+  expect(saved.roads).toEqual(plan.roads);
+  expect(saved.roads).not.toContainEqual(town.roads[0]);
+  expect(planRoads(saved, saved.roads)).toMatchObject({ added: [], unreachable: [] });
+  expect(() => changeTown(town, { ...plan.command, added: [{ x: 876, y: 504 }] }, 1)).toThrow();
+  expect(town).toEqual(before);
+  expect(
+    planArrangement({ ...town, scenery: [{ ...dock, kind: 'lake' }] }, { replaceRoads: true }),
+  ).toBeNull();
+});
 
 it('空地不生成道路，也不为拆掉的铺位补路', () => {
   expect(planRoads(startTown(0), [])).toEqual({ added: [], unreachable: [], total: 0 });

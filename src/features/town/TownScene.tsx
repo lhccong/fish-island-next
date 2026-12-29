@@ -21,6 +21,7 @@ import {
   type Kind,
 } from '@/domain/town';
 import { useCamera } from './useCamera';
+import { useArrangement } from './useArrangement';
 import { useTownDay } from './useTownDay';
 import { useGrab, type Piece } from './useGrab';
 import { LandscapeTools } from './LandscapeTools';
@@ -44,15 +45,8 @@ interface SceneProps extends TownEntry {
   busy: boolean;
   resume: (() => void) | null;
 }
-export function TownScene({
-  town,
-  visits,
-  guest,
-  submit,
-  busy,
-  fishingRequest,
-  resume,
-}: SceneProps) {
+export function TownScene(props: SceneProps) {
+  const { town, visits, guest, submit, busy, fishingRequest, resume } = props;
   const sync = useContext(TownSync);
   const day = useTownDay(town.clockOffset);
   const [selected, select] = useState(-1);
@@ -90,12 +84,14 @@ export function TownScene({
     }
   }
   const grab = useGrab(town, camera, busy, drop);
-  const road = useRoadEditor(town, camera, busy, submit);
   const editor = useFenceEditor(town, busy, submit);
+  const road = useRoadEditor(town, camera, busy, submit, editor.dirty);
   const fencing = tab === '围栏';
   const [island, chooseIsland] = useState(0);
   const islands = tab === '群岛';
   const drafts = road.dirty || editor.dirty;
+  const arrangement = useArrangement(town, camera, submit, busy || !!grab.ghost, drafts);
+  const layout = arrangement.plan ?? road.plan?.layout;
   const life = useSimulation(
     town,
     tab !== '经营' || busy || !!resume || drafts || !!grab.ghost || !!pier.dialog,
@@ -107,6 +103,7 @@ export function TownScene({
     ? obstruction(town.sites, at, moving ? selected : -1, town.fences, town.scenery, town.roads)
     : null;
   function switchTab(name: string) {
+    arrangement.cancel();
     road.cancel();
     grab.clear();
     mark(null);
@@ -172,7 +169,15 @@ export function TownScene({
         busy={busy}
       />
       {pier.dialog}
-      <div className={styles.workspace}>
+      <div
+        className={styles.workspace}
+        onKeyDown={(e) => {
+          if (arrangement.plan && !busy && e.key === 'Escape') {
+            arrangement.cancel();
+            arrangement.trigger.current?.focus();
+          }
+        }}
+      >
         <div
           className={styles.mapPanel}
           onPointerDownCapture={(e) => {
@@ -181,7 +186,7 @@ export function TownScene({
             report('');
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') {
+            if (!busy && e.key === 'Escape') {
               grab.cancel();
               road.cancel();
             }
@@ -189,7 +194,7 @@ export function TownScene({
         >
           <div hidden={islands}>
             <TownMap
-              life={tab === '经营' || (tab === '建造' && !ghost) ? life : null}
+              life={tab === '经营' || (tab === '建造' && !ghost && !layout) ? life : null}
               pier={pier}
               day={day}
               camera={camera}
@@ -197,12 +202,13 @@ export function TownScene({
               decoration={decor}
               landMode={landscaping}
               onDecor={(i) => landscape(town.scenery[i]!.kind, i)}
-              town={town}
+              town={layout ? { ...town, sites: layout.sites, roads: layout.roads } : town}
+              additions={layout?.command.added}
               selected={selected}
               plan={ghost}
               facing={facing}
-              grid={!!(ghost || at || grab.ghost || (landscaping && nature))}
-              at={at}
+              grid={!!(ghost || (!layout && at) || grab.ghost || (landscaping && nature))}
+              at={layout ? null : at}
               invalid={!!reason}
               road={tab === '道路' ? road : null}
               fence={fencing ? editor : null}
@@ -264,6 +270,7 @@ export function TownScene({
             />
           ) : (
             <Construction
+              arrangement={arrangement}
               inspect={inspect}
               grab={grab}
               town={town}

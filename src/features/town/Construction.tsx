@@ -23,7 +23,9 @@ import styles from './Town.module.css';
 
 import { Blueprints } from './Blueprints';
 import type { Grab } from './useGrab';
+import type { Arrangement } from './useArrangement';
 interface Props {
+  arrangement: Arrangement;
   grab: Grab;
   inspect: (plot: number) => void;
   town: Town;
@@ -36,6 +38,7 @@ interface Props {
   busy: boolean;
 }
 export function Construction({
+  arrangement,
   grab,
   inspect,
   town,
@@ -52,7 +55,14 @@ export function Construction({
   const site = town.sites[plot];
   if (!site)
     return (
-      <Blueprints town={town} reason={reason} preview={preview} grab={grab} inspect={inspect} />
+      <Blueprints
+        arrangement={arrangement}
+        town={town}
+        reason={reason}
+        preview={preview}
+        grab={grab}
+        inspect={inspect}
+      />
     );
   const spec = plans[site.kind];
   const { level, needed, qualified } = nextSlot(town);

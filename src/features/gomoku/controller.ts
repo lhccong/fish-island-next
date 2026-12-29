@@ -12,7 +12,15 @@ import {
   type Point,
   type Stone,
 } from '@/domain/gomoku';
-import { initialGameState, playMove, replayWatchSnapshot, type GameState } from './game-state';
+import {
+  canPlay,
+  initialGameState,
+  playMove,
+  practiceGameState,
+  replayWatchSnapshot,
+  undoPracticeMove,
+  type GameState,
+} from './game-state';
 
 type RoomAction = 'create' | 'join' | 'invite' | 'watch';
 
@@ -246,35 +254,27 @@ export function createGomokuController(port: GomokuPort) {
     single(color: Stone) {
       clear();
       releaseRoom(store.getState());
-      store.setState(
-        { ...initialGameState(port.status()), mode: 'single', phase: 'playing', color },
-        true,
-      );
+      store.setState(practiceGameState(port.status(), color), true);
       scheduleAi();
+    },
+    undo() {
+      const next = undoPracticeMove(store.getState());
+      if (!next) return;
+      clearTimeout(ai);
+      store.setState(next);
     },
     move(point: Point) {
       const s = store.getState();
-      if (
-        s.mode === 'spectator' ||
-        s.phase !== 'playing' ||
-        s.turn !== s.color ||
-        s.thinking ||
-        !placeStone(s.board, point, s.color)
-      )
-        return false;
+      if (!canPlay(s) || !placeStone(s.board, point, s.color)) return false;
+      const move = { ...point, player: s.color };
       if (
         s.mode === 'online' &&
-        !port.send({
-          type: 'move',
-          roomId: s.roomId,
-          opponentId: s.opponentId,
-          move: { ...point, player: s.color },
-        })
+        !port.send({ type: 'move', roomId: s.roomId, opponentId: s.opponentId, move })
       ) {
         interrupt('落子未发送，连接不可用，请重新建房。');
         return false;
       }
-      apply({ ...point, player: s.color });
+      apply(move);
       scheduleAi();
       return true;
     },

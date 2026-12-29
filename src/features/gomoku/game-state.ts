@@ -64,6 +64,41 @@ export function initialGameState(connection: ConnectionStatus): GameState {
   };
 }
 
+export function practiceGameState(connection: ConnectionStatus, color: Stone): GameState {
+  return { ...initialGameState(connection), mode: 'single', phase: 'playing', color };
+}
+
+export function canPlay(state: GameState) {
+  return (
+    state.mode !== 'spectator' &&
+    state.phase === 'playing' &&
+    state.turn === state.color &&
+    !state.thinking
+  );
+}
+
+export function lastPracticeMove(state: GameState) {
+  if (state.mode !== 'single') return -1;
+  return state.moves.findLastIndex((move) => move.player === state.color);
+}
+
+export function undoPracticeMove(state: GameState): GameState | null {
+  const index = lastPracticeMove(state);
+  if (index < 0) return null;
+  const board = state.board.map((row) => [...row]);
+  for (const move of state.moves.slice(index)) board[move.row]![move.col] = null;
+  return {
+    ...state,
+    board,
+    moves: state.moves.slice(0, index),
+    phase: 'playing',
+    turn: state.color,
+    thinking: false,
+    winner: null,
+    line: [],
+  };
+}
+
 export function playMove(state: GameState, move: Move): GameState | null {
   if (state.turn !== move.player || state.winner) return null;
   const board = placeStone(state.board, move, move.player);

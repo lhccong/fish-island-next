@@ -44,7 +44,7 @@ export function MapBuildings({
           height: size,
         }}
         disabled={disabled}
-        {...(!placing ? grab.bind({ type: 'building', kind: site.kind, id: i }) : {})}
+        {...(!placing && !disabled ? grab.bind({ type: 'building', kind: site.kind, id: i }) : {})}
         data-relocating={relocating === i || undefined}
         aria-label={label}
         aria-pressed={selected === i}

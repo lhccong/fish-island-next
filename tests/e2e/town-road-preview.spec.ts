@@ -7,6 +7,7 @@ test.use({ serviceWorkers: 'block' });
 for (const skin of builtinSkins)
   for (const mode of ['light', 'dark']) {
     test(skin.id + ' ' + mode + ' 自动补路、保留手绘与账号保存恢复', async ({ page }, info) => {
+      test.setTimeout(90000);
       const mobile = info.project.name.startsWith('mobile');
       const tap = (l: Locator) => (mobile ? l.tap() : l.click());
       const act = (name: string) => tap(button(page, name));
@@ -33,6 +34,9 @@ for (const skin of builtinSkins)
       await page.route('**/api/pet/my/get', (r) => r.fulfill({ json: { code: 0, data: null } }));
       let state = startTown(Date.now());
       let writes = 0;
+      let gridRoads = false;
+      const layouts: Command[] = [];
+      const saving = Promise.withResolvers<void>();
       let rejected: Command | undefined;
       const gate = Promise.withResolvers<void>();
       const save = Promise.withResolvers<void>();
@@ -43,6 +47,18 @@ for (const skin of builtinSkins)
         if (req.method() === 'POST') {
           const data = req.postDataJSON() as { version: number; command: Command };
           expect(data.version).toBe(state.version);
+          if (data.command.type === 'arrange') {
+            expect(data.command.replaceRoads).toBe(true);
+            expect(Object.keys(data.command).sort()).toEqual([
+              'added',
+              'positions',
+              'replaceRoads',
+              'type',
+            ]);
+            layouts.push(data.command);
+            await saving.promise;
+            if (layouts.length === 1) return r.fulfill({ json: { code: 50001 } });
+          }
           if (data.command.type === 'roads') {
             expect(Object.keys(data.command).sort()).toEqual(['roads', 'type']);
             writes++;
@@ -55,7 +71,9 @@ for (const skin of builtinSkins)
           }
           state = changeTown(state, data.command, Date.now());
         }
-        await r.fulfill({ json: { code: 0, data: { town: state, serverTime: Date.now() } } });
+        await r.fulfill({
+          json: { code: 0, data: { town: state, gridRoads, serverTime: Date.now() } },
+        });
       });
       const toggle = page.getByRole('switch', { name: '自动规划预览' });
       const map = page.getByRole('group', { name: '小镇地图' });
@@ -144,7 +162,8 @@ for (const skin of builtinSkins)
       expect(state.roads).toContainEqual({ x: 684, y: 480 });
       expect(state.coins).toBe(220);
       const shop = state.sites[0]!;
-      expect(state.roads).toContainEqual({ x: shop.x - 36, y: shop.y + 12 });
+      expect(state.roads).toContainEqual({ x: shop.x - 60, y: shop.y + 12 });
+      expect(state.roads).not.toContainEqual({ x: shop.x - 36, y: shop.y + 12 });
       await page.reload();
       await act('独立窗口打开摸鱼小镇');
       await expect(map.locator('[data-facing="1"]')).toBeVisible();
@@ -158,5 +177,85 @@ for (const skin of builtinSkins)
       await expect(toggle).toBeChecked();
       await act('关闭游戏窗口');
       expect(writes).toBe(2);
+
+      gridRoads = true;
+      state = changeTown(
+        startTown(Date.now()),
+        { type: 'build', kind: 'farm', at: { x: 768, y: 468 } },
+        Date.now(),
+      );
+      state = changeTown(
+        state,
+        { type: 'build', kind: 'bakery', at: { x: 768, y: 516 } },
+        Date.now(),
+      );
+      state.scenery = [{ x: 876, y: 504, kind: 'oak' }];
+      state.fences = [{ x: 600, y: 456, axis: 'x', style: 'wood' }];
+      const original = structuredClone(state);
+      await page.reload();
+      await act('道路');
+      await manual();
+      await tap(toggle);
+      const prompt = page.getByRole('dialog', { name: '是否一键编排？' });
+      const confirm = prompt.getByRole('button', { name: '一键编排' });
+      const store = button(page, '保存编排');
+      await expect(prompt).toBeVisible();
+      await expect(prompt).toContainText('景观和围栏保持原位');
+      await expect(confirm).toHaveCSS('height', mobile ? '44px' : '32px');
+      if (!mobile) await confirm.hover();
+      await confirm.focus();
+      await expect(confirm).toBeFocused();
+      expect(
+        await prompt.evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth + 1 &&
+            el.getBoundingClientRect().right <= innerWidth + 1,
+        ),
+      ).toBe(true);
+      if (skin.id === 'moyu-island') await page.screenshot({ path: info.outputPath('prompt.png') });
+      await page.keyboard.press('Escape');
+      await expect(toggle).toBeFocused();
+      await expect(panel.getByText(/接通 1 \/ 2 栋/)).toBeVisible();
+      await fit(page);
+      await act('一键编排');
+      await tap(confirm);
+      await expect(store).toBeEnabled();
+      await expect(panel.getByText(/编排预览 · 已接通 2 栋/)).toBeVisible();
+      await expect(dots).toBeVisible();
+      await fit(page);
+      if (skin.id === 'moyu-island')
+        await page.screenshot({ path: info.outputPath('road-preview.png') });
+      await act('取消编排');
+      await expect(panel.getByText(/点下一处延伸.*· 1 格/)).toBeVisible();
+      expect(layouts).toHaveLength(0);
+      await tap(toggle);
+      await tap(confirm);
+      await expect(store).toHaveCSS('height', mobile ? '44px' : '32px');
+      await tap(store);
+      try {
+        await expect(page.getByText('正在保存…')).toBeVisible();
+        await expect(store).toBeDisabled();
+        await fit(page);
+      } finally {
+        saving.resolve();
+      }
+      await expect(page.getByText(/本次操作未保存/)).toBeVisible();
+      expect(state).toEqual(original);
+      await expect(store).toBeEnabled();
+      await tap(store);
+      await expect(page.getByText('建筑和道路已保存。')).toBeVisible();
+      expect(layouts).toHaveLength(2);
+      expect(layouts[1]).toEqual(layouts[0]);
+      expect(state.version).toBe(original.version + 1);
+      expect(state.sites).not.toEqual(original.sites);
+      expect(state.scenery).toEqual(original.scenery);
+      expect(state.fences).toEqual(original.fences);
+      expect(state.roads).toContainEqual(dock);
+      await page.reload();
+      await act('道路');
+      await tap(toggle);
+      await expect(panel.getByText('所有建筑已连通码头。')).toBeVisible();
+      await expect(prompt).toHaveCount(0);
+      await fit(page);
     });
   }

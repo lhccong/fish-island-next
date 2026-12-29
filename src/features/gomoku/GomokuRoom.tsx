@@ -1,12 +1,13 @@
 import { coordinate } from '@/domain/gomoku';
 import type { ComponentProps } from 'react';
 import { Button } from '@/shared/ui/Button';
+import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { GomokuBoard } from './GomokuBoard';
 import { GomokuPlayers } from './GomokuPlayers';
 import { RoomToolbar } from './RoomToolbar';
 import type { GomokuController } from './controller';
-import type { GameState } from './game-state';
+import { canPlay, type GameState } from './game-state';
 import styles from './Gomoku.module.css';
 
 function turnLabel(s: GameState, canMove: boolean) {
@@ -23,7 +24,6 @@ function turnLabel(s: GameState, canMove: boolean) {
   }
   if (s.phase === 'waiting') return '等待岛友加入';
   if (s.mode === 'spectator') return s.turn === 'black' ? '轮到黑棋落子' : '轮到白棋落子';
-  if (s.thinking) return '电脑正在思考…';
   return canMove ? '轮到你落子' : '等待对方落子';
 }
 
@@ -45,7 +45,7 @@ export function GomokuRoom({
   profiles: ComponentProps<typeof GomokuPlayers>['profiles'];
 }) {
   const watching = s.mode === 'spectator';
-  const canMove = !watching && s.phase === 'playing' && s.turn === s.color && !s.thinking;
+  const canMove = canPlay(s);
   return (
     <>
       <RoomToolbar
@@ -57,8 +57,12 @@ export function GomokuRoom({
       />
       <section className={styles.playArea} aria-label="当前对局">
         <GomokuPlayers state={s} user={user} profiles={profiles} />
-        <div className={styles.turn} role="status">
-          {turnLabel(s, canMove)}
+        <div className={styles.turn} role={s.thinking ? undefined : 'status'}>
+          {s.thinking ? (
+            <LoadingIndicator compact>电脑正在思考…</LoadingIndicator>
+          ) : (
+            turnLabel(s, canMove)
+          )}
           <small>
             {s.moves.length
               ? `第 ${s.moves.length} 手 · 最近落子 ${coordinate(s.moves.at(-1)!)}`
@@ -78,15 +82,10 @@ export function GomokuRoom({
             {s.notice}
           </p>
         )}
-        {!watching && s.phase === 'finished' && (
+        {s.mode === 'online' && s.phase === 'finished' && (
           <div className={styles.actions}>
-            <Button
-              onClick={() =>
-                s.mode === 'single' ? controller.single(s.color) : controller.create()
-              }
-              disabled={s.mode === 'online' && s.connection !== 'connected'}
-            >
-              {s.mode === 'single' ? '再练一局' : '创建新房间'}
+            <Button onClick={controller.create} disabled={s.connection !== 'connected'}>
+              创建新房间
             </Button>
           </div>
         )}

@@ -109,6 +109,7 @@ export type Town = {
   salePoints?: number;
   story: Chronicle;
   clockOffset?: number;
+  legacyRoads?: boolean;
   name: string;
   coins: number;
   slots: number;
@@ -147,6 +148,7 @@ export type Command =
   | { type: 'assign'; worker: number; plot: number | null }
   | { type: 'build'; at: Point; kind: Kind; facing?: Facing }
   | { type: 'move'; plot: number; to: Point | number; facing?: Facing }
+  | { type: 'arrange'; positions: Point[]; added: Point[]; replaceRoads?: true }
   | { type: 'upgrade'; plot: number; branch: 'solo' | 'cluster' }
   | { type: 'remove'; plot: number };
 export type TownFriend = { id: string; name: string; avatar: string; townName: string };

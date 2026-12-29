@@ -246,9 +246,8 @@ export function createTownClient(
     onExpired();
     throw new TownSessionExpired('登录状态已变化');
   }
-  function matches(a: SessionToken, b: SessionToken | null) {
-    return a.name === b?.name && a.value === b.value;
-  }
+  const matches = (a: SessionToken, b: SessionToken | null) =>
+    a.name === b?.name && a.value === b.value;
   type Action = { version: number; command: Parameters<TownService['submit']>[1] };
   async function request(path: string, signal?: AbortSignal, action?: Action) {
     const token = credential();
@@ -276,7 +275,7 @@ export function createTownClient(
   }
   async function snapshot(action?: Action, signal?: AbortSignal) {
     const response = await request(action ? '/command' : '', signal, action);
-    const data = response.data as { serverTime: number; town: Town };
+    const data = response.data as { serverTime: number; town: Town; gridRoads?: boolean };
     const received = Date.now();
     if (
       !data ||
@@ -291,6 +290,7 @@ export function createTownClient(
     // Anchor the projected yield to the response clock. Never send client time or a balance.
     return {
       ...data.town,
+      legacyRoads: data.gridRoads !== true,
       clockOffset: data.serverTime - received,
       updated: Math.max(0, received - (data.serverTime - data.town.updated)),
     };

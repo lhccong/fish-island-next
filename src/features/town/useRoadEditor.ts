@@ -1,7 +1,10 @@
 import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import {
+  avoidRoad,
   distance,
+  planArrangement,
   planRoads,
+  rate,
   roadBlock,
   roadError,
   roadKey,
@@ -15,6 +18,10 @@ import type { useCamera } from './useCamera';
 
 type Tool = 'draw' | 'erase' | 'pan';
 type Draft = { roads: Point[]; anchor: Point | null };
+type Proposal = ReturnType<typeof planRoads> & {
+  roads: Point[];
+  layout?: NonNullable<ReturnType<typeof planArrangement>>;
+};
 type Stroke = { id: number; start: Point; last: Point; draft: Draft; dragged: boolean };
 
 export function useRoadEditor(
@@ -22,20 +29,29 @@ export function useRoadEditor(
   camera: ReturnType<typeof useCamera>,
   busy: boolean,
   submit: (cmd: Command) => Promise<boolean>,
+  fenceDraft: boolean,
 ) {
   const [history, record] = useState<Draft[]>([]);
   const [tool, select] = useState<Tool>('draw');
   const [message, warn] = useState('');
   const [preview, show] = useState<Draft | null>(null);
-  const [plan, setPlan] = useState<(ReturnType<typeof planRoads> & { roads: Point[] }) | null>(
-    null,
-  );
+  const [plan, setPlan] = useState<Proposal | null>(null);
   const stroke = useRef<Stroke | null>(null);
   const current = history.at(-1) ?? { roads: town.roads, anchor: null };
   const { roads, anchor } = plan ? { roads: plan.roads, anchor: null } : (preview ?? current);
+  const avoid = useMemo(() => {
+    if (!town.legacyRoads) return;
+    const saved = new Set(town.roads.map(roadKey));
+    const crowded = avoidRoad(town.sites, town.scenery);
+    return (p: Point) => !saved.has(roadKey(p)) && crowded(p);
+  }, [town]);
   const conflict = useMemo(
-    () => (history.length ? roadError(town, current.roads) : null),
-    [history, town, current.roads],
+    () =>
+      history.length
+        ? (roadError(town, current.roads) ??
+          (avoid && current.roads.some(avoid) ? '路面离建筑或景观太近' : null))
+        : null,
+    [history, town, current.roads, avoid],
   );
   const dirty = useMemo(() => {
     const saved = new Set(town.roads.map(roadKey));
@@ -51,12 +67,34 @@ export function useRoadEditor(
     if (!enabled || conflict) {
       setPlan(null);
       camera.restoreFrame();
-      return;
+      return false;
     }
-    const proposal = planRoads(town, current.roads);
+    const proposal = planRoads(avoid ? { ...town, avoidRoad: avoid } : town, current.roads);
     const combined = [...current.roads, ...proposal.added];
     setPlan({ ...proposal, roads: combined });
     camera.frame(proposal.added.length ? proposal.added : current.roads);
+    return proposal.unreachable.length > 0;
+  }
+  function arrange() {
+    if (busy || !plan?.unreachable.length || fenceDraft) return;
+    const layout = planArrangement(town, { replaceRoads: true });
+    if (!layout) throw new Error('无法接通所有建筑');
+    setPlan({
+      total: plan.total,
+      unreachable: [],
+      added: layout.roads,
+      roads: layout.roads,
+      layout,
+    });
+    camera.frame([...layout.command.positions, ...layout.roads]);
+  }
+  async function saveLayout() {
+    if (busy || !plan?.layout || town.legacyRoads) return;
+    if (await submit(plan.layout.command)) {
+      reset();
+      setPlan(null);
+      camera.restoreFrame();
+    }
   }
   function commit(next: Draft) {
     if (next === current) return;
@@ -73,7 +111,7 @@ export function useRoadEditor(
         cells.delete(roadKey(p));
         continue;
       }
-      const error = roadBlock(town, p);
+      const error = roadBlock(town, p) ?? (avoid?.(p) ? '路面离建筑或景观太近' : null);
       if (error) {
         warn(error + '，请换个位置');
         return base;
@@ -138,8 +176,13 @@ export function useRoadEditor(
     tool: plan ? ('pan' as const) : tool,
     plan,
     togglePlan,
+    arrange,
+    saveLayout,
+    fenceDraft,
+    legacy: town.legacyRoads,
+    income: plan?.layout ? rate({ ...town, sites: plan.layout.sites }) : null,
     adopt() {
-      if (busy || !plan?.added.length || conflict) return;
+      if (busy || !plan?.added.length || plan.layout || conflict) return;
       commit({ roads: plan.roads, anchor: null });
       setPlan(null);
       camera.restoreFrame();

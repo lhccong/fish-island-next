@@ -82,6 +82,8 @@ export function TownGameView({ service, ...entry }: TownEntry & { service: TownS
       setTown(saved);
       setPhase('idle');
       if (command.type === 'policy') pause(false);
+      if (command.type === 'arrange')
+        setNotice(command.replaceRoads ? '建筑和道路已保存。' : '建筑已对齐，布局已保存。');
       return true;
     } catch (error) {
       if (signal.aborted) return false;

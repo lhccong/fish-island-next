@@ -1,6 +1,25 @@
 import { it, expect } from 'vitest';
-import { originalTown } from '@/domain/town';
+import { originalTown, planArrangement } from '@/domain/town';
 import { createTownMock } from './index';
+it('游客一键整理只写一次，拒绝过期方案并能回读完整布局', async () => {
+  let raw = JSON.stringify(originalTown(Date.now()));
+  let writes = 0;
+  const service = createTownMock(() => ({
+    getItem: () => raw,
+    setItem: (_, value) => {
+      writes++;
+      raw = value;
+    },
+  }));
+  const town = await service.load();
+  const plan = planArrangement(town)!;
+  expect(writes).toBe(0);
+  await service.submit(town.version, plan.command);
+  await expect(service.submit(town.version, plan.command)).rejects.toThrow();
+  expect(writes).toBe(1);
+  expect((await service.load()).sites).toEqual(plan.sites);
+});
+
 it('缺失模拟字段的旧镇默认暂停，未知文明不覆盖原存档', async () => {
   const town = originalTown(1000);
   let raw = JSON.stringify({ ...town, simulation: undefined });

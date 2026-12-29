@@ -2,7 +2,7 @@ import type { Town } from './catalog';
 import { boundary, landscapes, type Decor, type Point } from './land';
 
 // Older account servers still validate the larger, pre-grid footprints.
-// Only rank new autonomous placements with these margins. Never move existing pieces.
+// Apply these margins to new placements and road tiles only.
 function near(a: Point, b: Point, width: number, height: number) {
   return Math.abs(a.x - b.x) < width && Math.abs(a.y - b.y) < height;
 }

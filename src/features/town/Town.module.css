@@ -210,18 +210,12 @@
     gap: 6px;
   }
   .roadProposal {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 8px;
   }
   .roadProposal .actions {
     border: 0;
     padding: 0;
     flex: none;
-  }
-  .roadProposal .actions button:first-child {
-    display: none;
   }
 }
 .member {

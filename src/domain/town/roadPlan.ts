@@ -83,6 +83,17 @@ export function planRoads(board: Board, roads: readonly Point[]) {
     const front = roadSnap(doorway(site, offset));
     const door = doorway(site);
     let target = cells.get(roadKey(front));
+    // A legacy server disallows the first side tile by one unit. Extend the
+    // doorstep only across clear ground, within the pedestrian boarding radius.
+    if (
+      !target &&
+      board.avoidRoad?.(front) &&
+      !roadBlock(board, front) &&
+      (site.facing === 1 || site.facing === 3)
+    ) {
+      const outer = roadSnap(doorway(site, offset + roadStep));
+      if (distance(door, outer) < roadStep * 1.65) target = cells.get(roadKey(outer));
+    }
     let nearest = target ? distance(door, target) : roadStep * 1.65;
     for (const p of roads) {
       const d = distance(door, p);

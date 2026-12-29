@@ -37,6 +37,7 @@ const keys: Record<string, Point> = {
   ArrowDown: { x: 0, y: 1 },
 };
 interface Props {
+  additions: Point[] | undefined;
   life: TownLife | null;
   pier: { marker: ReactNode; locate: ReactNode };
   day: number;
@@ -58,6 +59,7 @@ interface Props {
   onChoose: (plot: number) => void;
 }
 export function TownMap({
+  additions,
   life,
   pier,
   day,
@@ -125,7 +127,7 @@ export function TownMap({
           }}
         >
           <Village
-            additions={road?.plan?.added ?? proposal?.added}
+            additions={additions ?? road?.plan?.added ?? proposal?.added}
             projects={town.story.projects}
             roads={roads}
             paths={paths}
@@ -148,6 +150,7 @@ export function TownMap({
         </div>
         <button
           className={styles.land}
+          hidden={!!additions}
           type="button"
           {...road?.handlers}
           data-stroke={road && road.tool !== 'pan' ? 'true' : undefined}
@@ -227,14 +230,14 @@ export function TownMap({
           camera={camera}
           grab={grab}
           town={town}
-          disabled={!!fence || !!plan || !!road}
+          disabled={!!additions || !!fence || !!plan || !!road}
           active={decoration}
           select={onDecor}
         />
         <MapBuildings
           town={town}
           selected={selected}
-          disabled={!!fence || !!road}
+          disabled={!!additions || !!fence || !!road}
           placing={!!plan}
           relocating={
             drag?.piece.type === 'building' ? drag.piece.id : plan && at ? selected : null
