@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/Button';
 import { EditorFrame, type EditorProps } from './EditorFrame';
 import { Choice, Field } from './fields';
 import { UserTitles } from './UserTitles';
+import { VerificationAction } from './VerificationAction';
 import styles from './Admin.module.css';
 
 const durationUnits = [
@@ -13,7 +14,6 @@ const durationUnits = [
 ];
 
 const restrictions = [
-  { scope: 'verification', banned: false, label: '要求验证' },
   { scope: 'script', banned: true, label: '封禁脚本' },
   { scope: 'script', banned: false, label: '解禁脚本' },
   { scope: 'steal', banned: true, label: '封禁偷菜' },
@@ -40,15 +40,13 @@ function UserRestrictionDialog({
         ? '封禁时长过长，请输入更小的数值。'
         : '';
   const target =
-    scope === 'verification'
-      ? `「${name}」需通过一次滑块验证，才能继续访问本站所有业务接口。`
-      : scope === 'steal'
-        ? banned
-          ? `封禁期间，「${name}」不能偷取好友作物，仍可收获自己的作物。`
-          : `解除「${name}」的农场偷菜封禁？`
-        : banned
-          ? `对用户「${name}」启用脚本限制。`
-          : `解除用户「${name}」的脚本限制？`;
+    scope === 'steal'
+      ? banned
+        ? `封禁期间，「${name}」不能偷取好友作物，仍可收获自己的作物。`
+        : `解除「${name}」的农场偷菜封禁？`
+      : banned
+        ? `对用户「${name}」启用脚本限制。`
+        : `解除用户「${name}」的脚本限制？`;
 
   return (
     <EditorFrame
@@ -58,7 +56,6 @@ function UserRestrictionDialog({
       submitLabel="确认"
       submitDisabled={banned && Boolean(durationError)}
       onSubmit={(signal) => {
-        if (scope === 'verification') return port.requireGiftVerification(user.id, signal);
         const durationMinutes = banned ? minutes : undefined;
         return scope === 'steal'
           ? port.setFarmStealBan(user.id, banned, signal, durationMinutes)
@@ -106,6 +103,13 @@ export function UserActions({ port, user }: { port: AdminPort; user: AdminUser }
       >
         查看称号
       </Button>
+      <VerificationAction
+        port={port}
+        userId={user.id}
+        name={user.name || user.account || user.id}
+        label="要求验证"
+        onSaved={() => setNotice('已要求验证')}
+      />
       {restrictions.map((restriction) => (
         <Button
           key={restriction.label}

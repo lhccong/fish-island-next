@@ -37,9 +37,14 @@ const account = (id: string, name: string, count = 100) => ({
     },
   ],
 });
+const single = {
+  ...account(belowThresholdId, '首次异常', 1),
+  signals: [{ ...account(accountId, '').signals[1], count: '1' }],
+};
 const firstPage = [
   account(accountId, '合成账号'),
-  ...Array.from({ length: 11 }, (_, i) => account(String(i + 1), `岛友 ${i + 1}`)),
+  single,
+  ...Array.from({ length: 10 }, (_, i) => account(String(i + 1), `岛友 ${i + 1}`)),
 ];
 
 async function scrollToEnd(page: Page, scroll: Locator, mobile: boolean) {
@@ -121,11 +126,11 @@ for (const { id: skin } of builtinSkins)
         }
         const userId = query.get('userId');
         if (userId) {
-          expect([accountId, belowThresholdId]).toContain(userId);
+          const found = firstPage.find((item) => item.id === userId);
           return route.fulfill({
             json: {
               code: 0,
-              data: { records: userId === accountId ? [firstPage[0]] : [], nextCursor: null },
+              data: { records: found ? [found] : [], nextCursor: null },
             },
           });
         }
@@ -167,6 +172,7 @@ for (const { id: skin } of builtinSkins)
       );
       await expect(panel.getByText(`账号 ID ${accountId}`)).toBeVisible();
       await expect(panel.getByText('100 次异常', { exact: true }).first()).toBeVisible();
+      await expect(panel.getByText('1 次异常', { exact: true })).toBeVisible();
       expect(
         await panel.evaluate(
           (element) =>
@@ -177,6 +183,10 @@ for (const { id: skin } of builtinSkins)
       await page.screenshot({ path: info.outputPath('api-access.png') });
 
       const scroll = panel.locator('xpath=ancestor::*[@data-radix-scroll-area-viewport][1]');
+      const track = scroll.locator('..').locator('[data-orientation="vertical"]').first();
+      if (!hasTouch) await scroll.hover();
+      await expect(track).toHaveCSS('visibility', hasTouch ? 'hidden' : 'visible');
+      if (!hasTouch) await expect(track).toHaveCSS('opacity', '1');
       await scrollToEnd(page, scroll, hasTouch);
       const retry = panel.getByRole('button', { name: '重试异常记录' });
       await retry.scrollIntoViewIfNeeded();
@@ -215,14 +225,58 @@ for (const { id: skin } of builtinSkins)
         await expect(page.getByRole('option', { name: /^昨天/ })).toBeFocused();
         await page.keyboard.press('Enter');
       }
-      const empty = panel.getByText('当天暂无异常满 100 次的账号');
+      const empty = panel.getByText('当天暂无异常记录', { exact: true });
       await expect(empty).toBeVisible();
       await panel.getByRole('textbox', { name: '账号 ID' }).fill('invalid');
       await press(panel.getByRole('button', { name: '筛选', exact: true }));
       await expect(panel.getByRole('alert')).toHaveText('请输入有效的账号 ID');
+      await panel.getByRole('textbox', { name: '账号 ID' }).fill('300');
+      await press(panel.getByRole('button', { name: '筛选', exact: true }));
+      await expect(panel.getByText('该账号当天暂无异常记录')).toBeVisible();
       await panel.getByRole('textbox', { name: '账号 ID' }).fill(belowThresholdId);
       await press(panel.getByRole('button', { name: '筛选', exact: true }));
-      await expect(panel.getByText('该账号当天异常未达 100 次')).toBeVisible();
+      await expect(panel.getByText('1 次异常', { exact: true })).toBeVisible();
+      const target = panel.getByRole('button', { name: /弹验证 · 首次异常/ });
+      const writes: string[] = [];
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route('**/api/gift/verification/require?*', async (route) => {
+        expect(route.request().method()).toBe('POST');
+        writes.push(new URL(route.request().url()).search);
+        await pending;
+        return route.fulfill({
+          json:
+            writes.length === 1 ? { code: 50001, message: '提交失败' } : { code: 0, data: true },
+        });
+      });
+      if (!hasTouch) await target.hover();
+      expect((await target.boundingBox())!.height).toBe(hasTouch ? 44 : 32);
+      await press(target);
+      const dialog = page.getByRole('dialog', { name: '要求验证' });
+      await expect(dialog).toContainText('首次异常（99）');
+      await expect(dialog).toContainText('滑块验证');
+      const body = dialog.getByRole('region');
+      await expect(body).toHaveCSS('padding-right', hasTouch ? '20px' : '24px');
+      expect(await body.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(target).toBeFocused();
+      await target.press('Enter');
+      await press(dialog.getByRole('button', { name: '关闭要求验证' }));
+      await expect(target).toBeFocused();
+      expect(writes).toHaveLength(0);
+      await press(target);
+      const confirm = dialog.locator('[type=submit]');
+      await press(confirm);
+      await expect(confirm).toBeDisabled();
+      await expect(confirm.getByRole('status')).toBeVisible();
+      release();
+      await expect(dialog.getByRole('alert')).toContainText('提交失败');
+      await press(confirm);
+      await expect(page.getByText('已要求「首次异常」进行滑块验证')).toBeVisible();
+      await expect(target).toBeFocused();
+      expect(writes).toEqual(['?userId=99', '?userId=99']);
       await panel.getByRole('textbox', { name: '账号 ID' }).fill(accountId);
       await press(panel.getByRole('button', { name: '筛选', exact: true }));
       await expect(panel.getByText('合成账号', { exact: true })).toBeVisible();

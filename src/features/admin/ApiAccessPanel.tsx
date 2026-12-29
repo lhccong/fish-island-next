@@ -4,7 +4,9 @@ import { Button } from '@/shared/ui/Button';
 import { InfiniteScroll, useInfinitePages } from '@/shared/ui/InfiniteScroll';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { Select } from '@/shared/ui/Select';
+import { Toast } from '@/shared/ui/Toast';
 import { TableImage } from './TableImage';
+import { VerificationAction } from './VerificationAction';
 import base from './Admin.module.css';
 import styles from './ApiAccessPanel.module.css';
 
@@ -120,6 +122,7 @@ export function ApiAccessPanel({ port }: { port: AdminPort }) {
 
 function AccessList({ day, userId, port }: ApiAccessQuery & { port: AdminPort }) {
   const cursor = useRef<number | null>(null);
+  const [notice, setNotice] = useState({ sequence: 0, message: '' });
   const load = useCallback(
     async (page: number, signal: AbortSignal) => {
       const before = page === 1 ? null : cursor.current;
@@ -134,7 +137,7 @@ function AccessList({ day, userId, port }: ApiAccessQuery & { port: AdminPort })
   return (
     <>
       <div className={styles.toolbar}>
-        <p>仅显示当天累计异常满 100 次的账号，按首次触发倒序。</p>
+        <p>按当天首次触发时间倒序排列</p>
         <Button variant="secondary" disabled={result.status === 'loading'} onClick={refresh}>
           刷新
         </Button>
@@ -149,14 +152,22 @@ function AccessList({ day, userId, port }: ApiAccessQuery & { port: AdminPort })
           <Button onClick={refresh}>重试</Button>
         </div>
       ) : result.data.items.length === 0 ? (
-        <p className={base.empty}>
-          {userId ? '该账号当天异常未达 100 次' : '当天暂无异常满 100 次的账号'}
-        </p>
+        <p className={base.empty}>{userId ? '该账号当天暂无异常记录' : '当天暂无异常记录'}</p>
       ) : (
         <>
           <ul className={styles.accounts} role="list">
             {result.data.items.map((account) => (
-              <AccountRow key={account.id} account={account} />
+              <AccountRow
+                key={account.id}
+                account={account}
+                port={port}
+                onVerificationRequested={() =>
+                  setNotice(({ sequence }) => ({
+                    sequence: sequence + 1,
+                    message: `已要求「${account.name.trim() || account.id}」进行滑块验证`,
+                  }))
+                }
+              />
             ))}
           </ul>
           <InfiniteScroll
@@ -168,11 +179,20 @@ function AccessList({ day, userId, port }: ApiAccessQuery & { port: AdminPort })
           />
         </>
       )}
+      {notice.message && <Toast key={notice.sequence} message={notice.message} />}
     </>
   );
 }
 
-function AccountRow({ account }: { account: ApiAccessAccount }) {
+function AccountRow({
+  account,
+  port,
+  onVerificationRequested,
+}: {
+  account: ApiAccessAccount;
+  port: AdminPort;
+  onVerificationRequested: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const name = account.name.trim() || '未提供昵称';
@@ -189,18 +209,30 @@ function AccountRow({ account }: { account: ApiAccessAccount }) {
         <p className={styles.count}>
           <strong>{account.count}</strong> 次异常
         </p>
-        <p className={styles.lastSeen}>
-          最近 <Moment value={account.lastAt} />
-        </p>
-        <Button
-          variant="secondary"
-          aria-label={`${open ? '收起' : '查看'}明细 · ${name}（${account.id}）`}
-          aria-expanded={open}
-          aria-controls={open ? detailsId : undefined}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? '收起明细' : '查看明细'}
-        </Button>
+        <div className={styles.review}>
+          <p className={styles.lastSeen}>
+            最近 <Moment value={account.lastAt} />
+          </p>
+          <div className={styles.actions}>
+            <VerificationAction
+              port={port}
+              userId={account.id}
+              name={`${name}（${account.id}）`}
+              label="弹验证"
+              accessibleName={`弹验证 · ${name}（${account.id}）`}
+              onSaved={onVerificationRequested}
+            />
+            <Button
+              variant="secondary"
+              aria-label={`${open ? '收起' : '查看'}明细 · ${name}（${account.id}）`}
+              aria-expanded={open}
+              aria-controls={open ? detailsId : undefined}
+              onClick={() => setOpen(!open)}
+            >
+              {open ? '收起明细' : '查看明细'}
+            </Button>
+          </div>
+        </div>
       </div>
       {open && (
         <ul

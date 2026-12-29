@@ -56,7 +56,7 @@
 }
 .accountRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(5rem, auto) minmax(8rem, auto) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, auto) auto;
   align-items: center;
   gap: 16px;
   padding: 12px 4px;
@@ -82,6 +82,20 @@
 }
 .count strong {
   font-variant-numeric: tabular-nums;
+}
+.review,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review {
+  column-gap: 16px;
+}
+.actions {
+  margin-inline-start: auto;
+  justify-content: flex-end;
 }
 .signals {
   background: var(--color-canvas);
@@ -128,9 +142,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
   }
-  .accountRow button {
-    justify-self: end;
-  }
+  .review,
   .signals li > :last-child {
     grid-column: 1 / -1;
   }
