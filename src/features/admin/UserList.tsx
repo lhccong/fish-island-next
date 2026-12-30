@@ -3,6 +3,7 @@ import { UserEditor } from './UserEditor';
 import { UserActions } from './UserActions';
 import { roles, labelOf } from './options';
 import { TableImage } from './TableImage';
+import { AdminTime } from './AdminTime';
 import { AdminList } from './AdminList';
 export function UserList({ port, initial }: { port: AdminPort; initial: AdminFilter }) {
   return (
@@ -24,14 +25,14 @@ export function UserList({ port, initial }: { port: AdminPort; initial: AdminFil
         {
           key: 'createdAt',
           label: '注册时间',
-          render: (v) => v.createdAt,
+          render: (v) => <AdminTime value={v.createdAt} />,
           sortField: 'createTime',
           width: 170,
         },
         {
           key: 'updatedAt',
           label: '更新时间',
-          render: (v) => v.updatedAt,
+          render: (v) => <AdminTime value={v.updatedAt} />,
           sortField: 'updateTime',
           width: 170,
         },

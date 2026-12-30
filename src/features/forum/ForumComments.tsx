@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { AuthUser } from '@/domain/auth';
 import type { ForumPort, ForumComment } from '@/domain/forum';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { Button } from '@/shared/ui/Button';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { InfiniteScroll, useInfinitePages } from '@/shared/ui/InfiniteScroll';
@@ -118,7 +119,7 @@ export function ForumComments({
             <div className={styles.comment} key={item.id}>
               <div className={styles.meta}>
                 <strong>{item.author}</strong>
-                <time>{item.createdAt.replace('T', ' ').slice(0, 16)}</time>
+                <time>{formatDateTime(item.createdAt, 'minute')}</time>
               </div>
               <ForumMarkdown content={item.content} />
               <div className={styles.actions}>

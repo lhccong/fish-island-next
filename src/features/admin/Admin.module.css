@@ -260,6 +260,14 @@
 .titleName > span {
   min-width: 0;
 }
+.timestamp {
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+.timestamp span {
+  display: inline-block;
+  white-space: nowrap;
+}
 .details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

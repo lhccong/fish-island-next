@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { AdminPort, AdminReport } from '@/domain/admin';
 import { Button } from '@/shared/ui/Button';
+import { AdminTime } from './AdminTime';
 import { EditorFrame } from './EditorFrame';
 import { Field, TextField, Choice } from './fields';
 import { reportStatuses, labelOf } from './options';
@@ -92,7 +93,9 @@ export function ReportActions({
             </div>
             <div>
               <dt>创建时间</dt>
-              <dd>{report.createdAt || '—'}</dd>
+              <dd>
+                <AdminTime value={report.createdAt} />
+              </dd>
             </div>
             <div className={styles.wide}>
               <dt>补充说明</dt>
@@ -105,7 +108,9 @@ export function ReportActions({
             {report.status !== 0 && (
               <div className={styles.wide}>
                 <dt>处理时间</dt>
-                <dd>{report.handledAt || '—'}</dd>
+                <dd>
+                  <AdminTime value={report.handledAt} />
+                </dd>
               </div>
             )}
           </dl>

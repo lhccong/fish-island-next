@@ -10,6 +10,7 @@ import {
   Type,
 } from 'lucide-react';
 import type { HotSource } from '@/domain/hot-board';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { Select } from '@/shared/ui/Select';
 import { formatHeat, relativeUpdate } from './legacy-format';
 import styles from './WpsHotTable.module.css';
@@ -42,7 +43,11 @@ export function WpsHotTable({
         (selectedId === 'all' || source.id === selectedId) &&
         (category === 'all' || source.category === category),
     )
-    .flatMap((source) => source.entries.map((entry) => ({ source, entry })))
+    .flatMap((source) => {
+      const updated = formatDateTime(source.updatedAt) ?? '更新时间未知';
+      const relative = source.updatedAt ? relativeUpdate(source.updatedAt) : '—';
+      return source.entries.map((entry) => ({ source, entry, updated, relative }));
+    })
     .filter(({ source, entry }) =>
       `${entry.title} ${source.name} ${source.category}`.toLocaleLowerCase().includes(needle),
     )
@@ -160,7 +165,7 @@ export function WpsHotTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ source, entry }) => (
+            {rows.map(({ source, entry, updated, relative }) => (
               <tr key={`${source.id}:${entry.id}`}>
                 <td className={styles.rank}>{entry.rank}</td>
                 <td className={styles.title}>
@@ -188,8 +193,8 @@ export function WpsHotTable({
                 <td className={styles.desktop}>
                   {entry.heat === null ? '—' : formatHeat(entry.heat)}
                 </td>
-                <td className={styles.desktop} title={source.updatedAt ?? '更新时间未知'}>
-                  {source.updatedAt ? relativeUpdate(source.updatedAt) : '—'}
+                <td className={styles.desktop} title={updated}>
+                  {relative}
                 </td>
               </tr>
             ))}

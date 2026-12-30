@@ -13,6 +13,8 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
     role,
     self: false,
     phase: 'success',
+    reportHandled: false,
+    listGate: undefined as Promise<void> | undefined,
     delay: 0,
     mutationFail: false,
     requests: [] as {
@@ -57,6 +59,7 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
     if (list || stats) {
       state.requests.push({ path, body, query: Object.fromEntries(url.searchParams) });
       if (state.delay) await new Promise((r) => setTimeout(r, state.delay));
+      if (list) await state.listGate;
       if (state.phase === 'error') return route.fulfill({ status: 503, json: {} });
       if (stats)
         return reply(
@@ -108,7 +111,8 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
                       reporterId: '800',
                       targetUserId: '700',
                       targetId: '600',
-                      status: 0,
+                      status: state.reportHandled ? 1 : 0,
+                      handleTime: state.reportHandled ? '2026-12-29T07:01:46.000+00:00' : null,
                       description: '合成举报说明',
                       chatMessage: { messageWrapper: { message: { content: '合成举报内容' } } },
                     },
@@ -129,7 +133,14 @@ export async function setupAdmin(page: Page, skin = 'wechat', mode = 'light', ro
             )
           : records;
       return reply({
-        records: state.phase === 'empty' ? [] : batch,
+        records:
+          state.phase === 'empty'
+            ? []
+            : batch.map((row) => ({
+                ...row,
+                createTime: '2026-05-08T05:50:20.000+00:00',
+                updateTime: '2026-12-29T07:01:46.000+00:00',
+              })),
         total: state.phase === 'empty' ? 0 : state.total,
       });
     }

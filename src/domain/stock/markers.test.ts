@@ -4,6 +4,7 @@ const trade = (id: string, type: 'B' | 'S', date = '2026-11-12'): Trade => ({
   id,
   type,
   time: date + 'T10:30:00',
+  tradingDay: date,
   code: 'sh000001',
   name: '上证指数',
   price: 3600,

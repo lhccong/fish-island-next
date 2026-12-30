@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AdminPort, AdminTitle } from '@/domain/admin';
 import { TitleEditor } from './TitleEditor';
+import { AdminTime } from './AdminTime';
 import { AdminList } from './AdminList';
 import styles from './Admin.module.css';
 export function TitleList({
@@ -30,13 +31,13 @@ export function TitleList({
         {
           key: 'createdAt',
           label: '创建时间',
-          render: (v) => v.createdAt,
+          render: (v) => <AdminTime value={v.createdAt} />,
           sortField: 'createTime',
         },
         {
           key: 'updatedAt',
           label: '更新时间',
-          render: (v) => v.updatedAt,
+          render: (v) => <AdminTime value={v.updatedAt} />,
           sortField: 'updateTime',
         },
       ]}

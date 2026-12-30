@@ -1,4 +1,5 @@
 import type { HotEntry, HotSource } from '@/domain/hot-board';
+import { parseServerDate } from '@/shared/lib/date-time';
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -63,7 +64,7 @@ export function decodeHotBoard(payload: unknown): HotSource[] {
     const name = text(source.name);
     if (!id || !name || seen.has(id)) return [];
     seen.add(id);
-    const updatedAt = text(source.updateTime);
+    const updatedAt = parseServerDate(text(source.updateTime));
     return [
       {
         id,
@@ -71,7 +72,7 @@ export function decodeHotBoard(payload: unknown): HotSource[] {
         badgeLabel: text(source.typeName) || name,
         category: text(source.categoryName) || '其他',
         iconUrl: safeHttpUrl(source.iconUrl),
-        updatedAt: updatedAt && Number.isFinite(Date.parse(updatedAt)) ? updatedAt : null,
+        updatedAt: updatedAt?.toISOString() ?? null,
         entries: decodeEntries(source.data, id),
       },
     ];

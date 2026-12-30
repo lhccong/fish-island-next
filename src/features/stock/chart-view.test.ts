@@ -21,6 +21,7 @@ const trade = (id: string, i: number, type: 'B' | 'S', price = 3505 + i): Trade 
   name: '上证指数',
   type,
   time: cadate(i) + 'T10:00:00',
+  tradingDay: cadate(i),
   price,
   shares: 1,
   amount: 100,

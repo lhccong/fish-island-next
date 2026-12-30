@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, Eye } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import { forumCategories, getForumRegion, type ForumPort, type ForumPost } from '@/domain/forum';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { Button } from '@/shared/ui/Button';
 import { BackToTop } from '@/shared/ui/BackToTop';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
@@ -43,7 +44,7 @@ export function ForumDetail({
   const operation = useOperation();
   const owner = user?.id === post.authorId;
   const location = getForumRegion(post.regionCode ?? '');
-  const publishedAt = post.createdAt.replace('T', ' ').slice(0, 16);
+  const publishedAt = formatDateTime(post.createdAt, 'minute');
   const { nodes, headings } = useMemo(() => parseForumMarkdown(post.content, true), [post.content]);
   function react(kind: 'like' | 'save') {
     if (!user) {

@@ -1,4 +1,5 @@
 import type { Visitor } from '@/domain/farm';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { FarmAvatar } from './FarmAvatar';
 import styles from './FarmSocial.module.css';
 export function FarmVisitorList({ visitors }: { visitors: Visitor[] }) {
@@ -15,7 +16,7 @@ export function FarmVisitorList({ visitors }: { visitors: Visitor[] }) {
             <small>
               收走 {v.crop || '作物'} · {v.coin} 积分
             </small>
-            <small>{v.time}</small>
+            <small>{formatDateTime(v.time) ?? '—'}</small>
           </div>
         </li>
       ))}

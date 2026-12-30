@@ -1,6 +1,7 @@
 import { Clock3, History } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Donation } from '@/domain/about';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { DonationAvatar } from './DonationAvatar';
 import styles from './Donation.module.css';
@@ -40,9 +41,7 @@ export function DonationActivity({
                     <p title={donor.remark}>{donor.remark || '感谢支持'}</p>
                     <time dateTime={donor.createdAt}>
                       <Clock3 size={12} aria-hidden="true" />
-                      {donor.createdAt
-                        ? donor.createdAt.replace('T', ' ').slice(0, 10)
-                        : '日期未提供'}
+                      {formatDateTime(donor.createdAt, 'date') ?? '日期未提供'}
                     </time>
                   </div>
                 </li>

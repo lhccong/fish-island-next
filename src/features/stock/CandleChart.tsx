@@ -105,7 +105,7 @@ export function CandleChart({ chart }: { chart: Chart }) {
               ry={3}
               className={`${styles.tradeDot} ${point.type === 'B' ? styles.up : styles.down}`}
               data-trade-id={point.id}
-              data-trade-date={point.time.slice(0, 10)}
+              data-trade-date={point.tradingDay}
               data-trade-price={point.price}
             />
           ))}

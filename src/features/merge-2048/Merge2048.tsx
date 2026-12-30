@@ -15,7 +15,13 @@ const directionControls = [
 ] as const;
 const scoreFormat = new Intl.NumberFormat('zh-CN');
 
-export function Merge2048({ session }: { session: Merge2048Session }) {
+export function Merge2048({
+  session,
+  ranked = false,
+}: {
+  session: Merge2048Session;
+  ranked?: boolean;
+}) {
   const { round, bestScore, notice, motion } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
@@ -102,16 +108,18 @@ export function Merge2048({ session }: { session: Merge2048Session }) {
             ))}
           </div>
           <div className={styles.actions}>
-            <Button
-              ref={restartRef}
-              variant={status === 'over' ? 'primary' : 'secondary'}
-              onClick={() => {
-                if (status === 'over' || round.moves === 0) session.restart();
-                else setConfirming(true);
-              }}
-            >
-              {status === 'over' ? '再玩一次' : '重新开始'}
-            </Button>
+            {!ranked && (
+              <Button
+                ref={restartRef}
+                variant={status === 'over' ? 'primary' : 'secondary'}
+                onClick={() => {
+                  if (status === 'over' || round.moves === 0) session.restart();
+                  else setConfirming(true);
+                }}
+              >
+                {status === 'over' ? '再玩一次' : '重新开始'}
+              </Button>
+            )}
             {status === 'goal' && (
               <Button
                 onClick={() => {

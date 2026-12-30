@@ -11,7 +11,13 @@ import type { HuarongSession } from './session';
 import { useHint } from './useHint';
 import styles from './Huarong.module.css';
 
-export function Huarong({ session }: { session: HuarongSession }) {
+export function Huarong({
+  session,
+  ranked = false,
+}: {
+  session: HuarongSession;
+  ranked?: boolean;
+}) {
   const game = useStore(session.store, (state) => state.game);
   const error = useStore(session.store, (state) => state.error);
   const { level, rounds } = game;
@@ -59,22 +65,24 @@ export function Huarong({ session }: { session: HuarongSession }) {
             </span>
           </div>
         </header>
-        <div className={styles.levels} role="radiogroup" aria-label="关卡">
-          {levels.map(({ id, name }) => (
-            <label key={id}>
-              <input
-                type="radio"
-                name={group}
-                checked={id === level}
-                onChange={() => {
-                  select();
-                  session.select(id);
-                }}
-              />
-              <span>{name}</span>
-            </label>
-          ))}
-        </div>
+        {!ranked && (
+          <div className={styles.levels} role="radiogroup" aria-label="关卡">
+            {levels.map(({ id, name }) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name={group}
+                  checked={id === level}
+                  onChange={() => {
+                    select();
+                    session.select(id);
+                  }}
+                />
+                <span>{name}</span>
+              </label>
+            ))}
+          </div>
+        )}
         <div className={styles.feedback} role="status" data-highlight={done || !!tip}>
           {hint?.status === 'pending' ? (
             <LoadingIndicator compact>正在寻找水道…</LoadingIndicator>
@@ -102,33 +110,37 @@ export function Huarong({ session }: { session: HuarongSession }) {
             <Undo2 size={16} aria-hidden="true" />
             撤销
           </Button>
-          <Button
-            variant="secondary"
-            ref={restart}
-            disabled={!moves.length}
-            onClick={() => {
-              if (done) {
-                select();
-                session.restart();
-              } else setConfirming(true);
-            }}
-          >
-            <RotateCcw size={16} aria-hidden="true" />
-            {done ? '再来一局' : '重开'}
-          </Button>
-          <Button
-            disabled={done}
-            aria-disabled={done || hint?.status === 'pending'}
-            onClick={() => {
-              if (hint?.status === 'pending') return;
-              setSelected(null);
-              if (tip) move(tip);
-              else request();
-            }}
-          >
-            <Lightbulb size={16} aria-hidden="true" />
-            {tip ? '走这步' : '提示'}
-          </Button>
+          {!ranked && (
+            <>
+              <Button
+                variant="secondary"
+                ref={restart}
+                disabled={!moves.length}
+                onClick={() => {
+                  if (done) {
+                    select();
+                    session.restart();
+                  } else setConfirming(true);
+                }}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                {done ? '再来一局' : '重开'}
+              </Button>
+              <Button
+                disabled={done}
+                aria-disabled={done || hint?.status === 'pending'}
+                onClick={() => {
+                  if (hint?.status === 'pending') return;
+                  setSelected(null);
+                  if (tip) move(tip);
+                  else request();
+                }}
+              >
+                <Lightbulb size={16} aria-hidden="true" />
+                {tip ? '走这步' : '提示'}
+              </Button>
+            </>
+          )}
         </div>
         <p className={styles.help}>
           拖动或点选滑块，每次移动一格。<span>用 Tab 选中滑块，按方向键移动。</span>

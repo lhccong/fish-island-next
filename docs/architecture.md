@@ -1,5 +1,7 @@
 # 鱼岛 Next 系统架构基线
 
+ADR-145 为可核验游戏接入独立排行榜。domain/game-ranking 定义榜单和挑战契约，infrastructure/game-ranking 对接账号 HTTP，features/game-ranking 管理榜单和结算，app 将独立的内存游戏会话注入整页与小窗入口。服务端按本局操作重算，普通本机存档不参与排名。
+
 ADR-136 补充小镇一键整理。domain/town 按现有地形和道路规划建筑行列，features/town 在原地图预览并显示收益变化。确认后以一次版本化命令提交铺位坐标和补路，游客与账号均校验最终布局。
 
 ADR-144 新增公开单人游戏「一刀暴富」。domain/jade 定义平面原石生成、磨头与磨石轨迹、实时估价和裂纹减值、按剩余石皮分档报价、交易和存档契约，infrastructure/jade 校验本机存档，features/jade 持有对局并绘制工作台。app 懒加载整页与 ADR-051 小窗，共享同一局。

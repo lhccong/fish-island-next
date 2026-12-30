@@ -2,6 +2,7 @@ import { useContext, useState } from 'react';
 import { MessageSquare, ThumbsUp, Eye } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
 import type { ForumPort, ForumPost } from '@/domain/forum';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { SourceAvatar } from '@/shared/ui/SourceAvatar';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ForumPostMenu } from './ForumPostMenu';
@@ -33,7 +34,7 @@ export function ForumPostCard({
       <div className={styles.meta}>
         <SourceAvatar name={post.author} src={post.avatar || null} />
         <span>{post.author}</span>
-        <time>{post.createdAt.replace('T', ' ').slice(0, 16)}</time>
+        <time>{formatDateTime(post.createdAt, 'minute')}</time>
         {post.featured && <strong>精华</strong>}
       </div>
       <div className={styles.tags}>

@@ -1,6 +1,7 @@
 import type { AdminPort } from '@/domain/admin';
 import { WordEditor } from './WordEditor';
 import { categories, labelOf } from './options';
+import { AdminTime } from './AdminTime';
 import { AdminList } from './AdminList';
 export function WordList({ port }: { port: AdminPort }) {
   return (
@@ -15,13 +16,13 @@ export function WordList({ port }: { port: AdminPort }) {
         {
           key: 'createdAt',
           label: '创建时间',
-          render: (v) => v.createdAt,
+          render: (v) => <AdminTime value={v.createdAt} />,
           sortField: 'createTime',
         },
         {
           key: 'updatedAt',
           label: '更新时间',
-          render: (v) => v.updatedAt,
+          render: (v) => <AdminTime value={v.updatedAt} />,
           sortField: 'updateTime',
         },
       ]}

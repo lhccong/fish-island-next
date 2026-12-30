@@ -9,7 +9,13 @@ import type { MatchSession } from './session';
 import { useTurn } from './useTurn';
 import styles from './MatchThree.module.css';
 
-export function MatchThree({ session }: { session: MatchSession }) {
+export function MatchThree({
+  session,
+  ranked = false,
+}: {
+  session: MatchSession;
+  ranked?: boolean;
+}) {
   const game = useStore(session.store, (s) => s.game);
   const error = useStore(session.store, (s) => s.error);
   const [confirm, setConfirm] = useState(false);
@@ -74,27 +80,29 @@ export function MatchThree({ session }: { session: MatchSession }) {
         <div role="status" className={styles.status} data-result={result}>
           {status}
         </div>
-        <div className={styles.actions}>
-          {done ? (
-            <Button onClick={next}>{result === 'won' ? '下一关' : '再试一次'}</Button>
-          ) : (
-            <>
-              <Button
-                ref={restart}
-                variant="secondary"
-                disabled={!!turn.frame || moves === moveLimit}
-                onClick={() => setConfirm(true)}
-              >
-                <RotateCcw size={16} aria-hidden="true" />
-                重开
-              </Button>
-              <Button disabled={!!turn.frame} onClick={turn.suggest}>
-                <Lightbulb size={16} aria-hidden="true" />
-                {turn.tip ? '交换这对' : '提示'}
-              </Button>
-            </>
-          )}
-        </div>
+        {!ranked && (
+          <div className={styles.actions}>
+            {done ? (
+              <Button onClick={next}>{result === 'won' ? '下一关' : '再试一次'}</Button>
+            ) : (
+              <>
+                <Button
+                  ref={restart}
+                  variant="secondary"
+                  disabled={!!turn.frame || moves === moveLimit}
+                  onClick={() => setConfirm(true)}
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  重开
+                </Button>
+                <Button disabled={!!turn.frame} onClick={turn.suggest}>
+                  <Lightbulb size={16} aria-hidden="true" />
+                  {turn.tip ? '交换这对' : '提示'}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
         <p className={styles.help}>
           滑动或点选两格。四连清行列，五连清同类。<span>方向键移动，回车选取。</span>
         </p>

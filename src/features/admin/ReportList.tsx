@@ -2,6 +2,7 @@ import type { AdminPort } from '@/domain/admin';
 import { ReportActions } from './ReportActions';
 import { reportStatuses, labelOf } from './options';
 import styles from './Admin.module.css';
+import { AdminTime } from './AdminTime';
 import { AdminList } from './AdminList';
 export function ReportList({ port }: { port: AdminPort }) {
   return (
@@ -45,11 +46,16 @@ export function ReportList({ port }: { port: AdminPort }) {
         {
           key: 'createdAt',
           label: '创建时间',
-          render: (v) => v.createdAt,
+          render: (v) => <AdminTime value={v.createdAt} />,
           sortField: 'createTime',
           width: 170,
         },
-        { key: 'handledAt', label: '处理时间', render: (v) => v.handledAt, width: 170 },
+        {
+          key: 'handledAt',
+          label: '处理时间',
+          render: (v) => <AdminTime value={v.handledAt} />,
+          width: 170,
+        },
         { key: 'remark', label: '处理备注', render: (v) => v.remark, width: 140 },
       ]}
       extra={(v, onSaved) => (

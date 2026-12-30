@@ -29,6 +29,7 @@ export interface Trade {
   name: string;
   type: 'B' | 'S';
   time: string;
+  tradingDay: string;
   price: number;
   shares: number;
   amount: number;
@@ -60,7 +61,7 @@ export function groupMarkers(chart: Chart) {
   const groups = new Map<string, { date: string; type: 'B' | 'S'; trades: Trade[] }>();
   let unmatched = 0;
   for (const trade of chart.trades) {
-    const date = trade.time.slice(0, 10);
+    const date = trade.tradingDay;
     if (!dates.has(date)) {
       unmatched++;
       continue;

@@ -1,5 +1,6 @@
 import type { HotSource } from '@/domain/hot-board';
 import { ChevronRight, Flame } from 'lucide-react';
+import { formatDateTime } from '@/shared/lib/date-time';
 import { SourceAvatar } from '@/shared/ui/SourceAvatar';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { formatHeat, relativeUpdate } from './legacy-format';
@@ -37,7 +38,10 @@ export function HotSourceCard({
             )}
           </span>
         ) : (
-          <span className={styles.update} title={source.updatedAt ?? '更新时间未知'}>
+          <span
+            className={styles.update}
+            title={formatDateTime(source.updatedAt) ?? '更新时间未知'}
+          >
             （更新时间：{relativeUpdate(source.updatedAt)}）
           </span>
         )}

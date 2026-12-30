@@ -6,6 +6,7 @@ import { FloatingWindow, WindowDockItems, WindowResumeButton } from '@/shared/ui
 import { WindowLauncher } from '@/shared/ui/WindowLauncher';
 import { ScrollArea } from '@/shared/ui/ScrollArea';
 import { GameErrorBoundary } from './GameErrorBoundary';
+import { GameRanking } from './GameRanking';
 import {
   GameWindowsContext,
   OpenedGameWindowsContext,
@@ -162,11 +163,15 @@ export function GameWindowsProvider({
             title={windowTitle(active ?? opened[0]!)}
             actionName={activeTool ? '工具' : '游戏'}
             headerAction={
-              activeTool && (
-                <WindowLauncher
-                  label={`返回${activeTool.label}整页`}
-                  onClick={() => returnToPage(activeTool.path)}
-                />
+              active && isGame(active) ? (
+                <GameRanking game={active} />
+              ) : (
+                activeTool && (
+                  <WindowLauncher
+                    label={`返回${activeTool.label}整页`}
+                    onClick={() => returnToPage(activeTool.path)}
+                  />
+                )
               )
             }
             hidden={active === null || location.pathname === '/user/login'}

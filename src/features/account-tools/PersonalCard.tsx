@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/shared/lib/date-time';
 import { LoadingIndicator } from '@/shared/ui/LoadingIndicator';
 import { ChartNoAxesColumnIncreasing, Coins, MapPin } from 'lucide-react';
 import type { AuthUser } from '@/domain/auth';
@@ -33,6 +34,7 @@ export function PersonalCard({
   const changed = useRef(false);
   const listTrigger = useRef<HTMLButtonElement | null>(null);
   const stats = result.status === 'ready' ? result.stats : undefined;
+  const joined = formatDateTime(user.createdAt, 'date');
 
   function refresh() {
     setResult({ status: 'loading' });
@@ -101,7 +103,7 @@ export function PersonalCard({
         avatar={user.avatarUrl}
         frame={user.avatarFrameUrl}
         profile={user.profile || '还没有填写个人简介'}
-        subtitle={`ID：${user.id}${user.createdAt ? ` · 加入于 ${user.createdAt.slice(0, 10)}` : ''}`}
+        subtitle={`ID：${user.id}${joined ? ` · 加入于 ${joined}` : ''}`}
         nameBadge={user.vip ? '会员' : undefined}
         counts={[
           {

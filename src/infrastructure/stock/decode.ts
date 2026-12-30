@@ -1,4 +1,5 @@
 import type { Candle, Position, Quote, Trade } from '@/domain/stock';
+import { formatDateTime } from '@/shared/lib/date-time';
 export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('股市服务返回格式异常');
@@ -48,12 +49,14 @@ export function trade(value: unknown): Trade {
   const d = record(value);
   if (d.tradeType !== 1 && d.tradeType !== 2) throw new Error('交易方向异常');
   const id = typeof d.id === 'number' && Number.isSafeInteger(d.id) ? String(d.id) : text(d.id);
+  const time = text(d.createTime);
   return {
     id,
     code: text(d.indexCode),
     name: text(d.indexName),
     type: d.tradeType === 1 ? 'B' : 'S',
-    time: text(d.createTime),
+    time,
+    tradingDay: formatDateTime(time, 'date') ?? '',
     price: num(d.nav) * 1000,
     shares: num(d.shares),
     amount: num(d.amount),

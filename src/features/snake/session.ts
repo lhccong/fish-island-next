@@ -11,7 +11,11 @@ import {
 
 type State = { game: Game; error: 'load' | 'save' | null };
 
-export function createSnakeSession(storage: SnakeStorage) {
+export function createSnakeSession(
+  storage: SnakeStorage,
+  random = Math.random,
+  onStep?: (direction: Direction, game: Game) => void,
+) {
   const turns: Direction[] = [];
   function read(): State {
     try {
@@ -63,7 +67,9 @@ export function createSnakeSession(storage: SnakeStorage) {
     tick() {
       const game = current();
       if (game.phase !== 'running') return;
-      const next = advance(game, turns.shift(), Math.random());
+      const direction = turns.shift() ?? heading(game);
+      const next = advance(game, direction, random());
+      onStep?.(direction, next);
       if (next.phase !== 'running' || next.apple !== game.apple) save(next);
       else store.setState({ game: next });
     },

@@ -52,7 +52,7 @@ export function layoutMarkers(
 export function projectTrades(candles: Candle[], trades: Trade[]) {
   const dates = new Map(candles.map((c, i) => [c.date, i]));
   return trades.flatMap((trade) => {
-    const index = dates.get(trade.time.slice(0, 10));
+    const index = dates.get(trade.tradingDay);
     return index === undefined ? [] : [{ ...trade, x: ((index + 0.5) / candles.length) * 100 }];
   });
 }

@@ -37,13 +37,18 @@ describe('stock protocol', () => {
         indexCode: 'sh000001',
         indexName: '上证',
         tradeType: 2,
-        createTime: '2026-11-12T11:00:00',
+        createTime: '2026-11-11T16:30:00.000Z',
         nav: '3.65',
         shares: '12',
         amount: 43,
         statusName: '待结算',
       }),
-    ).toMatchObject({ id: '9007199254740993123', price: 3650, type: 'S' });
+    ).toMatchObject({
+      id: '9007199254740993123',
+      price: 3650,
+      type: 'S',
+      tradingDay: '2026-11-12',
+    });
   });
   it('携带登录凭证、取消信号并在过期时通知', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: 40100 })));

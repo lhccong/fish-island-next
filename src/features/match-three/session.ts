@@ -3,10 +3,14 @@ import { start, play, outcome, type Game, type GameStorage } from '@/domain/matc
 
 type State = { game: Game; error: 'load' | 'save' | null };
 
-export function createMatchSession(storage: GameStorage) {
+export function createMatchSession(
+  storage: GameStorage,
+  random = Math.random,
+  onSwap?: (from: number, to: number, game: Game) => void,
+) {
   function load(): State {
     try {
-      return { game: storage.load() ?? start(), error: null };
+      return { game: storage.load() ?? start(1, 0, random), error: null };
     } catch {
       return { game: start(), error: 'load' };
     }
@@ -24,8 +28,11 @@ export function createMatchSession(storage: GameStorage) {
   return {
     store,
     swap(from: number, to: number) {
-      const turn = play(store.getState().game, from, to);
-      if (turn) save(turn.game);
+      const turn = play(store.getState().game, from, to, random);
+      if (turn) {
+        onSwap?.(from, to, turn.game);
+        save(turn.game);
+      }
       return turn;
     },
     restart() {

@@ -41,7 +41,15 @@ const feedback = {
   won: '满盘通关！',
 };
 
-export function Snake({ session, active }: { session: SnakeSession; active: boolean }) {
+export function Snake({
+  session,
+  active,
+  ranked = false,
+}: {
+  session: SnakeSession;
+  active: boolean;
+  ranked?: boolean;
+}) {
   const { game, error } = useStore(session.store);
   const action = useRef<HTMLButtonElement>(null);
   const retry = useRef<HTMLButtonElement>(null);
@@ -79,7 +87,7 @@ export function Snake({ session, active }: { session: SnakeSession; active: bool
     if (direction && !finished) {
       event.preventDefault();
       if (!event.repeat) session.turn(direction);
-    } else if (event.key === ' ' && event.target !== retry.current) {
+    } else if (event.key === ' ' && event.target !== retry.current && !(ranked && finished)) {
       event.preventDefault();
       if (!event.repeat) session.toggle();
     }
@@ -106,16 +114,18 @@ export function Snake({ session, active }: { session: SnakeSession; active: bool
         <Board game={game} onTurn={session.turn} />
         <div className={styles.actions}>
           <span role="status">{feedback[phase]}</span>
-          <Button ref={action} onClick={session.toggle}>
-            <Icon size={16} aria-hidden="true" />
-            {finished
-              ? '再来一局'
-              : running
-                ? '暂停'
-                : phase === 'paused'
-                  ? '继续游戏'
-                  : '开始游戏'}
-          </Button>
+          {!(ranked && finished) && (
+            <Button ref={action} onClick={session.toggle}>
+              <Icon size={16} aria-hidden="true" />
+              {finished
+                ? '再来一局'
+                : running
+                  ? '暂停'
+                  : phase === 'paused'
+                    ? '继续游戏'
+                    : '开始游戏'}
+            </Button>
+          )}
         </div>
         <div className={styles.pad} role="group" aria-label="方向键">
           {directions.map(([direction, name, Arrow]) => (
